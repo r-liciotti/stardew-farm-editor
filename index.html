@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v1.5.0)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f6f3e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22v-9'/%3E%3Cpath d='M12 13C12 8.5 8 5 3 5c0 5 3.5 8 9 8Z'/%3E%3Cpath d='M12 15c0-4.5 4-8 9-8 0 5-3.5 8-9 8Z'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --background: #f4f1ea;
+      --card: #fffdf8;
+      --border: #dcd4c4;
+      --foreground: #231f1a;
+      --muted-foreground: #6b6154;
+      --placeholder: #948978;
+      --primary: #2f6f3e;
+      --primary-foreground: #ffffff;
+      --accent: #eee8db;
+      --success: #2a7d43;
+      --link: #1f6fa8;
+      --error: #b91c1c;
+      --code-foreground: #3a3228;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    html[data-theme="dark"] {
+      --background: #171917;
+      --card: #212421;
+      --border: #343934;
+      --foreground: #eef2ee;
+      --muted-foreground: #a2aba2;
+      --placeholder: #727b72;
+      --primary: #4c9a5e;
+      --primary-foreground: #0d160f;
+      --accent: #2c312c;
+      --success: #5cc474;
+      --link: #64b5f6;
+      --error: #f87171;
+      --code-foreground: #d7e3d7;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select {
+      font-family: inherit;
+      font-size: 12px;
+      color: inherit;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--code-foreground);
+      background: var(--accent);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .hidden { display: none !important; }
+    .app { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: color-mix(in srgb, var(--success) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--success);
+      flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    /* CONTROLS */
+    .btn, select, input[type="search"] {
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12px;
+      line-height: 1.2;
+      transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--primary); }
+    .btn-mature {
+      background: color-mix(in srgb, var(--success) 16%, transparent);
+      border-color: color-mix(in srgb, var(--success) 45%, transparent);
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    .btn-group { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+    .btn-group .btn { border: 0; border-radius: 0; }
+    .btn-group .btn + .btn { border-left: 1px solid var(--border); }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* BANNER */
+    #banner {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+    .banner-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* MAIN GRID */
+    main {
+      flex: 1;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr) 275px;
+      gap: 12px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .section-title {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-foreground);
+    }
+    .divider { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .muted { color: var(--muted-foreground); font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+    /* TOOLS */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .tool-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, transform 80ms ease;
+    }
+    .tool-btn:hover { background: var(--accent); }
+    .tool-btn:active { transform: scale(0.97); }
+    .tool-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .tool-btn[aria-pressed="true"],
+    .shape-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    /* FORM FIELDS */
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .field > span { color: var(--muted-foreground); }
+    .field select, .field input[type="search"] { width: 100%; }
+    .check-row { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; }
+    input[type="checkbox"], input[type="range"] { accent-color: var(--primary); }
+    input[type="range"] { width: 100%; }
+
+    /* SEASON PILLS & CROP LIST */
+    .season-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .season-pill[aria-pressed="true"] {
+      background: var(--foreground);
+      color: var(--background);
+      border-color: var(--foreground);
+    }
+    #cropList {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 4px;
+    }
+    .crop-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      text-align: left;
+      cursor: pointer;
+    }
+    .crop-item:hover { background: var(--accent); }
+    .crop-item[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .crop-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      flex-shrink: 0; border: 1px solid rgba(0,0,0,0.22);
+    }
+    .crop-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+    .crop-name { font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crop-sub { font-size: 11px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crop-item[aria-selected="true"] .crop-sub { color: var(--primary-foreground); opacity: 0.88; }
+    .crop-count-pill {
+      flex-shrink: 0;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--accent);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+    }
+    .crop-item[aria-selected="true"] .crop-count-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: var(--primary-foreground);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .crop-stats-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 2px;
+    }
+    .crop-stat-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .crop-stat-row:hover { background: var(--accent); }
+    .crop-stat-row.is-active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--background)); }
+    .crop-stat-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .crop-stat-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crop-stat-nums { flex-shrink: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted-foreground); }
+    .crop-stat-nums strong { color: var(--foreground); }
+    .plot-box {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--background);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .plot-box-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+    /* CENTER MAP PANEL */
+    #dropZone { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    #dropZone.drop-active { outline: 3px dashed var(--primary); outline-offset: -6px; }
+    .map-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+    #canvasWrap {
+      position: relative;
+      width: 100%;
+      height: 68vh;
+      min-height: 360px;
+      overflow: hidden;
+      background: var(--background);
+    }
+    canvas#farmCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas#farmCanvas.mode-pan { cursor: grab; }
+    canvas#farmCanvas.mode-pan:active { cursor: grabbing; }
+    canvas#farmCanvas.mode-inspect { cursor: pointer; }
+    .canvas-pill {
+      position: absolute;
+      bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--card) 94%, transparent);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      pointer-events: none;
+      box-shadow: var(--shadow);
+    }
+    #hoverPill { left: 10px; max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .legend-pill { right: 10px; display: flex; align-items: center; gap: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .sw-dry { width: 10px; height: 10px; border-radius: 2px; background: #b58452; display: inline-block; }
+    .sw-wet { width: 10px; height: 10px; border-radius: 2px; background: #5c3c22; box-shadow: inset 0 0 0 1px #4da6ff; display: inline-block; }
+    .sw-rdy { width: 10px; height: 10px; border-radius: 50%; background: #eab308; display: inline-block; }
+    .map-footer {
+      padding: 8px 12px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted-foreground);
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .stats strong { color: var(--foreground); }
+    #statReady { color: var(--success); }
+    #statWatered { color: var(--link); }
+
+    /* INSPECTOR */
+    #inspectorEmpty {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      text-align: center;
+      padding: 14px 10px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .pill-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      background: var(--background);
+    }
+    .note-box {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--background);
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    ol.guide { margin: 0; padding-left: 18px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+    ol.guide li { margin-bottom: 4px; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.5);
+    }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-card h3 { margin: 0; font-size: 16px; }
+    .modal-card p { margin: 0; font-size: 12px; color: var(--muted-foreground); line-height: 1.45; }
+    .error-box {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid color-mix(in srgb, var(--error) 45%, transparent);
+      background: color-mix(in srgb, var(--error) 12%, transparent);
+      color: var(--error) !important;
+      font-size: 12px;
+    }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+    .modal-footer { display: flex; justify-content: flex-end; }
+
+    /* SCROLLBAR */
+    .custom-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1080px) {
+      main { grid-template-columns: 1fr; }
+      #dropZone { order: 1; }
+      aside.left-panel { order: 2; }
+      aside.right-panel { order: 3; }
+      #canvasWrap { height: 54vh; min-height: 320px; }
+      .legend-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22v-9" />
+            <path d="M12 13C12 8.5 8 5 3 5c0 5 3.5 8 9 8Z" />
+            <path d="M12 15c0-4.5 4-8 9-8 0 5-3.5 8-9 8Z" />
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
+            <h1>Editor Fattoria — Stardew Valley 1.6</h1>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v1.5.0</span>
+          </div>
+          <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <select id="locationSelect" aria-label="Scegli mappa">
+          <option value="Farm">Fattoria</option>
+        </select>
+
+        <input id="fileInput" type="file" class="hidden" />
+        <button id="loadBtn" type="button" class="btn" title="Funziona in qualsiasi cartella (anche AppData, Desktop e Download)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Carica salvataggio
+        </button>
+        <button id="linkFileBtn" type="button" class="btn hidden" title="Opzionale: collega una cartella normale (es. Documenti\StardewSaves) per sovrascrivere direttamente">
+          Collega cartella
+        </button>
+
+        <button id="demoBtn" type="button" class="btn">Demo</button>
+        <button id="themeToggleBtn" type="button" class="btn">Tema scuro</button>
+
+        <div class="btn-group">
+          <button id="undoBtn" type="button" title="Annulla (Ctrl+Z)" disabled class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button id="redoBtn" type="button" title="Ripristina (Ctrl+Y)" disabled class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+          </button>
+        </div>
+
+        <button id="exportBtn" type="button" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Esporta</span>
+          <span id="dirtyBadge" class="badge hidden">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATUS BANNER -->
+  <div id="banner" class="hidden">
+    <div class="banner-inner">
+      <span id="bannerText"></span>
+      <button id="bannerClose" type="button" class="btn" style="padding:2px 7px">✕</button>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main>
+
+    <!-- LEFT: TOOLS + SEED PALETTE -->
+    <aside class="panel left-panel stack">
+      <div class="stack">
+        <div class="row-between">
+          <h2 class="section-title">Strumenti</h2>
+          <div class="btn-group">
+            <button id="shapeBrushBtn" type="button" aria-pressed="true" class="btn shape-btn" style="padding:4px 8px">Pennello</button>
+            <button id="shapeRectBtn" type="button" aria-pressed="false" class="btn shape-btn" style="padding:4px 8px">Area</button>
+          </div>
+        </div>
+
+        <div class="tools-grid">
+          <button type="button" data-tool="inspect" aria-pressed="false" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Seleziona</span>
+          </button>
+          <button type="button" data-tool="pan" aria-pressed="false" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+            <span>Sposta mappa</span>
+          </button>
+          <button type="button" data-tool="plant" aria-pressed="true" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V10"/><path d="M12 10C12 6 8 3 4 3c0 4 3 7 8 7Z"/><path d="M12 12c0-4 4-7 8-7 0 4-3 7-8 7Z"/></svg>
+            <span>Pianta seme</span>
+          </button>
+          <button type="button" data-tool="grow" aria-pressed="false" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6Z"/></svg>
+            <span>Fai maturare</span>
+          </button>
+          <button type="button" data-tool="water" aria-pressed="false" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.7s6 6.7 6 11a6 6 0 1 1-12 0c0-4.3 6-11 6-11Z"/></svg>
+            <span>Annaffia</span>
+          </button>
+          <button type="button" data-tool="dry" aria-pressed="false" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.7s6 6.7 6 11a6 6 0 0 1-.8 3"/><path d="M6.4 10.6C6.1 11.7 6 12.7 6 13.7a6 6 0 0 0 9.1 5.1"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            <span>Asciuga</span>
+          </button>
+          <button type="button" data-tool="resetSeed" aria-pressed="false" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="14" r="3"/><path d="M12 5v4"/><path d="M7 9l2 2"/><path d="M17 9l-2 2"/></svg>
+            <span>Riporta a seme</span>
+          </button>
+          <button type="button" data-tool="till" aria-pressed="false" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M3 15h18"/></svg>
+            <span>Zappa vuoto</span>
+          </button>
+          <button type="button" data-tool="clearCrop" aria-pressed="false" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            <span>Togli pianta</span>
+          </button>
+          <button type="button" data-tool="clearDirt" aria-pressed="false" class="tool-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+            <span>Togli zolla</span>
+          </button>
+        </div>
+
+        <p id="toolHint" class="muted" style="margin:0">
+          Trascina con <strong>Pennello</strong> o scegli <strong>Area</strong> per modificare interi rettangoli in un colpo solo.
+        </p>
+      </div>
+
+      <div class="divider stack">
+        <h2 class="section-title">Opzioni semina</h2>
+        <label class="field">
+          <span>Stato alla semina</span>
+          <select id="plantStage">
+            <option value="seed">Appena seminato (fase 0)</option>
+            <option value="mid">A metà crescita</option>
+            <option value="mature" selected>Pronto da raccogliere! ★</option>
+          </select>
+        </label>
+        <label class="check-row">
+          <input id="plantWatered" type="checkbox" checked />
+          <span>Terreno annaffiato (bagnato)</span>
+        </label>
+        <label class="field">
+          <span>Fertilizzante</span>
+          <select id="plantFertilizer">
+            <option value="keep">Lascia com'è</option>
+            <option value="">Nessuno</option>
+            <option value="(O)368">Fertilizzante base</option>
+            <option value="(O)369">Fertilizzante di qualità</option>
+            <option value="(O)919">Fertilizzante deluxe</option>
+            <option value="(O)465">Crescirapido (Speed-Gro)</option>
+            <option value="(O)466">Crescirapido deluxe</option>
+            <option value="(O)918">Iper Crescirapido</option>
+            <option value="(O)370">Terreno idratante base</option>
+            <option value="(O)371">Terreno idratante qualità</option>
+            <option value="(O)920">Terreno idratante deluxe</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="divider stack">
+        <div class="row-between">
+          <h2 class="section-title">Catalogo semi (1.6)</h2>
+          <span id="cropCount" class="muted mono"></span>
+        </div>
+        <input id="cropSearch" type="search" placeholder="Cerca seme (es. fragola, zucca, antico)..." />
+        <div class="row-wrap">
+          <button type="button" data-season="all" aria-pressed="true" class="season-pill">Tutte</button>
+          <button type="button" data-season="spring" aria-pressed="false" class="season-pill">Prim.</button>
+          <button type="button" data-season="summer" aria-pressed="false" class="season-pill">Est.</button>
+          <button type="button" data-season="fall" aria-pressed="false" class="season-pill">Aut.</button>
+          <button type="button" data-season="winter" aria-pressed="false" class="season-pill">Inv.</button>
+          <button type="button" data-season="special" aria-pressed="false" class="season-pill">Spec.</button>
+        </div>
+        <div id="cropList" class="custom-scroll"></div>
+      </div>
+    </aside>
+
+    <!-- CENTER: MAP -->
+    <section id="dropZone" class="panel">
+      <div class="map-toolbar">
+        <div class="row-wrap">
+          <button id="bulkGrowBtn" type="button" class="btn">Matura tutte</button>
+          <button id="bulkWaterBtn" type="button" class="btn">Annaffia tutte</button>
+          <button id="bulkDryBtn" type="button" class="btn">Asciuga tutte</button>
+          <button id="fitBtn" type="button" class="btn">Centra orto</button>
+        </div>
+        <div class="row-wrap">
+          <label class="check-row muted">
+            <input id="gridToggle" type="checkbox" checked />
+            <span>Griglia</span>
+          </label>
+          <div class="btn-group">
+            <button id="zoomOutBtn" type="button" class="btn" style="padding:4px 9px">−</button>
+            <span id="zoomLabel" class="mono" style="padding:4px 8px; display:inline-flex; align-items:center; min-width:46px; justify-content:center; border-left:1px solid var(--border); border-right:1px solid var(--border); background:var(--background)">100%</span>
+            <button id="zoomInBtn" type="button" class="btn" style="padding:4px 9px">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="canvasWrap">
+        <canvas id="farmCanvas"></canvas>
+        <div id="hoverPill" class="canvas-pill">Passa il mouse o tocca una casella per ispezionarla</div>
+        <div class="canvas-pill legend-pill">
+          <span class="legend-item"><span class="sw-dry"></span>Asciutta</span>
+          <span class="legend-item"><span class="sw-wet"></span>Bagnata</span>
+          <span class="legend-item"><span class="sw-rdy"></span>Pronta</span>
+        </div>
+      </div>
+
+      <div class="map-footer">
+        <div class="stats">
+          <span>Zolle: <strong id="statTilled">0</strong></span>
+          <span>Colture: <strong id="statCrops">0</strong></span>
+          <span>Pronte: <strong id="statReady">0</strong></span>
+          <span>Bagnate: <strong id="statWatered">0</strong></span>
+          <span>Modifiche: <strong id="statChanges">0</strong></span>
+          <span id="statSelectedCropWrap" class="hidden">Seme sel.: <strong id="statSelectedCrop">0</strong></span>
+        </div>
+        <span>Tasto destro o Rotella per spostare/zoomare · Trascina il file salvataggio qui sopra</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: INSPECTOR -->
+    <aside class="panel right-panel stack">
+      <div class="stack">
+        <h2 class="section-title">Dettaglio casella</h2>
+        <div id="inspectorEmpty">
+          Usa <strong>Seleziona</strong> (o tocca una casella) per modificarne seme, fase di crescita, acqua e fertilizzante.
+        </div>
+
+        <div id="inspectorPanel" class="hidden stack">
+          <div class="row-between">
+            <span id="inspCoord" class="mono" style="font-weight:700">(0, 0)</span>
+            <span id="inspTypeBadge" class="pill-badge">Terreno</span>
+          </div>
+
+          <div id="inspObstacleNote" class="hidden note-box"></div>
+
+          <div id="inspSoilControls" class="stack">
+            <div id="inspPlotCounters" class="plot-box">
+              <div class="plot-box-row">
+                <span class="muted">Appezzamento</span>
+                <strong id="inspPlotSummary" class="mono">0 zolle</strong>
+              </div>
+              <div id="inspCropTotalRow" class="plot-box-row hidden">
+                <span id="inspCropTotalLabel" class="muted">Coltura</span>
+                <strong id="inspCropTotalVal" class="mono">0</strong>
+              </div>
+            </div>
+
+            <div class="row-between">
+              <span class="muted">Acqua</span>
+              <button id="inspWaterToggle" type="button" class="btn">Annaffia</button>
+            </div>
+
+            <label class="field">
+              <span>Fertilizzante</span>
+              <select id="inspFertilizer">
+                <option value="">Nessuno</option>
+                <option value="(O)368">Fertilizzante base</option>
+                <option value="(O)369">Fertilizzante di qualità</option>
+                <option value="(O)919">Fertilizzante deluxe</option>
+                <option value="(O)465">Crescirapido (Speed-Gro)</option>
+                <option value="(O)466">Crescirapido deluxe</option>
+                <option value="(O)918">Iper Crescirapido</option>
+                <option value="(O)370">Terreno idratante base</option>
+                <option value="(O)371">Terreno idratante qualità</option>
+                <option value="(O)920">Terreno idratante deluxe</option>
+              </select>
+            </label>
+
+            <div class="divider stack">
+              <div class="row-between">
+                <span style="font-weight:600; font-size:12px">Piantagione</span>
+                <span id="inspCropStatus" class="muted"></span>
+              </div>
+              <label class="field">
+                <span>Seme</span>
+                <select id="inspCropSelect"></select>
+              </label>
+              <div id="inspPhaseBox" class="hidden stack">
+                <div class="row-between">
+                  <span class="muted">Fase di crescita</span>
+                  <span id="inspPhaseLabel" class="mono" style="font-weight:700">0 / 4</span>
+                </div>
+                <input id="inspPhaseRange" type="range" min="0" max="4" value="0" />
+                <div class="grid-2">
+                  <button id="inspMakeSeedBtn" type="button" class="btn">Seme (0)</button>
+                  <button id="inspMakeMatureBtn" type="button" class="btn btn-mature">Pronta! ★</button>
+                </div>
+              </div>
+              <div class="grid-2">
+                <button id="inspRemoveCropBtn" type="button" class="hidden btn">Togli pianta</button>
+                <button id="inspRemoveDirtBtn" type="button" class="btn">Togli zolla</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="inspCreateDirtBtn" type="button" class="hidden btn btn-primary">Zappa questa casella</button>
+        </div>
+      </div>
+
+      <div class="divider stack">
+        <div class="row-between">
+          <h2 class="section-title">Semi piantati (mappa)</h2>
+          <span id="cropStatsTotalTypes" class="muted mono">0 tipi</span>
+        </div>
+        <div id="cropStatsEmpty" class="note-box" style="text-align:center">Nessun seme piantato in questa mappa.</div>
+        <div id="cropStatsList" class="crop-stats-list custom-scroll hidden"></div>
+      </div>
+
+      <div class="divider stack">
+        <h2 class="section-title">Come salvare e rimettere il file</h2>
+        <ol class="guide">
+          <li><strong>Fai sempre un backup</strong> della cartella originale prima di modificare.</li>
+          <li>Carica il file grande <strong>senza estensione</strong> (<code>NomeFattoria_123456</code>), non <code>SaveGameInfo</code>.</li>
+          <li>Su <strong>PC con Chrome/Edge/Brave</strong>, premi <strong>Esporta</strong> per sovrascrivere direttamente il file originale o salvare nella stessa cartella.</li>
+          <li>Chiudi del tutto Stardew Valley prima di sostituire il file in <code>Saves/...</code> e riapri il gioco.</li>
+        </ol>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- EXPORT MODAL -->
+<div id="exportModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+  <div class="modal-card">
+    <h3 id="exportModalTitle">Esporta salvataggio</h3>
+    <p id="exportSummary"></p>
+    <p id="exportError" class="hidden error-box"></p>
+
+    <div id="exportActions" class="hidden modal-actions">
+      <button id="exportOverwriteBtn" type="button" class="hidden btn btn-primary">Sovrascrivi file originale (stesso percorso)</button>
+      <button id="exportSameFolderBtn" type="button" class="hidden btn">Salva con nome (stessa cartella)</button>
+      <button id="exportDownloadBtn" type="button" class="btn btn-primary">Scarica file salvataggio (consigliato)</button>
+      <button id="exportCopyBtn" type="button" class="btn">Copia XML negli appunti (avanzato)</button>
+    </div>
+
+    <div id="exportHelpBox" class="note-box">
+      <div style="font-weight:600; color:var(--foreground); margin-bottom:3px">Perché "Copia XML" sembra una sola riga?</div>
+      <div>• I salvataggi di Stardew Valley sono <strong>nativamente su un'unica riga lunghissima</strong> (milioni di caratteri senza a-capo). Alcuni editor di testo (es. Blocco Note) faticano a incollarla tutta.</div>
+      <div>• Usa sempre <strong>Scarica file salvataggio</strong> (o <strong>Sovrascrivi</strong> se hai usato <em>Collega cartella</em>): salva il file intero al 100% senza troncamenti.</div>
+      <div>• Prima di rimetterlo in <code>Saves/...</code>, chiudi Stardew Valley e togli eventuali <em>(1)</em> dal nome.</div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="exportModalClose" type="button" class="btn">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const APP_VERSION = 'v1.5.0';
+
+  /* =========================================================
+     CATALOGO COLTURE STARDEW VALLEY 1.6 (IT + ID reali)
+     ========================================================= */
+  const CROPS = [
+    // PRIMAVERA
+    { seedId: '472', harvestId: '24',  name: 'Pastinaca',            en: 'Parsnip',         seasons: ['spring'], phaseDays: [1,1,1,1,99999],   regrow: -1, sprite: 0,  raised: false, paddy: false, color: '#e5d4a1', leaf: '#4d9a3b', shape: 'root' },
+    { seedId: '473', harvestId: '188', name: 'Fagiolino',            en: 'Green Bean',      seasons: ['spring'], phaseDays: [1,1,1,3,4,99999], regrow: 3,  sprite: 1,  raised: true,  paddy: false, color: '#65a30d', leaf: '#3f7d20', shape: 'trellis' },
+    { seedId: '474', harvestId: '190', name: 'Cavolfiore',           en: 'Cauliflower',     seasons: ['spring'], phaseDays: [1,2,4,4,1,99999], regrow: -1, sprite: 2,  raised: false, paddy: false, color: '#f1f5f9', leaf: '#3e8c45', shape: 'round' },
+    { seedId: '475', harvestId: '192', name: 'Patata',               en: 'Potato',          seasons: ['spring'], phaseDays: [1,1,1,2,1,99999], regrow: -1, sprite: 3,  raised: false, paddy: false, color: '#c48f5a', leaf: '#4f9937', shape: 'root' },
+    { seedId: '476', harvestId: '248', name: 'Aglio',                en: 'Garlic',          seasons: ['spring'], phaseDays: [1,1,1,1,99999],   regrow: -1, sprite: 4,  raised: false, paddy: false, color: '#e2e8f0', leaf: '#4e8f3c', shape: 'root' },
+    { seedId: '477', harvestId: '250', name: 'Cavolo riccio',        en: 'Kale',            seasons: ['spring'], phaseDays: [1,2,2,1,99999],   regrow: -1, sprite: 5,  raised: false, paddy: false, color: '#15803d', leaf: '#166534', shape: 'leafy' },
+    { seedId: '478', harvestId: '252', name: 'Rabarbaro',            en: 'Rhubarb',         seasons: ['spring'], phaseDays: [2,2,2,3,4,99999], regrow: -1, sprite: 6,  raised: false, paddy: false, color: '#dc2626', leaf: '#3f8a36', shape: 'leafy' },
+    { seedId: '745', harvestId: '400', name: 'Fragola',              en: 'Strawberry',      seasons: ['spring'], phaseDays: [1,1,2,2,2,99999], regrow: 4,  sprite: 36, raised: false, paddy: false, color: '#ef4444', leaf: '#2f8538', shape: 'berry' },
+    { seedId: '427', harvestId: '591', name: 'Tulipano',             en: 'Tulip',           seasons: ['spring'], phaseDays: [1,1,2,2,99999],   regrow: -1, sprite: 26, raised: false, paddy: false, color: '#fb7185', leaf: '#3b8c3b', shape: 'flower' },
+    { seedId: '429', harvestId: '597', name: 'Jazz blu',             en: 'Blue Jazz',       seasons: ['spring'], phaseDays: [1,2,2,2,99999],   regrow: -1, sprite: 27, raised: false, paddy: false, color: '#3b82f6', leaf: '#3b8c3b', shape: 'flower' },
+    { seedId: '273', harvestId: '271', name: 'Riso grezzo',          en: 'Unmilled Rice',   seasons: ['spring'], phaseDays: [1,2,2,3,99999],   regrow: -1, sprite: 34, raised: false, paddy: true,  color: '#eab308', leaf: '#65a30d', shape: 'grain' },
+    { seedId: 'CarrotSeeds', harvestId: 'Carrot', name: 'Carota (1.6)', en: 'Carrot',       seasons: ['spring'], phaseDays: [1,1,1,99999],     regrow: -1, sprite: 44, raised: false, paddy: false, color: '#f97316', leaf: '#3e8c3b', shape: 'root' },
+
+    // ESTATE
+    { seedId: '479', harvestId: '254', name: 'Melone',               en: 'Melon',           seasons: ['summer'], phaseDays: [1,2,3,3,3,99999], regrow: -1, sprite: 7,  raised: false, paddy: false, color: '#f472b6', leaf: '#3c8c38', shape: 'round' },
+    { seedId: '480', harvestId: '256', name: 'Pomodoro',             en: 'Tomato',          seasons: ['summer'], phaseDays: [2,2,2,2,3,99999], regrow: 4,  sprite: 8,  raised: false, paddy: false, color: '#ef4444', leaf: '#2e7d32', shape: 'berry' },
+    { seedId: '481', harvestId: '258', name: 'Mirtillo',             en: 'Blueberry',       seasons: ['summer'], phaseDays: [1,3,3,4,2,99999], regrow: 4,  sprite: 9,  raised: false, paddy: false, color: '#2563eb', leaf: '#2f7a38', shape: 'berry' },
+    { seedId: '482', harvestId: '260', name: 'Peperoncino',          en: 'Hot Pepper',      seasons: ['summer'], phaseDays: [1,1,1,1,1,99999], regrow: 3,  sprite: 10, raised: false, paddy: false, color: '#dc2626', leaf: '#3f8a36', shape: 'berry' },
+    { seedId: '483', harvestId: '262', name: 'Grano',                en: 'Wheat',           seasons: ['summer','fall'], phaseDays: [1,1,1,1,99999], regrow: -1, sprite: 11, raised: false, paddy: false, color: '#facc15', leaf: '#ca8a04', shape: 'grain' },
+    { seedId: '484', harvestId: '264', name: 'Ravanello',            en: 'Radish',          seasons: ['summer'], phaseDays: [2,1,2,1,99999],   regrow: -1, sprite: 12, raised: false, paddy: false, color: '#e11d48', leaf: '#3f8a36', shape: 'root' },
+    { seedId: '485', harvestId: '266', name: 'Cavolo rosso',         en: 'Red Cabbage',     seasons: ['summer'], phaseDays: [2,1,2,2,2,99999], regrow: -1, sprite: 13, raised: false, paddy: false, color: '#9333ea', leaf: '#581c87', shape: 'round' },
+    { seedId: '486', harvestId: '268', name: 'Stellafrutto',         en: 'Starfruit',       seasons: ['summer'], phaseDays: [2,3,2,3,3,99999], regrow: -1, sprite: 14, raised: false, paddy: false, color: '#facc15', leaf: '#4d7c0f', shape: 'star' },
+    { seedId: '487', harvestId: '270', name: 'Mais',                 en: 'Corn',            seasons: ['summer','fall'], phaseDays: [2,3,3,3,3,99999], regrow: 4, sprite: 15, raised: false, paddy: false, color: '#eab308', leaf: '#3f8a36', shape: 'tall' },
+    { seedId: '302', harvestId: '304', name: 'Luppolo',              en: 'Hops',            seasons: ['summer'], phaseDays: [1,1,2,3,4,99999], regrow: 1,  sprite: 37, raised: true,  paddy: false, color: '#a3e635', leaf: '#3f7d20', shape: 'trellis' },
+    { seedId: '453', harvestId: '376', name: 'Papavero',             en: 'Poppy',           seasons: ['summer'], phaseDays: [1,2,2,2,99999],   regrow: -1, sprite: 28, raised: false, paddy: false, color: '#ef4444', leaf: '#3b8c3b', shape: 'flower' },
+    { seedId: '455', harvestId: '593', name: 'Fiore d\'estate',      en: 'Summer Spangle',  seasons: ['summer'], phaseDays: [1,2,3,1,99999],   regrow: -1, sprite: 29, raised: false, paddy: false, color: '#fbbf24', leaf: '#3b8c3b', shape: 'flower' },
+    { seedId: '431', harvestId: '421', name: 'Girasole',             en: 'Sunflower',       seasons: ['summer','fall'], phaseDays: [1,2,3,2,99999], regrow: -1, sprite: 30, raised: false, paddy: false, color: '#facc15', leaf: '#3b8c3b', shape: 'flower' },
+    { seedId: '433', harvestId: '433', name: 'Chicco di caffè',      en: 'Coffee Bean',     seasons: ['spring','summer'], phaseDays: [1,2,2,3,2,99999], regrow: 2, sprite: 40, raised: false, paddy: false, color: '#78350f', leaf: '#2f7a38', shape: 'berry' },
+    { seedId: '831', harvestId: '830', name: 'Radice di taro',       en: 'Taro Root',       seasons: ['summer'], phaseDays: [1,2,3,4,99999],   regrow: -1, sprite: 42, raised: false, paddy: true,  color: '#a78bfa', leaf: '#3f8a36', shape: 'root' },
+    { seedId: 'SummerSquashSeeds', harvestId: 'SummerSquash', name: 'Zucca estiva (1.6)', en: 'Summer Squash', seasons: ['summer'], phaseDays: [1,1,1,2,1,99999], regrow: 3, sprite: 45, raised: false, paddy: false, color: '#facc15', leaf: '#3e8c3b', shape: 'round' },
+
+    // AUTUNNO
+    { seedId: '488', harvestId: '272', name: 'Melanzana',            en: 'Eggplant',        seasons: ['fall'], phaseDays: [1,1,1,1,1,99999], regrow: 5,  sprite: 16, raised: false, paddy: false, color: '#7e22ce', leaf: '#3e8c3b', shape: 'berry' },
+    { seedId: '489', harvestId: '274', name: 'Carciofo',             en: 'Artichoke',       seasons: ['fall'], phaseDays: [2,2,1,2,1,99999], regrow: -1, sprite: 17, raised: false, paddy: false, color: '#4d7c0f', leaf: '#365314', shape: 'leafy' },
+    { seedId: '490', harvestId: '276', name: 'Zucca',                en: 'Pumpkin',         seasons: ['fall'], phaseDays: [1,2,3,4,3,99999], regrow: -1, sprite: 18, raised: false, paddy: false, color: '#f97316', leaf: '#3f7d20', shape: 'round' },
+    { seedId: '491', harvestId: '278', name: 'Bok Choy',             en: 'Bok Choy',        seasons: ['fall'], phaseDays: [1,1,1,1,99999],   regrow: -1, sprite: 19, raised: false, paddy: false, color: '#86efac', leaf: '#15803d', shape: 'leafy' },
+    { seedId: '492', harvestId: '280', name: 'Igname',               en: 'Yam',             seasons: ['fall'], phaseDays: [1,3,3,3,99999],   regrow: -1, sprite: 20, raised: false, paddy: false, color: '#ea580c', leaf: '#3f8a36', shape: 'root' },
+    { seedId: '493', harvestId: '282', name: 'Mirtillo rosso',       en: 'Cranberries',     seasons: ['fall'], phaseDays: [1,2,1,1,2,99999], regrow: 5,  sprite: 21, raised: false, paddy: false, color: '#dc2626', leaf: '#2f7a38', shape: 'berry' },
+    { seedId: '494', harvestId: '284', name: 'Barbabietola',         en: 'Beet',            seasons: ['fall'], phaseDays: [1,1,2,2,99999],   regrow: -1, sprite: 22, raised: false, paddy: false, color: '#be185d', leaf: '#3f8a36', shape: 'root' },
+    { seedId: '299', harvestId: '300', name: 'Amaranto',             en: 'Amaranth',        seasons: ['fall'], phaseDays: [1,2,2,2,99999],   regrow: -1, sprite: 39, raised: false, paddy: false, color: '#a21caf', leaf: '#701a75', shape: 'grain' },
+    { seedId: '301', harvestId: '398', name: 'Uva',                  en: 'Grape',           seasons: ['fall'], phaseDays: [1,1,2,3,3,99999], regrow: 3,  sprite: 38, raised: true,  paddy: false, color: '#7c3aed', leaf: '#3f7d20', shape: 'trellis' },
+    { seedId: '425', harvestId: '595', name: 'Rosa fatata',          en: 'Fairy Rose',      seasons: ['fall'], phaseDays: [1,4,4,3,99999],   regrow: -1, sprite: 31, raised: false, paddy: false, color: '#e879f9', leaf: '#3b8c3b', shape: 'flower' },
+    { seedId: '347', harvestId: '417', name: 'Bacca Dolcegemma',     en: 'Sweet Gem Berry', seasons: ['fall'], phaseDays: [2,4,6,6,6,99999], regrow: -1, sprite: 32, raised: false, paddy: false, color: '#f43f5e', leaf: '#166534', shape: 'star' },
+    { seedId: 'BroccoliSeeds', harvestId: 'Broccoli', name: 'Broccolo (1.6)', en: 'Broccoli', seasons: ['fall'], phaseDays: [1,2,2,3,99999], regrow: 4, sprite: 46, raised: false, paddy: false, color: '#22c55e', leaf: '#15803d', shape: 'round' },
+
+    // INVERNO
+    { seedId: 'PowdermelonSeeds', harvestId: 'Powdermelon', name: 'Melone polveroso (1.6)', en: 'Powdermelon', seasons: ['winter'], phaseDays: [1,2,1,2,1,99999], regrow: -1, sprite: 47, raised: false, paddy: false, color: '#a5f3fc', leaf: '#0e7490', shape: 'round' },
+
+    // SPECIALI / TUTTE LE STAGIONI
+    { seedId: '499', harvestId: '454', name: 'Frutto antico',        en: 'Ancient Fruit',   seasons: ['special','spring','summer','fall'], phaseDays: [2,7,7,7,5,99999], regrow: 7, sprite: 24, raised: false, paddy: false, color: '#06b6d4', leaf: '#15803d', shape: 'round' },
+    { seedId: '833', harvestId: '832', name: 'Ananas',               en: 'Pineapple',       seasons: ['special','summer'], phaseDays: [1,3,3,4,3,99999], regrow: 7, sprite: 43, raised: false, paddy: false, color: '#eab308', leaf: '#16a34a', shape: 'tall' },
+    { seedId: '802', harvestId: '90',  name: 'Frutto del cactus',    en: 'Cactus Fruit',    seasons: ['special'], phaseDays: [2,2,2,3,3,99999], regrow: 3, sprite: 41, raised: false, paddy: false, color: '#ec4899', leaf: '#15803d', shape: 'tall' },
+    { seedId: '885', harvestId: '771', name: 'Semi di fibra',        en: 'Fiber Seeds',     seasons: ['special','spring','summer','fall','winter'], phaseDays: [1,2,2,2,99999], regrow: -1, sprite: 35, raised: false, paddy: false, color: '#84cc16', leaf: '#4d7c0f', shape: 'grain' },
+    { seedId: '890', harvestId: '889', name: 'Frutto di Qi',         en: 'Qi Fruit',        seasons: ['special','spring','summer','fall','winter'], phaseDays: [1,1,1,1,99999], regrow: -1, sprite: 33, raised: false, paddy: false, color: '#3b82f6', leaf: '#1d4ed8', shape: 'round' },
+  ];
+
+  const FERTILIZER_NAMES = {
+    '': 'Nessuno',
+    '(O)368': 'Fertilizzante base',
+    '(O)369': 'Fertilizzante qualità',
+    '(O)919': 'Fertilizzante deluxe',
+    '(O)465': 'Crescirapido',
+    '(O)466': 'Crescirapido deluxe',
+    '(O)918': 'Iper Crescirapido',
+    '(O)370': 'Idratante base',
+    '(O)371': 'Idratante qualità',
+    '(O)920': 'Idratante deluxe',
+  };
+
+  const SEASON_LABELS = {
+    spring: 'Primavera',
+    summer: 'Estate',
+    fall: 'Autunno',
+    winter: 'Inverno',
+  };
+
+  const LOCATION_LABELS = {
+    Farm: 'Fattoria',
+    Greenhouse: 'Serra',
+    IslandWest: 'Isola di Zenzero',
+  };
+
+  const SEASON_GROUND = {
+    spring: { grassA: '#7ea850', grassB: '#739c47', grassDot: '#8ab85a' },
+    summer: { grassA: '#89aa45', grassB: '#7c9c3c', grassDot: '#a3be54' },
+    fall:   { grassA: '#b9934c', grassB: '#aa8542', grassDot: '#c9a35b' },
+    winter: { grassA: '#d9e5ee', grassB: '#c9d7e3', grassDot: '#edf4f9' },
+  };
+
+  const cropBySeed = new Map(CROPS.map(c => [c.seedId, c]));
+  const cropByHarvest = new Map(CROPS.map(c => [c.harvestId, c]));
+  const cropBySprite = new Map(CROPS.map(c => [String(c.sprite), c]));
+
+  function lookupCropMeta(cropData) {
+    if (!cropData) return null;
+    if (cropData.seedIndex && cropBySeed.has(String(cropData.seedIndex))) {
+      return cropBySeed.get(String(cropData.seedIndex));
+    }
+    if (cropData.indexOfHarvest && cropByHarvest.has(String(cropData.indexOfHarvest))) {
+      return cropByHarvest.get(String(cropData.indexOfHarvest));
+    }
+    if (cropData.rowInSpriteSheet !== undefined && cropBySprite.has(String(cropData.rowInSpriteSheet))) {
+      return cropBySprite.get(String(cropData.rowInSpriteSheet));
+    }
+    return {
+      seedId: cropData.seedIndex || '',
+      harvestId: cropData.indexOfHarvest || '',
+      name: cropData.indexOfHarvest ? `Coltura #${cropData.indexOfHarvest}` : 'Coltura sconosciuta',
+      en: '',
+      seasons: ['special'],
+      phaseDays: cropData.phaseDays || [1, 1, 1, 99999],
+      regrow: -1,
+      sprite: cropData.rowInSpriteSheet || 0,
+      raised: !!cropData.raisedSeeds,
+      paddy: false,
+      color: '#eab308',
+      leaf: '#3f8a36',
+      shape: 'round',
+    };
+  }
+
+  function normalizeFert(val) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (!s || s === '0') return '';
+    return s.startsWith('(') ? s : `(O)${s}`;
+  }
+
+  /* =========================================================
+     STATO APPLICAZIONE
+     ========================================================= */
+  const state = {
+    isDemo: true,
+    fileName: 'FattoriaDemo_123456789',
+    fileHandle: null,
+    hasXmlDecl: true,
+    xmlDoc: null,
+    saveInfo: { farmName: 'Fattoria Demo', playerName: 'Contadino', season: 'spring', day: 12, year: 1 },
+    locations: new Map(), // locName -> { name, width, height, node, terrainNode, dirtMap, obstaclesMap, buildings, hoeDirtTemplate, cropTemplate }
+    currentLocation: 'Farm',
+    tool: 'plant',         // inspect | pan | plant | grow | water | dry | resetSeed | till | clearCrop | clearDirt
+    shape: 'brush',        // brush | rect
+    selectedSeedId: '745', // Fragola
+    seasonFilter: 'all',
+    searchQuery: '',
+    showGrid: true,
+    selectedTile: null,    // { x, y }
+    hoverTile: null,       // { x, y }
+    undoStack: [],         // Array<Array<{ loc, x, y, before, after }>>
+    redoStack: [],
+    touchedLocations: new Set(),
+    dirtyCount: 0,
+    camera: { x: 0, y: 0, tileSize: 28 },
+    pointer: { down: false, mode: null, startScreen: null, startTile: null, lastTile: null, currentTile: null, batch: [] },
+  };
+
+  /* =========================================================
+     UTILITY DOM / CLONE
+     ========================================================= */
+  const $ = id => document.getElementById(id);
+  const cloneDirt = d => d ? {
+    state: d.state,
+    fertilizer: d.fertilizer || '',
+    crop: d.crop ? {
+      phaseDays: [...d.crop.phaseDays],
+      rowInSpriteSheet: d.crop.rowInSpriteSheet,
+      phaseToShow: d.crop.phaseToShow,
+      currentPhase: d.crop.currentPhase,
+      indexOfHarvest: d.crop.indexOfHarvest,
+      dayOfCurrentPhase: d.crop.dayOfCurrentPhase,
+      whichForageCrop: d.crop.whichForageCrop,
+      flip: d.crop.flip,
+      fullGrown: d.crop.fullGrown,
+      raisedSeeds: d.crop.raisedSeeds,
+      programColored: d.crop.programColored,
+      dead: d.crop.dead,
+      forageCrop: d.crop.forageCrop,
+      seedIndex: d.crop.seedIndex,
+      fromNode: d.crop.fromNode || null, // only used when updating existing node
+      fullGrownTag: d.crop.fullGrownTag || 'fullGrown',
+      seedTag: d.crop.seedTag || 'netSeedIndex',
+    } : null,
+    existingItemNode: d.existingItemNode || null,
+  } : null;
+
+  function makeTileKey(x, y) { return `${x},${y}`; }
+
+  function showBanner(msg, tone = 'info') {
+    const b = $('banner');
+    const t = $('bannerText');
+    t.textContent = msg;
+    t.style.color = tone === 'error' ? 'var(--error)' : tone === 'success' ? 'var(--success)' : 'var(--foreground)';
+    b.classList.remove('hidden');
+  }
+
+  /* =========================================================
+     COSTRUZIONE FATTORIA DEMO
+     ========================================================= */
+  function buildDemoFarm() {
+    state.isDemo = true;
+    state.fileName = 'FattoriaDemo_123456789';
+    state.fileHandle = null;
+    state.xmlDoc = null;
+    state.saveInfo = { farmName: 'Fattoria Demo', playerName: 'Contadino', season: 'spring', day: 12, year: 1 };
+    state.undoStack = [];
+    state.redoStack = [];
+    state.touchedLocations = new Set();
+    state.dirtyCount = 0;
+
+    const dirtMap = new Map();
+    const obstaclesMap = new Map();
+    const buildings = [
+      { x: 5, y: 3, w: 6, h: 4, label: 'Casa', kind: 'house' },
+      { x: 14, y: 3, w: 4, h: 3, label: 'Pollaio', kind: 'coop' },
+      { x: 20, y: 3, w: 2, h: 2, label: 'Silo', kind: 'silo' },
+      { x: 24, y: 4, w: 5, h: 3, label: 'Stalla', kind: 'barn' },
+    ];
+
+    // Obstacles (irrigatori, spaventapasseri, alberi, pietre)
+    obstaclesMap.set('9,12',  { kind: 'sprinkler', label: 'Irrigatore di qualità' });
+    obstaclesMap.set('12,12', { kind: 'sprinkler', label: 'Irrigatore di qualità' });
+    obstaclesMap.set('15,12', { kind: 'sprinkler', label: 'Irrigatore d\'iridio' });
+    obstaclesMap.set('10,9',  { kind: 'scarecrow', label: 'Spaventapasseri' });
+    obstaclesMap.set('19,11', { kind: 'scarecrow', label: 'Spaventapasseri' });
+    obstaclesMap.set('4,11',  { kind: 'chest', label: 'Cassa' });
+    obstaclesMap.set('4,12',  { kind: 'chest', label: 'Cassa' });
+
+    const treeCoords = [[2,3],[3,6],[2,15],[3,18],[28,12],[27,16],[25,18],[21,19],[16,20]];
+    treeCoords.forEach(([x,y]) => obstaclesMap.set(`${x},${y}`, { kind: 'tree', label: 'Albero' }));
+    const stoneCoords = [[1,10],[2,11],[29,9],[29,10],[12,20],[13,20]];
+    stoneCoords.forEach(([x,y]) => obstaclesMap.set(`${x},${y}`, { kind: 'stone', label: 'Roccia' }));
+
+    function putCrop(x, y, seedId, phase, watered, fert = '') {
+      if (obstaclesMap.has(`${x},${y}`)) return;
+      const meta = cropBySeed.get(seedId);
+      dirtMap.set(`${x},${y}`, {
+        state: watered ? 1 : 0,
+        fertilizer: fert,
+        crop: meta ? {
+          phaseDays: [...meta.phaseDays],
+          rowInSpriteSheet: meta.sprite,
+          phaseToShow: -1,
+          currentPhase: phase,
+          indexOfHarvest: meta.harvestId,
+          dayOfCurrentPhase: 0,
+          whichForageCrop: '0',
+          flip: ((x * 7 + y * 13) % 2) === 0,
+          fullGrown: false,
+          raisedSeeds: meta.raised,
+          programColored: false,
+          dead: false,
+          forageCrop: false,
+          seedIndex: meta.seedId,
+          fullGrownTag: 'fullGrown',
+          seedTag: 'netSeedIndex',
+        } : null,
+      });
+    }
+
+    // Parcel 1: Fragole (alcune pronte, alcune in crescita)
+    for (let x = 7; x <= 11; x++) {
+      for (let y = 10; y <= 14; y++) {
+        if (obstaclesMap.has(`${x},${y}`)) continue;
+        const mature = y <= 11;
+        putCrop(x, y, '745', mature ? 5 : (y === 12 ? 3 : 1), y !== 14, mature ? '(O)369' : '');
+      }
+    }
+    // Parcel 2: Pastinaca & Cavolfiore
+    for (let x = 13; x <= 17; x++) {
+      for (let y = 10; y <= 14; y++) {
+        if (obstaclesMap.has(`${x},${y}`)) continue;
+        if (x <= 14) putCrop(x, y, '474', y <= 12 ? 5 : 2, false, '(O)465');
+        else putCrop(x, y, '472', y === 10 ? 4 : 1, y <= 11);
+      }
+    }
+    // Parcel 3: Meloni e Zucche miste + zolle vuote pronte da seminare
+    for (let x = 19; x <= 23; x++) {
+      for (let y = 12; y <= 15; y++) {
+        if (obstaclesMap.has(`${x},${y}`)) continue;
+        if (y <= 13) putCrop(x, y, '479', x === 20 ? 5 : 2, false);
+        else dirtMap.set(`${x},${y}`, { state: 0, fertilizer: '', crop: null });
+      }
+    }
+    // Parcel 4: Frutto antico + Tulipani
+    putCrop(7, 16, '499', 5, true, '(O)919');
+    putCrop(8, 16, '499', 3, true, '(O)919');
+    putCrop(9, 16, '499', 1, false);
+    putCrop(10, 16, '427', 4, true);
+    putCrop(11, 16, '429', 4, true);
+    putCrop(12, 16, '486', 5, true);
+
+    const greenhouseDirt = new Map();
+    for (let x = 4; x <= 15; x++) {
+      for (let y = 10; y <= 19; y++) {
+        if (x === 9 || x === 10) continue;
+        const meta = cropBySeed.get(x < 9 ? '499' : '486');
+        greenhouseDirt.set(`${x},${y}`, {
+          state: y % 2 === 0 ? 1 : 0,
+          fertilizer: '(O)918',
+          crop: {
+            phaseDays: [...meta.phaseDays],
+            rowInSpriteSheet: meta.sprite,
+            phaseToShow: -1,
+            currentPhase: x % 3 === 0 ? meta.phaseDays.length - 1 : 2,
+            indexOfHarvest: meta.harvestId,
+            dayOfCurrentPhase: 0,
+            whichForageCrop: '0',
+            flip: false,
+            fullGrown: false,
+            raisedSeeds: meta.raised,
+            programColored: false,
+            dead: false,
+            forageCrop: false,
+            seedIndex: meta.seedId,
+            fullGrownTag: 'fullGrown',
+            seedTag: 'netSeedIndex',
+          },
+        });
+      }
+    }
+
+    state.locations = new Map([
+      ['Farm', {
+        name: 'Farm', width: 32, height: 23, node: null, terrainNode: null,
+        dirtMap, obstaclesMap, buildings, hoeDirtTemplate: null, cropTemplate: null,
+      }],
+      ['Greenhouse', {
+        name: 'Greenhouse', width: 20, height: 24, node: null, terrainNode: null,
+        dirtMap: greenhouseDirt, obstaclesMap: new Map(), buildings: [], hoeDirtTemplate: null, cropTemplate: null,
+      }],
+    ]);
+    state.currentLocation = 'Farm';
+    state.selectedTile = null;
+
+    syncLocationDropdown();
+    updateHeader();
+    fitView(true);
+    updateStats();
+    updateUndoRedo();
+    renderInspector();
+    draw();
+  }
+
+  /* =========================================================
+     PARSING XML SALVATAGGIO STARDEW VALLEY 1.6
+     ========================================================= */
+  function getChildText(parent, tagName, fallback = '') {
+    if (!parent) return fallback;
+    for (let i = 0; i < parent.children.length; i++) {
+      if (parent.children[i].localName === tagName) {
+        return parent.children[i].textContent;
+      }
+    }
+    return fallback;
+  }
+
+  function getDirectChild(parent, tagName) {
+    if (!parent) return null;
+    for (let i = 0; i < parent.children.length; i++) {
+      if (parent.children[i].localName === tagName) return parent.children[i];
+    }
+    return null;
+  }
+
+  function getXsiType(el) {
+    if (!el) return '';
+    return el.getAttribute('xsi:type') || el.getAttributeNS('http://www.w3.org/2001/XMLSchema-instance', 'type') || '';
+  }
+
+  function parseCropNode(cropEl) {
+    if (!cropEl || cropEl.getAttribute('xsi:nil') === 'true' || cropEl.getAttributeNS('http://www.w3.org/2001/XMLSchema-instance', 'nil') === 'true') {
+      return null;
+    }
+    const phaseDaysEl = getDirectChild(cropEl, 'phaseDays');
+    const phaseDays = [];
+    if (phaseDaysEl) {
+      for (let i = 0; i < phaseDaysEl.children.length; i++) {
+        const v = parseInt(phaseDaysEl.children[i].textContent, 10);
+        if (!Number.isNaN(v)) phaseDays.push(v);
+      }
+    }
+    const fullGrownEl = getDirectChild(cropEl, 'fullGrown') || getDirectChild(cropEl, 'fullyGrown');
+    const seedEl = getDirectChild(cropEl, 'netSeedIndex') || getDirectChild(cropEl, 'seedIndex');
+    return {
+      phaseDays: phaseDays.length ? phaseDays : [1, 1, 1, 1, 99999],
+      rowInSpriteSheet: parseInt(getChildText(cropEl, 'rowInSpriteSheet', '0'), 10) || 0,
+      phaseToShow: parseInt(getChildText(cropEl, 'phaseToShow', '-1'), 10),
+      currentPhase: parseInt(getChildText(cropEl, 'currentPhase', '0'), 10) || 0,
+      indexOfHarvest: getChildText(cropEl, 'indexOfHarvest', '').trim(),
+      dayOfCurrentPhase: parseInt(getChildText(cropEl, 'dayOfCurrentPhase', '0'), 10) || 0,
+      whichForageCrop: getChildText(cropEl, 'whichForageCrop', '0').trim(),
+      flip: getChildText(cropEl, 'flip', 'false') === 'true',
+      fullGrown: fullGrownEl ? fullGrownEl.textContent === 'true' : false,
+      raisedSeeds: getChildText(cropEl, 'raisedSeeds', 'false') === 'true',
+      programColored: getChildText(cropEl, 'programColored', 'false') === 'true',
+      dead: getChildText(cropEl, 'dead', 'false') === 'true',
+      forageCrop: getChildText(cropEl, 'forageCrop', 'false') === 'true',
+      seedIndex: seedEl ? seedEl.textContent.trim() : '',
+      fromNode: cropEl,
+      fullGrownTag: fullGrownEl ? fullGrownEl.localName : 'fullGrown',
+      seedTag: seedEl ? seedEl.localName : 'netSeedIndex',
+    };
+  }
+
+  function classifyObject(objEl) {
+    const name = (getChildText(objEl, 'name', '') || '').toLowerCase();
+    const type = (getChildText(objEl, 'type', '') || '').toLowerCase();
+    const bigCraft = getXsiType(objEl) === 'Chest' || getChildText(objEl, 'bigCraftable', 'false') === 'true';
+    if (name.includes('sprinkler')) return { kind: 'sprinkler', label: getChildText(objEl, 'name', 'Irrigatore') };
+    if (name.includes('scarecrow') || name.includes('rarecrow')) return { kind: 'scarecrow', label: getChildText(objEl, 'name', 'Spaventapasseri') };
+    if (getXsiType(objEl) === 'Chest' || name === 'chest') return { kind: 'chest', label: 'Cassa' };
+    if (name.includes('stone') || name === 'stone') return { kind: 'stone', label: 'Roccia' };
+    if (name.includes('weed') || name === 'weeds') return { kind: 'weed', label: 'Erbaccia' };
+    if (name.includes('twig')) return { kind: 'twig', label: 'Ramoscello' };
+    if (bigCraft) return { kind: 'machine', label: getChildText(objEl, 'name', 'Oggetto') };
+    return { kind: 'object', label: getChildText(objEl, 'name', type || 'Oggetto') };
+  }
+
+  function parseSaveFile(xmlText, fileName) {
+    const hasXmlDecl = xmlText.trimStart().startsWith('<?xml');
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlText, 'application/xml');
+    const err = doc.querySelector('parsererror');
+    if (err) {
+      throw new Error('File XML non valido. Assicurati di caricare il file principale del salvataggio (es. NomeFattoria_123456789), non SaveGameInfo o un file ZIP.');
+    }
+    const root = doc.documentElement;
+    if (!root || root.localName !== 'SaveGame') {
+      throw new Error(`Questo file (${root ? root.localName : 'vuoto'}) non è un salvataggio principale di Stardew Valley. Seleziona il file chiamato NomeFattoria_numero (senza estensione).`);
+    }
+
+    const playerEl = getDirectChild(root, 'player');
+    const farmName = getChildText(playerEl, 'farmName', 'Fattoria');
+    const playerName = getChildText(playerEl, 'name', 'Giocatore');
+    const season = (getChildText(root, 'currentSeason', 'spring') || 'spring').toLowerCase();
+    const day = parseInt(getChildText(root, 'dayOfMonth', '1'), 10) || 1;
+    const year = parseInt(getChildText(root, 'year', '1'), 10) || 1;
+
+    const locationsEl = getDirectChild(root, 'locations');
+    if (!locationsEl) throw new Error('Struttura salvataggio incompleta: nodo <locations> mancante.');
+
+    let globalHoeDirtTemplate = null;
+    let globalCropTemplate = null;
+    const locations = new Map();
+
+    for (let i = 0; i < locationsEl.children.length; i++) {
+      const locEl = locationsEl.children[i];
+      if (locEl.localName !== 'GameLocation') continue;
+      const locName = getChildText(locEl, 'name', '') || getXsiType(locEl) || `Location${i}`;
+      const terrainEl = getDirectChild(locEl, 'terrainFeatures');
+      const objectsEl = getDirectChild(locEl, 'objects');
+      const buildingsEl = getDirectChild(locEl, 'buildings');
+
+      const dirtMap = new Map();
+      const obstaclesMap = new Map();
+      const buildings = [];
+      let maxX = locName === 'Farm' ? 79 : (locName === 'Greenhouse' ? 20 : 60);
+      let maxY = locName === 'Farm' ? 64 : (locName === 'Greenhouse' ? 24 : 50);
+
+      if (terrainEl) {
+        for (let j = 0; j < terrainEl.children.length; j++) {
+          const itemEl = terrainEl.children[j];
+          const keyEl = getDirectChild(itemEl, 'key');
+          const vecEl = getDirectChild(keyEl, 'Vector2');
+          const valEl = getDirectChild(itemEl, 'value');
+          const tfEl = getDirectChild(valEl, 'TerrainFeature');
+          if (!vecEl || !tfEl) continue;
+
+          const x = Math.round(parseFloat(getChildText(vecEl, 'X', '0')));
+          const y = Math.round(parseFloat(getChildText(vecEl, 'Y', '0')));
+          if (x > maxX) maxX = x + 2;
+          if (y > maxY) maxY = y + 2;
+          const xsi = getXsiType(tfEl);
+
+          if (xsi === 'HoeDirt') {
+            if (!globalHoeDirtTemplate) globalHoeDirtTemplate = tfEl.cloneNode(true);
+            const cropEl = getDirectChild(tfEl, 'crop');
+            const cropData = parseCropNode(cropEl);
+            if (cropEl && !globalCropTemplate && cropData) {
+              globalCropTemplate = cropEl.cloneNode(true);
+            }
+            const fertVal = normalizeFert(getChildText(tfEl, 'fertilizer', ''));
+            const dirtState = parseInt(getChildText(tfEl, 'state', '0'), 10) || 0;
+            dirtMap.set(makeTileKey(x, y), {
+              state: dirtState,
+              fertilizer: fertVal,
+              crop: cropData,
+              existingItemNode: itemEl,
+            });
+          } else if (xsi === 'Tree' || xsi === 'FruitTree') {
+            obstaclesMap.set(makeTileKey(x, y), { kind: 'tree', label: xsi === 'FruitTree' ? 'Albero da frutto' : 'Albero' });
+          } else if (xsi === 'Flooring') {
+            obstaclesMap.set(makeTileKey(x, y), { kind: 'floor', label: 'Pavimentazione' });
+          }
+        }
+      }
+
+      if (objectsEl) {
+        for (let j = 0; j < objectsEl.children.length; j++) {
+          const itemEl = objectsEl.children[j];
+          const keyEl = getDirectChild(itemEl, 'key');
+          const vecEl = getDirectChild(keyEl, 'Vector2');
+          const valEl = getDirectChild(itemEl, 'value');
+          const objEl = getDirectChild(valEl, 'Object');
+          if (!vecEl || !objEl) continue;
+          const x = Math.round(parseFloat(getChildText(vecEl, 'X', '0')));
+          const y = Math.round(parseFloat(getChildText(vecEl, 'Y', '0')));
+          if (!obstaclesMap.has(makeTileKey(x, y))) {
+            obstaclesMap.set(makeTileKey(x, y), classifyObject(objEl));
+          }
+        }
+      }
+
+      if (buildingsEl) {
+        for (let j = 0; j < buildingsEl.children.length; j++) {
+          const b = buildingsEl.children[j];
+          const tx = parseInt(getChildText(b, 'tileX', '0'), 10) || 0;
+          const ty = parseInt(getChildText(b, 'tileY', '0'), 10) || 0;
+          const tw = parseInt(getChildText(b, 'tilesWide', '2'), 10) || 2;
+          const th = parseInt(getChildText(b, 'tilesHigh', '2'), 10) || 2;
+          const bType = getChildText(b, 'buildingType', 'Edificio');
+          if (tx + tw > maxX) maxX = tx + tw + 2;
+          if (ty + th > maxY) maxY = ty + th + 2;
+          buildings.push({ x: tx, y: ty, w: tw, h: th, label: bType, kind: 'building' });
+        }
+      }
+
+      // Include important farmable locations + any location with existing HoeDirt
+      if (locName === 'Farm' || locName === 'Greenhouse' || locName === 'IslandWest' || dirtMap.size > 0) {
+        locations.set(locName, {
+          name: locName,
+          width: maxX + 1,
+          height: maxY + 1,
+          node: locEl,
+          terrainNode: terrainEl,
+          dirtMap,
+          obstaclesMap,
+          buildings,
+          hoeDirtTemplate: null,
+          cropTemplate: null,
+        });
+      }
+    }
+
+    if (!locations.size) {
+      throw new Error('Nessuna fattoria trovata nel salvataggio.');
+    }
+
+    locations.forEach(loc => {
+      loc.hoeDirtTemplate = globalHoeDirtTemplate;
+      loc.cropTemplate = globalCropTemplate;
+    });
+
+    state.isDemo = false;
+    state.fileName = fileName;
+    state.hasXmlDecl = hasXmlDecl;
+    state.xmlDoc = doc;
+    state.saveInfo = { farmName, playerName, season, day, year };
+    state.locations = locations;
+    state.currentLocation = locations.has('Farm') ? 'Farm' : Array.from(locations.keys())[0];
+    state.undoStack = [];
+    state.redoStack = [];
+    state.touchedLocations = new Set();
+    state.dirtyCount = 0;
+    state.selectedTile = null;
+
+    syncLocationDropdown();
+    updateHeader();
+    fitView(true);
+    updateStats();
+    updateUndoRedo();
+    renderInspector();
+    draw();
+    showBanner(`Caricato "${farmName}" (${fileName}) — ${locations.get(state.currentLocation).dirtMap.size} zolle trovate in ${LOCATION_LABELS[state.currentLocation] || state.currentLocation}.`, 'success');
+  }
+
+  /* =========================================================
+     APPLICAZIONE MODIFICHE AL DOM XML E ESPORTAZIONE
+     ========================================================= */
+  function setOrCreateChildText(doc, parent, tagName, text) {
+    let el = getDirectChild(parent, tagName);
+    if (!el) {
+      el = doc.createElement(tagName);
+      parent.appendChild(el);
+    }
+    el.removeAttribute('xsi:nil');
+    el.removeAttributeNS('http://www.w3.org/2001/XMLSchema-instance', 'nil');
+    el.textContent = String(text);
+    return el;
+  }
+
+  function applyCropDataToElement(doc, cropEl, cropData) {
+    cropEl.removeAttribute('xsi:nil');
+    cropEl.removeAttributeNS('http://www.w3.org/2001/XMLSchema-instance', 'nil');
+
+    let pdEl = getDirectChild(cropEl, 'phaseDays');
+    if (!pdEl) {
+      pdEl = doc.createElement('phaseDays');
+      cropEl.insertBefore(pdEl, cropEl.firstChild);
+    }
+    while (pdEl.firstChild) pdEl.removeChild(pdEl.firstChild);
+    for (const d of cropData.phaseDays) {
+      const intEl = doc.createElement('int');
+      intEl.textContent = String(d);
+      pdEl.appendChild(intEl);
+    }
+
+    setOrCreateChildText(doc, cropEl, 'rowInSpriteSheet', cropData.rowInSpriteSheet);
+    setOrCreateChildText(doc, cropEl, 'phaseToShow', cropData.phaseToShow ?? -1);
+    setOrCreateChildText(doc, cropEl, 'currentPhase', cropData.currentPhase);
+    setOrCreateChildText(doc, cropEl, 'indexOfHarvest', cropData.indexOfHarvest);
+    setOrCreateChildText(doc, cropEl, 'dayOfCurrentPhase', cropData.dayOfCurrentPhase || 0);
+    setOrCreateChildText(doc, cropEl, 'whichForageCrop', cropData.whichForageCrop || '0');
+    if (!getDirectChild(cropEl, 'tintColor')) {
+      const tc = doc.createElement('tintColor');
+      ['B','G','R','A','PackedValue'].forEach(k => {
+        const c = doc.createElement(k);
+        c.textContent = '0';
+        tc.appendChild(c);
+      });
+      cropEl.appendChild(tc);
+    }
+    setOrCreateChildText(doc, cropEl, 'flip', cropData.flip ? 'true' : 'false');
+    setOrCreateChildText(doc, cropEl, cropData.fullGrownTag || 'fullGrown', cropData.fullGrown ? 'true' : 'false');
+    setOrCreateChildText(doc, cropEl, 'raisedSeeds', cropData.raisedSeeds ? 'true' : 'false');
+    setOrCreateChildText(doc, cropEl, 'programColored', cropData.programColored ? 'true' : 'false');
+    setOrCreateChildText(doc, cropEl, 'dead', cropData.dead ? 'true' : 'false');
+    setOrCreateChildText(doc, cropEl, 'forageCrop', cropData.forageCrop ? 'true' : 'false');
+    setOrCreateChildText(doc, cropEl, cropData.seedTag || 'netSeedIndex', cropData.seedIndex || '');
+  }
+
+  function createDefaultCropEl(doc, cropTemplate, cropData) {
+    const cropEl = cropTemplate ? cropTemplate.cloneNode(true) : doc.createElement('crop');
+    applyCropDataToElement(doc, cropEl, cropData);
+    return cropEl;
+  }
+
+  function createHoeDirtItemEl(doc, loc, x, y, dirt) {
+    const itemEl = doc.createElement('item');
+    const keyEl = doc.createElement('key');
+    const vecEl = doc.createElement('Vector2');
+    const xEl = doc.createElement('X'); xEl.textContent = String(x);
+    const yEl = doc.createElement('Y'); yEl.textContent = String(y);
+    vecEl.appendChild(xEl); vecEl.appendChild(yEl);
+    keyEl.appendChild(vecEl);
+
+    const valEl = doc.createElement('value');
+    let tfEl;
+    if (loc.hoeDirtTemplate) {
+      tfEl = loc.hoeDirtTemplate.cloneNode(true);
+      tfEl.setAttributeNS('http://www.w3.org/2001/XMLSchema-instance', 'xsi:type', 'HoeDirt');
+    } else {
+      tfEl = doc.createElement('TerrainFeature');
+      tfEl.setAttributeNS('http://www.w3.org/2001/XMLSchema-instance', 'xsi:type', 'HoeDirt');
+    }
+    setOrCreateChildText(doc, tfEl, 'state', dirt.state);
+    if (dirt.fertilizer) {
+      setOrCreateChildText(doc, tfEl, 'fertilizer', dirt.fertilizer);
+    } else {
+      const fEl = getDirectChild(tfEl, 'fertilizer');
+      if (fEl) tfEl.removeChild(fEl);
+    }
+
+    const oldCrop = getDirectChild(tfEl, 'crop');
+    if (dirt.crop) {
+      const newCrop = createDefaultCropEl(doc, loc.cropTemplate, dirt.crop);
+      if (oldCrop) tfEl.replaceChild(newCrop, oldCrop);
+      else tfEl.appendChild(newCrop);
+    } else if (oldCrop) {
+      tfEl.removeChild(oldCrop);
+    }
+
+    valEl.appendChild(tfEl);
+    itemEl.appendChild(keyEl);
+    itemEl.appendChild(valEl);
+    return itemEl;
+  }
+
+  let lastExport = { xml: '', blob: null, url: null, fileName: '' };
+
+  function revokeLastExportUrl() {
+    if (lastExport.url) {
+      URL.revokeObjectURL(lastExport.url);
+      lastExport.url = null;
+    }
+  }
+
+  function showExportError(msg) {
+    const errEl = $('exportError');
+    errEl.textContent = msg;
+    errEl.classList.remove('hidden');
+  }
+
+  function clearExportError() {
+    $('exportError').classList.add('hidden');
+    $('exportError').textContent = '';
+  }
+
+  function prepareExportPayload() {
+    const doc = state.xmlDoc;
+    for (const locName of state.touchedLocations) {
+      const loc = state.locations.get(locName);
+      if (!loc || !loc.node) continue;
+      let terrainEl = loc.terrainNode;
+      if (!terrainEl) {
+        terrainEl = doc.createElement('terrainFeatures');
+        loc.node.appendChild(terrainEl);
+        loc.terrainNode = terrainEl;
+      }
+
+      const existingByKey = new Map();
+      for (let i = 0; i < terrainEl.children.length; i++) {
+        const itemEl = terrainEl.children[i];
+        const keyEl = getDirectChild(itemEl, 'key');
+        const vecEl = getDirectChild(keyEl, 'Vector2');
+        const valEl = getDirectChild(itemEl, 'value');
+        const tfEl = getDirectChild(valEl, 'TerrainFeature');
+        if (!vecEl || !tfEl || getXsiType(tfEl) !== 'HoeDirt') continue;
+        const x = Math.round(parseFloat(getChildText(vecEl, 'X', '0')));
+        const y = Math.round(parseFloat(getChildText(vecEl, 'Y', '0')));
+        existingByKey.set(makeTileKey(x, y), { itemEl, tfEl });
+      }
+
+      for (const [key, entry] of existingByKey.entries()) {
+        if (!loc.dirtMap.has(key)) {
+          terrainEl.removeChild(entry.itemEl);
+        }
+      }
+
+      for (const [key, dirt] of loc.dirtMap.entries()) {
+        const [x, y] = key.split(',').map(Number);
+        const existing = existingByKey.get(key);
+        if (existing) {
+          const tfEl = existing.tfEl;
+          setOrCreateChildText(doc, tfEl, 'state', dirt.state);
+          if (dirt.fertilizer) {
+            setOrCreateChildText(doc, tfEl, 'fertilizer', dirt.fertilizer);
+          } else {
+            const fEl = getDirectChild(tfEl, 'fertilizer');
+            if (fEl) tfEl.removeChild(fEl);
+          }
+          const cropEl = getDirectChild(tfEl, 'crop');
+          if (dirt.crop) {
+            if (cropEl) {
+              applyCropDataToElement(doc, cropEl, dirt.crop);
+            } else {
+              tfEl.appendChild(createDefaultCropEl(doc, loc.cropTemplate, dirt.crop));
+            }
+          } else if (cropEl) {
+            tfEl.removeChild(cropEl);
+          }
+        } else {
+          const newItem = createHoeDirtItemEl(doc, loc, x, y, dirt);
+          terrainEl.appendChild(newItem);
+          dirt.existingItemNode = newItem;
+        }
+      }
+    }
+
+    const serializer = new XMLSerializer();
+    let xmlOut = serializer.serializeToString(doc);
+    if (state.hasXmlDecl && !xmlOut.startsWith('<?xml')) {
+      xmlOut = '<?xml version="1.0" encoding="utf-8"?>' + xmlOut;
+    }
+
+    const trimmed = xmlOut.trimEnd();
+    if (!trimmed.endsWith('</SaveGame>')) {
+      throw new Error('Verifica XML fallita: il tag finale </SaveGame> risulta mancante. Ricarica il file originale e riprova.');
+    }
+
+    revokeLastExportUrl();
+    const blob = new Blob([xmlOut], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    lastExport = { xml: xmlOut, blob, url, fileName: state.fileName, chars: xmlOut.length };
+    return lastExport;
+  }
+
+  function syncXmlAndExport() {
+    clearExportError();
+    const modal = $('exportModal');
+    const actions = $('exportActions');
+    const owBtn = $('exportOverwriteBtn');
+    const sfBtn = $('exportSameFolderBtn');
+    const dlBtn = $('exportDownloadBtn');
+
+    if (state.isDemo || !state.xmlDoc) {
+      $('exportModalTitle').textContent = 'Stai usando la Fattoria Demo';
+      $('exportSummary').textContent = 'Per esportare un file vero, carica prima il tuo salvataggio di Stardew Valley (file grande senza estensione tipo NomeFattoria_123456789) usando il pulsante "Carica salvataggio" in alto.';
+      actions.classList.add('hidden');
+      modal.classList.remove('hidden');
+      return;
+    }
+
+    try {
+      const payload = prepareExportPayload();
+      const sizeMb = (payload.blob.size / 1024 / 1024).toFixed(2);
+      const charsFmt = payload.chars.toLocaleString('it-IT');
+
+      $('exportModalTitle').textContent = 'Salvataggio pronto · XML verificato';
+      $('exportSummary').textContent = `File "${payload.fileName}" — ${sizeMb} MB (${charsFmt} caratteri, </SaveGame> OK) · ${state.dirtyCount} modifiche.`;
+
+      const canOverwrite = !!(state.fileHandle && typeof state.fileHandle.createWritable === 'function');
+      const canSameFolder = !!(state.fileHandle && typeof window.showSaveFilePicker === 'function');
+      owBtn.classList.toggle('hidden', !canOverwrite);
+      sfBtn.classList.toggle('hidden', !canSameFolder);
+      dlBtn.className = canOverwrite ? 'btn' : 'btn btn-primary';
+
+      actions.classList.remove('hidden');
+      modal.classList.remove('hidden');
+    } catch (err) {
+      $('exportModalTitle').textContent = 'Errore durante la preparazione';
+      $('exportSummary').textContent = 'Non è stato possibile preparare il file XML modificato.';
+      actions.classList.add('hidden');
+      showExportError(err && err.message ? err.message : String(err));
+      modal.classList.remove('hidden');
+    }
+  }
+
+  /* =========================================================
+     LOGICA DI MODIFICA CASELLE + UNDO/REDO
+     ========================================================= */
+  function currentLoc() { return state.locations.get(state.currentLocation); }
+
+  function isCropMature(crop) {
+    if (!crop || crop.dead) return false;
+    const maxPhase = Math.max(0, crop.phaseDays.length - 1);
+    return crop.currentPhase >= maxPhase && crop.dayOfCurrentPhase === 0;
+  }
+
+  function makeCropDataFromMeta(meta, stageMode) {
+    const maxPhase = Math.max(0, meta.phaseDays.length - 1);
+    let currentPhase = 0;
+    if (stageMode === 'mature') currentPhase = maxPhase;
+    else if (stageMode === 'mid') currentPhase = Math.max(1, Math.floor(maxPhase / 2));
+    return {
+      phaseDays: [...meta.phaseDays],
+      rowInSpriteSheet: meta.sprite,
+      phaseToShow: -1,
+      currentPhase,
+      indexOfHarvest: meta.harvestId,
+      dayOfCurrentPhase: 0,
+      whichForageCrop: '0',
+      flip: Math.random() < 0.5,
+      fullGrown: false,
+      raisedSeeds: meta.raised,
+      programColored: false,
+      dead: false,
+      forageCrop: false,
+      seedIndex: meta.seedId,
+      fullGrownTag: 'fullGrown',
+      seedTag: 'netSeedIndex',
+    };
+  }
+
+  function computeToolResult(loc, x, y, tool) {
+    const key = makeTileKey(x, y);
+    const cur = loc.dirtMap.get(key) || null;
+    if (x < 0 || y < 0 || x >= loc.width || y >= loc.height) return { changed: false };
+    // Don't overwrite buildings
+    for (const b of loc.buildings) {
+      if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return { changed: false };
+    }
+    const obs = loc.obstaclesMap.get(key);
+    if (obs && obs.kind !== 'weed' && obs.kind !== 'twig' && obs.kind !== 'floor' && tool === 'plant' && !cur) {
+      return { changed: false };
+    }
+
+    const next = cur ? cloneDirt(cur) : null;
+
+    if (tool === 'plant') {
+      const meta = cropBySeed.get(state.selectedSeedId);
+      if (!meta) return { changed: false };
+      const stageMode = $('plantStage').value;
+      const watered = $('plantWatered').checked ? 1 : 0;
+      const fertMode = $('plantFertilizer').value;
+      const target = next || { state: watered, fertilizer: '', crop: null };
+      target.state = watered;
+      if (fertMode !== 'keep') target.fertilizer = fertMode;
+      target.crop = makeCropDataFromMeta(meta, stageMode);
+      return { changed: true, before: cloneDirt(cur), after: target };
+    }
+    if (tool === 'grow') {
+      if (!next || !next.crop) return { changed: false };
+      const maxPhase = Math.max(0, next.crop.phaseDays.length - 1);
+      if (next.crop.currentPhase === maxPhase && next.crop.dayOfCurrentPhase === 0 && !next.crop.dead) {
+        return { changed: false };
+      }
+      next.crop.currentPhase = maxPhase;
+      next.crop.dayOfCurrentPhase = 0;
+      next.crop.dead = false;
+      return { changed: true, before: cloneDirt(cur), after: next };
+    }
+    if (tool === 'resetSeed') {
+      if (!next || !next.crop) return { changed: false };
+      if (next.crop.currentPhase === 0 && next.crop.dayOfCurrentPhase === 0 && !next.crop.fullGrown && !next.crop.dead) {
+        return { changed: false };
+      }
+      next.crop.currentPhase = 0;
+      next.crop.dayOfCurrentPhase = 0;
+      next.crop.fullGrown = false;
+      next.crop.dead = false;
+      return { changed: true, before: cloneDirt(cur), after: next };
+    }
+    if (tool === 'water') {
+      if (!next) {
+        return { changed: false }; // Only water tilled soil
+      }
+      if (next.state === 1) return { changed: false };
+      next.state = 1;
+      return { changed: true, before: cloneDirt(cur), after: next };
+    }
+    if (tool === 'dry') {
+      if (!next || next.state === 0) return { changed: false };
+      next.state = 0;
+      return { changed: true, before: cloneDirt(cur), after: next };
+    }
+    if (tool === 'till') {
+      if (next) return { changed: false };
+      if (obs && obs.kind !== 'weed' && obs.kind !== 'twig') return { changed: false };
+      return { changed: true, before: null, after: { state: 0, fertilizer: '', crop: null } };
+    }
+    if (tool === 'clearCrop') {
+      if (!next || !next.crop) return { changed: false };
+      next.crop = null;
+      return { changed: true, before: cloneDirt(cur), after: next };
+    }
+    if (tool === 'clearDirt') {
+      if (!next) return { changed: false };
+      return { changed: true, before: cloneDirt(cur), after: null };
+    }
+    return { changed: false };
+  }
+
+  function applyOpImmediate(loc, x, y, after) {
+    const key = makeTileKey(x, y);
+    if (after) loc.dirtMap.set(key, cloneDirt(after));
+    else loc.dirtMap.delete(key);
+  }
+
+  function commitBatch(batch) {
+    if (!batch.length) return;
+    // Deduplicate same tile inside a single drag stroke (keep earliest before, latest after)
+    const merged = new Map();
+    for (const op of batch) {
+      const k = `${op.loc}:${op.x},${op.y}`;
+      if (!merged.has(k)) merged.set(k, { ...op });
+      else merged.get(k).after = op.after;
+    }
+    const finalBatch = Array.from(merged.values());
+    for (const op of finalBatch) state.touchedLocations.add(op.loc);
+    state.undoStack.push(finalBatch);
+    if (state.undoStack.length > 100) state.undoStack.shift();
+    state.redoStack = [];
+    state.dirtyCount += finalBatch.length;
+    updateUndoRedo();
+    updateStats();
+    renderCropList();
+    renderInspector();
+  }
+
+  function doUndo() {
+    const batch = state.undoStack.pop();
+    if (!batch) return;
+    for (let i = batch.length - 1; i >= 0; i--) {
+      const op = batch[i];
+      state.touchedLocations.add(op.loc);
+      const loc = state.locations.get(op.loc);
+      if (loc) applyOpImmediate(loc, op.x, op.y, op.before);
+    }
+    state.redoStack.push(batch);
+    state.dirtyCount = Math.max(0, state.dirtyCount - batch.length);
+    updateUndoRedo();
+    updateStats();
+    renderCropList();
+    renderInspector();
+    draw();
+  }
+
+  function doRedo() {
+    const batch = state.redoStack.pop();
+    if (!batch) return;
+    for (const op of batch) {
+      state.touchedLocations.add(op.loc);
+      const loc = state.locations.get(op.loc);
+      if (loc) applyOpImmediate(loc, op.x, op.y, op.after);
+    }
+    state.undoStack.push(batch);
+    state.dirtyCount += batch.length;
+    updateUndoRedo();
+    updateStats();
+    renderCropList();
+    renderInspector();
+    draw();
+  }
+
+  function applyBulk(action) {
+    const loc = currentLoc();
+    const batch = [];
+    for (const [key] of loc.dirtMap.entries()) {
+      const [x, y] = key.split(',').map(Number);
+      const res = computeToolResult(loc, x, y, action);
+      if (res.changed) {
+        applyOpImmediate(loc, x, y, res.after);
+        batch.push({ loc: loc.name, x, y, before: res.before, after: res.after });
+      }
+    }
+    commitBatch(batch);
+    draw();
+    if (!batch.length) {
+      showBanner('Nessuna casella da aggiornare su questa mappa.', 'info');
+    } else {
+      const label = action === 'grow' ? 'maturate' : action === 'water' ? 'annaffiate' : 'asciugate';
+      showBanner(`${batch.length} caselle ${label} in ${LOCATION_LABELS[loc.name] || loc.name}.`, 'success');
+    }
+  }
+
+  /* =========================================================
+     RENDERING CANVAS
+     ========================================================= */
+  const canvas = $('farmCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function getThemeColors() {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      bg: cs.getPropertyValue('--background').trim() || '#1e1e1e',
+      fg: cs.getPropertyValue('--foreground').trim() || '#ffffff',
+      primary: cs.getPropertyValue('--primary').trim() || '#3b82f6',
+      card: cs.getPropertyValue('--card').trim() || '#262626',
+    };
+  }
+
+  function resizeCanvas() {
+    const wrap = $('canvasWrap');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth;
+    const h = wrap.clientHeight;
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function fitView(focusCrops = false) {
+    resizeCanvas();
+    const wrap = $('canvasWrap');
+    const vw = wrap.clientWidth;
+    const vh = wrap.clientHeight;
+    const loc = currentLoc();
+    let minX = 0, minY = 0, maxX = loc.width - 1, maxY = loc.height - 1;
+
+    if (focusCrops && loc.dirtMap.size > 0) {
+      minX = Infinity; minY = Infinity; maxX = -Infinity; maxY = -Infinity;
+      for (const k of loc.dirtMap.keys()) {
+        const [x, y] = k.split(',').map(Number);
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+      // Small breathing margin
+      minX = Math.max(0, minX - 3);
+      minY = Math.max(0, minY - 4);
+      maxX = Math.min(loc.width - 1, maxX + 3);
+      maxY = Math.min(loc.height - 1, maxY + 3);
+    }
+
+    const spanX = Math.max(8, maxX - minX + 1);
+    const spanY = Math.max(8, maxY - minY + 1);
+    const ts = Math.max(10, Math.min(54, Math.floor(Math.min((vw - 24) / spanX, (vh - 24) / spanY))));
+    state.camera.tileSize = ts;
+    state.camera.x = Math.floor((vw - spanX * ts) / 2 - minX * ts);
+    state.camera.y = Math.floor((vh - spanY * ts) / 2 - minY * ts);
+    updateZoomLabel();
+    draw();
+  }
+
+  function updateZoomLabel() {
+    $('zoomLabel').textContent = `${Math.round((state.camera.tileSize / 28) * 100)}%`;
+  }
+
+  function screenToTile(sx, sy) {
+    const x = Math.floor((sx - state.camera.x) / state.camera.tileSize);
+    const y = Math.floor((sy - state.camera.y) / state.camera.tileSize);
+    return { x, y };
+  }
+
+  function drawCropSprite(meta, crop, px, py, ts) {
+    const cx = px + ts / 2;
+    const cy = py + ts / 2;
+    const maxPhase = Math.max(1, crop.phaseDays.length - 1);
+    const phase = crop.currentPhase;
+    const mature = isCropMature(crop);
+
+    if (crop.dead) {
+      ctx.strokeStyle = '#6b4c35';
+      ctx.lineWidth = Math.max(1.5, ts * 0.09);
+      ctx.beginPath();
+      ctx.moveTo(px + ts * 0.28, py + ts * 0.28);
+      ctx.lineTo(px + ts * 0.72, py + ts * 0.72);
+      ctx.moveTo(px + ts * 0.72, py + ts * 0.28);
+      ctx.lineTo(px + ts * 0.28, py + ts * 0.72);
+      ctx.stroke();
+      return;
+    }
+
+    if (phase <= 0) {
+      // Seme
+      ctx.fillStyle = '#e5cfa0';
+      const r = Math.max(1.4, ts * 0.08);
+      ctx.beginPath();
+      ctx.arc(cx - ts * 0.14, cy + ts * 0.05, r, 0, Math.PI * 2);
+      ctx.arc(cx + ts * 0.13, cy - ts * 0.06, r, 0, Math.PI * 2);
+      ctx.arc(cx + ts * 0.02, cy + ts * 0.14, r, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    const ratio = Math.min(1, phase / maxPhase);
+
+    if (mature) {
+      // Subtle ready glow ring
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = Math.max(1.5, ts * 0.08);
+      ctx.strokeRect(px + 1.5, py + 1.5, ts - 3, ts - 3);
+    }
+
+    // Trellis stakes
+    if (meta.raised) {
+      ctx.strokeStyle = '#7c4f2b';
+      ctx.lineWidth = Math.max(1.5, ts * 0.08);
+      ctx.beginPath();
+      ctx.moveTo(cx - ts * 0.22, py + ts * 0.85);
+      ctx.lineTo(cx - ts * 0.22, py + ts * 0.18);
+      ctx.moveTo(cx + ts * 0.22, py + ts * 0.85);
+      ctx.lineTo(cx + ts * 0.22, py + ts * 0.18);
+      ctx.stroke();
+    }
+
+    // Foliage base
+    const leafR = ts * (0.14 + 0.19 * ratio);
+    ctx.fillStyle = meta.leaf || '#3f8a36';
+    ctx.beginPath();
+    ctx.arc(cx - leafR * 0.45, cy + ts * 0.04, leafR * 0.72, 0, Math.PI * 2);
+    ctx.arc(cx + leafR * 0.45, cy + ts * 0.04, leafR * 0.72, 0, Math.PI * 2);
+    ctx.arc(cx, cy - leafR * 0.2, leafR * 0.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fruit / flower when mature (or subtle bud when close)
+    if (mature) {
+      ctx.fillStyle = meta.color || '#eab308';
+      const fr = Math.max(2.6, ts * 0.22);
+      if (meta.shape === 'berry' || meta.shape === 'trellis') {
+        ctx.beginPath();
+        ctx.arc(cx - fr * 0.55, cy + fr * 0.1, fr * 0.62, 0, Math.PI * 2);
+        ctx.arc(cx + fr * 0.55, cy + fr * 0.05, fr * 0.62, 0, Math.PI * 2);
+        ctx.arc(cx, cy - fr * 0.45, fr * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (meta.shape === 'star') {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const ang = -Math.PI / 2 + i * Math.PI / 5;
+          const rad = i % 2 === 0 ? fr * 1.1 : fr * 0.5;
+          const sx = cx + Math.cos(ang) * rad;
+          const sy = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (meta.shape === 'flower') {
+        for (let i = 0; i < 5; i++) {
+          const ang = i * (Math.PI * 2 / 5);
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(ang) * fr * 0.55, cy - ts * 0.05 + Math.sin(ang) * fr * 0.55, fr * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(cx, cy - ts * 0.05, fr * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (meta.shape === 'tall' || meta.shape === 'grain') {
+        ctx.fillRect(cx - fr * 0.48, cy - fr * 1.05, fr * 0.96, fr * 1.55);
+      } else if (meta.shape === 'root') {
+        ctx.beginPath();
+        ctx.arc(cx, cy + ts * 0.08, fr * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, fr * 0.92, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Little specular dot
+      if (ts >= 18) {
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath();
+        ctx.arc(cx - fr * 0.25, cy - fr * 0.28, Math.max(1, ts * 0.045), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (phase >= maxPhase - 1 && ts >= 18) {
+      // Bud dot
+      ctx.fillStyle = meta.color || '#eab308';
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath();
+      ctx.arc(cx, cy - ts * 0.05, Math.max(1.5, ts * 0.1), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function draw() {
+    resizeCanvas();
+    const wrap = $('canvasWrap');
+    const vw = wrap.clientWidth;
+    const vh = wrap.clientHeight;
+    const loc = currentLoc();
+    const ts = state.camera.tileSize;
+    const ox = state.camera.x;
+    const oy = state.camera.y;
+    const theme = getThemeColors();
+
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, vw, vh);
+
+    const startX = Math.max(0, Math.floor(-ox / ts) - 1);
+    const startY = Math.max(0, Math.floor(-oy / ts) - 1);
+    const endX = Math.min(loc.width - 1, Math.ceil((vw - ox) / ts) + 1);
+    const endY = Math.min(loc.height - 1, Math.ceil((vh - oy) / ts) + 1);
+
+    const isGreenhouse = loc.name === 'Greenhouse';
+    const seasonPalette = isGreenhouse
+      ? { grassA: '#9a7149', grassB: '#8e6640', grassDot: '#aa8056' }
+      : (SEASON_GROUND[state.saveInfo.season] || SEASON_GROUND.spring);
+
+    // Base ground tiles
+    for (let y = startY; y <= endY; y++) {
+      for (let x = startX; x <= endX; x++) {
+        const px = ox + x * ts;
+        const py = oy + y * ts;
+        ctx.fillStyle = ((x + y) % 2 === 0) ? seasonPalette.grassA : seasonPalette.grassB;
+        ctx.fillRect(px, py, ts, ts);
+      }
+    }
+
+    // Subtle map border
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ox, oy, loc.width * ts, loc.height * ts);
+
+    // Buildings
+    for (const b of loc.buildings) {
+      const bx = ox + b.x * ts;
+      const by = oy + b.y * ts;
+      const bw = b.w * ts;
+      const bh = b.h * ts;
+      ctx.fillStyle = '#8b4513';
+      ctx.fillRect(bx + 1, by + 1, bw - 2, bh - 2);
+      ctx.fillStyle = '#a0522d';
+      ctx.fillRect(bx + 2, by + 2, bw - 4, Math.max(4, bh * 0.48));
+      ctx.strokeStyle = '#3e2723';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
+      if (ts >= 14) {
+        ctx.fillStyle = '#fff8dc';
+        ctx.font = `600 ${Math.max(11, Math.min(14, ts * 0.42))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(b.label, bx + bw / 2, by + bh / 2);
+      }
+    }
+
+    // Obstacles
+    for (const [key, obs] of loc.obstaclesMap.entries()) {
+      const [x, y] = key.split(',').map(Number);
+      if (x < startX || x > endX || y < startY || y > endY) continue;
+      const px = ox + x * ts;
+      const py = oy + y * ts;
+      const cx = px + ts / 2;
+      const cy = py + ts / 2;
+      if (obs.kind === 'floor') {
+        ctx.fillStyle = '#9ca3af';
+        ctx.fillRect(px + 1, py + 1, ts - 2, ts - 2);
+      } else if (obs.kind === 'tree') {
+        ctx.fillStyle = '#5c4033';
+        ctx.fillRect(cx - ts * 0.12, cy, ts * 0.24, ts * 0.36);
+        ctx.fillStyle = '#2d6a33';
+        ctx.beginPath();
+        ctx.arc(cx, cy - ts * 0.08, ts * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (obs.kind === 'stone') {
+        ctx.fillStyle = '#78716c';
+        ctx.beginPath();
+        ctx.arc(cx, cy + ts * 0.04, ts * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (obs.kind === 'weed') {
+        ctx.fillStyle = '#4d7c0f';
+        ctx.beginPath();
+        ctx.arc(cx, cy + ts * 0.06, ts * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (obs.kind === 'twig') {
+        ctx.strokeStyle = '#6b4226';
+        ctx.lineWidth = Math.max(1.5, ts * 0.09);
+        ctx.beginPath();
+        ctx.moveTo(px + ts * 0.25, py + ts * 0.72);
+        ctx.lineTo(px + ts * 0.75, py + ts * 0.3);
+        ctx.stroke();
+      } else if (obs.kind === 'sprinkler') {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(px + ts * 0.24, py + ts * 0.24, ts * 0.52, ts * 0.52);
+        ctx.fillStyle = obs.label.toLowerCase().includes('irid') ? '#a855f7' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(cx, cy, ts * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (obs.kind === 'scarecrow') {
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(cx - ts * 0.08, py + ts * 0.25, ts * 0.16, ts * 0.6);
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath();
+        ctx.arc(cx, py + ts * 0.32, ts * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (obs.kind === 'chest') {
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(px + ts * 0.16, py + ts * 0.22, ts * 0.68, ts * 0.56);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(px + ts * 0.16, py + ts * 0.22, ts * 0.68, ts * 0.56);
+      } else {
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(px + ts * 0.25, py + ts * 0.25, ts * 0.5, ts * 0.5);
+      }
+    }
+
+    // HoeDirt + Crops
+    for (const [key, dirt] of loc.dirtMap.entries()) {
+      const [x, y] = key.split(',').map(Number);
+      if (x < startX || x > endX || y < startY || y > endY) continue;
+      const px = ox + x * ts;
+      const py = oy + y * ts;
+      const watered = dirt.state === 1;
+
+      // Soil fill
+      ctx.fillStyle = watered ? '#5c3c22' : '#b58452';
+      ctx.fillRect(px + 0.5, py + 0.5, ts - 1, ts - 1);
+
+      // Subtle inner texture
+      ctx.strokeStyle = watered ? 'rgba(77,166,255,0.55)' : 'rgba(92,60,34,0.35)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 1, py + 1, ts - 2, ts - 2);
+
+      // Fertilizer indicator corner dot
+      if (dirt.fertilizer && ts >= 14) {
+        const isSpeed = ['(O)465','(O)466','(O)918'].includes(dirt.fertilizer);
+        const isRetain = ['(O)370','(O)371','(O)920'].includes(dirt.fertilizer);
+        ctx.fillStyle = isSpeed ? '#f97316' : isRetain ? '#38bdf8' : '#fef08a';
+        ctx.beginPath();
+        ctx.arc(px + ts - 4, py + 4, Math.max(1.8, ts * 0.08), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Water droplet dot for empty watered soil
+      if (watered && !dirt.crop && ts >= 16) {
+        ctx.fillStyle = 'rgba(125,211,252,0.85)';
+        ctx.beginPath();
+        ctx.arc(px + ts * 0.22, py + ts * 0.22, Math.max(1.8, ts * 0.08), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (dirt.crop) {
+        const meta = lookupCropMeta(dirt.crop);
+        drawCropSprite(meta, dirt.crop, px, py, ts);
+      }
+    }
+
+    // Optional grid overlay
+    if (state.showGrid && ts >= 12) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = startX; x <= endX + 1; x++) {
+        const gx = ox + x * ts + 0.5;
+        ctx.moveTo(gx, Math.max(0, oy));
+        ctx.lineTo(gx, Math.min(vh, oy + loc.height * ts));
+      }
+      for (let y = startY; y <= endY + 1; y++) {
+        const gy = oy + y * ts + 0.5;
+        ctx.moveTo(Math.max(0, ox), gy);
+        ctx.lineTo(Math.min(vw, ox + loc.width * ts), gy);
+      }
+      ctx.stroke();
+    }
+
+    // Selected tile outline
+    if (state.selectedTile) {
+      const { x, y } = state.selectedTile;
+      ctx.strokeStyle = theme.primary;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(ox + x * ts + 1, oy + y * ts + 1, ts - 2, ts - 2);
+    }
+
+    // Area drag preview
+    if (state.pointer.down && state.pointer.mode === 'rect' && state.pointer.startTile && state.pointer.currentTile) {
+      const x1 = Math.min(state.pointer.startTile.x, state.pointer.currentTile.x);
+      const y1 = Math.min(state.pointer.startTile.y, state.pointer.currentTile.y);
+      const x2 = Math.max(state.pointer.startTile.x, state.pointer.currentTile.x);
+      const y2 = Math.max(state.pointer.startTile.y, state.pointer.currentTile.y);
+      ctx.fillStyle = 'rgba(59,130,246,0.22)';
+      ctx.strokeStyle = theme.primary;
+      ctx.lineWidth = 2;
+      ctx.fillRect(ox + x1 * ts, oy + y1 * ts, (x2 - x1 + 1) * ts, (y2 - y1 + 1) * ts);
+      ctx.strokeRect(ox + x1 * ts, oy + y1 * ts, (x2 - x1 + 1) * ts, (y2 - y1 + 1) * ts);
+    } else if (state.hoverTile && state.hoverTile.x >= 0 && state.hoverTile.y >= 0 && state.hoverTile.x < loc.width && state.hoverTile.y < loc.height) {
+      const { x, y } = state.hoverTile;
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ox + x * ts + 1, oy + y * ts + 1, ts - 2, ts - 2);
+    }
+  }
+
+  /* =========================================================
+     INTERAZIONE MOUSE / TOUCH
+     ========================================================= */
+  function getCanvasCoords(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return { sx: ev.clientX - rect.left, sy: ev.clientY - rect.top };
+  }
+
+  function updateHoverPill(tile) {
+    const pill = $('hoverPill');
+    const loc = currentLoc();
+    if (!tile || tile.x < 0 || tile.y < 0 || tile.x >= loc.width || tile.y >= loc.height) {
+      pill.textContent = 'Passa il mouse o tocca una casella per ispezionarla';
+      return;
+    }
+    const key = makeTileKey(tile.x, tile.y);
+    const dirt = loc.dirtMap.get(key);
+    const obs = loc.obstaclesMap.get(key);
+    const bld = loc.buildings.find(b => tile.x >= b.x && tile.x < b.x + b.w && tile.y >= b.y && tile.y < b.y + b.h);
+    const parts = [`(${tile.x}, ${tile.y})`];
+    if (bld) {
+      parts.push(bld.label);
+    } else if (dirt) {
+      parts.push(dirt.state === 1 ? 'Bagnata' : 'Asciutta');
+      if (dirt.fertilizer) parts.push(FERTILIZER_NAMES[dirt.fertilizer] || dirt.fertilizer);
+      if (dirt.crop) {
+        const meta = lookupCropMeta(dirt.crop);
+        const maxPhase = Math.max(0, dirt.crop.phaseDays.length - 1);
+        const status = dirt.crop.dead ? 'Morta' : (isCropMature(dirt.crop) ? 'PRONTA ★' : `Fase ${dirt.crop.currentPhase}/${maxPhase}`);
+        parts.push(`${meta.name} (${status})`);
+      } else {
+        parts.push('Terra vuota');
+      }
+    } else if (obs) {
+      parts.push(obs.label);
+    } else {
+      parts.push('Prato');
+    }
+    pill.textContent = parts.join(' · ');
+  }
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    const { sx, sy } = getCanvasCoords(e);
+    const tile = screenToTile(sx, sy);
+    const isPan = e.button === 1 || e.button === 2 || state.tool === 'pan';
+
+    state.pointer.down = true;
+    state.pointer.startScreen = { sx, sy };
+    state.pointer.startCam = { x: state.camera.x, y: state.camera.y };
+    state.pointer.startTile = tile;
+    state.pointer.currentTile = tile;
+    state.pointer.lastTile = null;
+    state.pointer.batch = [];
+
+    if (isPan) {
+      state.pointer.mode = 'pan';
+      return;
+    }
+    if (state.tool === 'inspect') {
+      state.pointer.mode = 'inspect';
+      state.selectedTile = tile;
+      renderInspector();
+      draw();
+      return;
+    }
+    if (state.shape === 'rect') {
+      state.pointer.mode = 'rect';
+      draw();
+      return;
+    }
+
+    state.pointer.mode = 'brush';
+    const loc = currentLoc();
+    const res = computeToolResult(loc, tile.x, tile.y, state.tool);
+    if (res.changed) {
+      applyOpImmediate(loc, tile.x, tile.y, res.after);
+      state.pointer.batch.push({ loc: loc.name, x: tile.x, y: tile.y, before: res.before, after: res.after });
+    }
+    state.selectedTile = tile;
+    state.pointer.lastTile = tile;
+    renderInspector();
+    draw();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    const { sx, sy } = getCanvasCoords(e);
+    const tile = screenToTile(sx, sy);
+    state.hoverTile = tile;
+    updateHoverPill(tile);
+
+    if (!state.pointer.down) {
+      draw();
+      return;
+    }
+
+    if (state.pointer.mode === 'pan') {
+      state.camera.x = state.pointer.startCam.x + (sx - state.pointer.startScreen.sx);
+      state.camera.y = state.pointer.startCam.y + (sy - state.pointer.startScreen.sy);
+      draw();
+      return;
+    }
+    if (state.pointer.mode === 'rect') {
+      state.pointer.currentTile = tile;
+      const x1 = Math.min(state.pointer.startTile.x, tile.x);
+      const y1 = Math.min(state.pointer.startTile.y, tile.y);
+      const x2 = Math.max(state.pointer.startTile.x, tile.x);
+      const y2 = Math.max(state.pointer.startTile.y, tile.y);
+      $('hoverPill').textContent = `Area selezionata: ${x2 - x1 + 1} × ${y2 - y1 + 1} (${(x2 - x1 + 1) * (y2 - y1 + 1)} caselle)`;
+      draw();
+      return;
+    }
+    if (state.pointer.mode === 'brush') {
+      if (state.pointer.lastTile && state.pointer.lastTile.x === tile.x && state.pointer.lastTile.y === tile.y) return;
+      const loc = currentLoc();
+      const res = computeToolResult(loc, tile.x, tile.y, state.tool);
+      if (res.changed) {
+        applyOpImmediate(loc, tile.x, tile.y, res.after);
+        state.pointer.batch.push({ loc: loc.name, x: tile.x, y: tile.y, before: res.before, after: res.after });
+      }
+      state.pointer.lastTile = tile;
+      state.selectedTile = tile;
+      draw();
+    }
+  });
+
+  function finishPointer() {
+    if (!state.pointer.down) return;
+    if (state.pointer.mode === 'rect' && state.pointer.startTile && state.pointer.currentTile) {
+      const loc = currentLoc();
+      const x1 = Math.max(0, Math.min(state.pointer.startTile.x, state.pointer.currentTile.x));
+      const y1 = Math.max(0, Math.min(state.pointer.startTile.y, state.pointer.currentTile.y));
+      const x2 = Math.min(loc.width - 1, Math.max(state.pointer.startTile.x, state.pointer.currentTile.x));
+      const y2 = Math.min(loc.height - 1, Math.max(state.pointer.startTile.y, state.pointer.currentTile.y));
+      const batch = [];
+      for (let y = y1; y <= y2; y++) {
+        for (let x = x1; x <= x2; x++) {
+          const res = computeToolResult(loc, x, y, state.tool);
+          if (res.changed) {
+            applyOpImmediate(loc, x, y, res.after);
+            batch.push({ loc: loc.name, x, y, before: res.before, after: res.after });
+          }
+        }
+      }
+      commitBatch(batch);
+      if (batch.length > 0) {
+        showBanner(`Area applicata: ${batch.length} caselle modificate.`, 'success');
+      } else if (state.tool === 'water' || state.tool === 'dry' || state.tool === 'grow' || state.tool === 'resetSeed') {
+        showBanner('Nessuna zolla/pianta compatibile trovata nell\'area selezionata.', 'info');
+      }
+    } else if (state.pointer.mode === 'brush') {
+      commitBatch(state.pointer.batch);
+    }
+    state.pointer.down = false;
+    state.pointer.mode = null;
+    state.pointer.batch = [];
+    draw();
+  }
+
+  canvas.addEventListener('pointerup', finishPointer);
+  canvas.addEventListener('pointercancel', finishPointer);
+  canvas.addEventListener('pointerleave', () => {
+    state.hoverTile = null;
+    if (!state.pointer.down) draw();
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const { sx, sy } = getCanvasCoords(e);
+    const oldTs = state.camera.tileSize;
+    const factor = e.deltaY < 0 ? 1.15 : 0.87;
+    const newTs = Math.max(10, Math.min(64, oldTs * factor));
+    if (newTs === oldTs) return;
+    const worldX = (sx - state.camera.x) / oldTs;
+    const worldY = (sy - state.camera.y) / oldTs;
+    state.camera.tileSize = newTs;
+    state.camera.x = sx - worldX * newTs;
+    state.camera.y = sy - worldY * newTs;
+    updateZoomLabel();
+    draw();
+  }, { passive: false });
+
+  /* =========================================================
+     UI RENDERING: SEMI, INSPECTOR, STATISTICHE
+     ========================================================= */
+  function getCropBreakdown(loc) {
+    const map = new Map();
+    if (!loc) return map;
+    for (const d of loc.dirtMap.values()) {
+      if (!d.crop) continue;
+      const meta = lookupCropMeta(d.crop);
+      const key = meta.seedId || `unknown:${meta.harvestId || meta.name}`;
+      let entry = map.get(key);
+      if (!entry) {
+        entry = { key, meta, total: 0, ready: 0, watered: 0 };
+        map.set(key, entry);
+      }
+      entry.total++;
+      if (isCropMature(d.crop)) entry.ready++;
+      if (d.state === 1) entry.watered++;
+    }
+    return map;
+  }
+
+  function getConnectedPlotStats(loc, startX, startY) {
+    const startKey = makeTileKey(startX, startY);
+    if (!loc || !loc.dirtMap.has(startKey)) {
+      return { tiles: 0, crops: 0, ready: 0, watered: 0, byCrop: new Map() };
+    }
+    const visited = new Set([startKey]);
+    const queue = [[startX, startY]];
+    let crops = 0, ready = 0, watered = 0;
+    const byCrop = new Map();
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+    while (queue.length) {
+      const [cx, cy] = queue.shift();
+      const d = loc.dirtMap.get(makeTileKey(cx, cy));
+      if (!d) continue;
+      if (d.state === 1) watered++;
+      if (d.crop) {
+        crops++;
+        const mature = isCropMature(d.crop);
+        if (mature) ready++;
+        const meta = lookupCropMeta(d.crop);
+        const ck = meta.seedId || `unknown:${meta.harvestId || meta.name}`;
+        let cEntry = byCrop.get(ck);
+        if (!cEntry) { cEntry = { total: 0, ready: 0 }; byCrop.set(ck, cEntry); }
+        cEntry.total++;
+        if (mature) cEntry.ready++;
+      }
+      for (const [dx, dy] of dirs) {
+        const nx = cx + dx, ny = cy + dy;
+        const nk = makeTileKey(nx, ny);
+        if (!visited.has(nk) && loc.dirtMap.has(nk)) {
+          visited.add(nk);
+          queue.push([nx, ny]);
+        }
+      }
+    }
+    return { tiles: visited.size, crops, ready, watered, byCrop };
+  }
+
+  function renderCropList() {
+    const list = $('cropList');
+    const q = state.searchQuery.trim().toLowerCase();
+    const breakdown = getCropBreakdown(currentLoc());
+    const filtered = CROPS.filter(c => {
+      if (state.seasonFilter !== 'all' && !c.seasons.includes(state.seasonFilter)) return false;
+      if (q && !c.name.toLowerCase().includes(q) && !c.en.toLowerCase().includes(q) && !c.seedId.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    $('cropCount').textContent = `${filtered.length}`;
+    list.innerHTML = '';
+
+    for (const c of filtered) {
+      const days = c.phaseDays.slice(0, -1).reduce((a, b) => a + b, 0);
+      const planted = breakdown.get(c.seedId);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'crop-item';
+      btn.setAttribute('aria-selected', c.seedId === state.selectedSeedId ? 'true' : 'false');
+      btn.innerHTML = `
+        <span class="crop-dot" style="background:${c.color}"></span>
+        <span class="crop-meta">
+          <span class="crop-name">${c.name}</span>
+          <span class="crop-sub">${days}g${c.regrow > 0 ? ` · ricresce ${c.regrow}g` : ''}${c.raised ? ' · palo' : ''}${c.paddy ? ' · acqua' : ''}</span>
+        </span>
+        ${planted ? `<span class="crop-count-pill" title="${planted.total} piantati (${planted.ready} pronti)">×${planted.total}</span>` : ''}
+      `;
+      btn.addEventListener('click', () => {
+        state.selectedSeedId = c.seedId;
+        setTool('plant');
+        renderCropList();
+        updateStats();
+      });
+      list.appendChild(btn);
+    }
+  }
+
+  function populateInspectorSeedSelect() {
+    const sel = $('inspCropSelect');
+    sel.innerHTML = '<option value="">— Nessuna coltura —</option>' +
+      CROPS.map(c => `<option value="${c.seedId}">${c.name} (${c.en})</option>`).join('');
+  }
+
+  function renderInspector() {
+    const tile = state.selectedTile;
+    const empty = $('inspectorEmpty');
+    const panel = $('inspectorPanel');
+    if (!tile) {
+      empty.classList.remove('hidden');
+      panel.classList.add('hidden');
+      return;
+    }
+    const loc = currentLoc();
+    if (tile.x < 0 || tile.y < 0 || tile.x >= loc.width || tile.y >= loc.height) {
+      empty.classList.remove('hidden');
+      panel.classList.add('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    panel.classList.remove('hidden');
+    $('inspCoord').textContent = `(${tile.x}, ${tile.y})`;
+
+    const key = makeTileKey(tile.x, tile.y);
+    const dirt = loc.dirtMap.get(key);
+    const obs = loc.obstaclesMap.get(key);
+    const bld = loc.buildings.find(b => tile.x >= b.x && tile.x < b.x + b.w && tile.y >= b.y && tile.y < b.y + b.h);
+
+    const obsNote = $('inspObstacleNote');
+    const soilBox = $('inspSoilControls');
+    const createDirtBtn = $('inspCreateDirtBtn');
+
+    if (bld) {
+      $('inspTypeBadge').textContent = 'Edificio';
+      obsNote.textContent = `Occupata da: ${bld.label}`;
+      obsNote.classList.remove('hidden');
+      soilBox.classList.add('hidden');
+      createDirtBtn.classList.add('hidden');
+      return;
+    }
+
+    if (obs && !dirt) {
+      obsNote.textContent = `Sopra c'è: ${obs.label}`;
+      obsNote.classList.remove('hidden');
+    } else {
+      obsNote.classList.add('hidden');
+    }
+
+    if (!dirt) {
+      $('inspTypeBadge').textContent = 'Prato';
+      soilBox.classList.add('hidden');
+      createDirtBtn.classList.remove('hidden');
+      return;
+    }
+
+    $('inspTypeBadge').textContent = dirt.state === 1 ? 'Zolla bagnata' : 'Zolla asciutta';
+    soilBox.classList.remove('hidden');
+    createDirtBtn.classList.add('hidden');
+
+    const plotStats = getConnectedPlotStats(loc, tile.x, tile.y);
+    $('inspPlotSummary').textContent = `${plotStats.tiles} zolle · ${plotStats.crops} piante (${plotStats.ready} pr.)`;
+
+    $('inspWaterToggle').textContent = dirt.state === 1 ? 'Asciuga' : 'Annaffia';
+    $('inspFertilizer').value = dirt.fertilizer || '';
+
+    const phaseBox = $('inspPhaseBox');
+    const rmCropBtn = $('inspRemoveCropBtn');
+    const cropTotalRow = $('inspCropTotalRow');
+    if (dirt.crop) {
+      const meta = lookupCropMeta(dirt.crop);
+      const cropKey = meta.seedId || `unknown:${meta.harvestId || meta.name}`;
+      const mapTotals = getCropBreakdown(loc).get(cropKey);
+      const plotTotals = plotStats.byCrop.get(cropKey);
+      const maxPhase = Math.max(0, dirt.crop.phaseDays.length - 1);
+      $('inspCropSelect').value = cropBySeed.has(meta.seedId) ? meta.seedId : '';
+      $('inspCropStatus').textContent = dirt.crop.dead
+        ? 'Morta'
+        : isCropMature(dirt.crop)
+          ? 'Pronta ★'
+          : (dirt.crop.fullGrown && dirt.crop.dayOfCurrentPhase > 0 ? `Ricrescita (${dirt.crop.dayOfCurrentPhase}g)` : 'In crescita');
+      $('inspCropTotalLabel').textContent = meta.name;
+      $('inspCropTotalVal').textContent = `${plotTotals ? plotTotals.total : 0} qui · ${mapTotals ? mapTotals.total : 0} in mappa`;
+      cropTotalRow.classList.remove('hidden');
+      $('inspPhaseRange').max = String(maxPhase);
+      $('inspPhaseRange').value = String(Math.min(maxPhase, dirt.crop.currentPhase));
+      $('inspPhaseLabel').textContent = `${dirt.crop.currentPhase} / ${maxPhase}`;
+      phaseBox.classList.remove('hidden');
+      rmCropBtn.classList.remove('hidden');
+    } else {
+      $('inspCropSelect').value = '';
+      $('inspCropStatus').textContent = 'Vuota';
+      cropTotalRow.classList.add('hidden');
+      phaseBox.classList.add('hidden');
+      rmCropBtn.classList.add('hidden');
+    }
+    updateStats();
+  }
+
+  function updateHeader() {
+    const info = state.saveInfo;
+    const seasonIt = SEASON_LABELS[info.season] || info.season;
+    const pathTag = (!state.isDemo && state.fileHandle) ? ' · Percorso collegato' : '';
+    $('saveMeta').textContent = `${info.farmName} · ${seasonIt}, Giorno ${info.day} · Anno ${info.year}${state.isDemo ? ' (Demo)' : ''}${pathTag}`;
+  }
+
+  function syncLocationDropdown() {
+    const sel = $('locationSelect');
+    sel.innerHTML = '';
+    for (const locName of state.locations.keys()) {
+      const opt = document.createElement('option');
+      opt.value = locName;
+      opt.textContent = LOCATION_LABELS[locName] || locName;
+      sel.appendChild(opt);
+    }
+    sel.value = state.currentLocation;
+  }
+
+  function renderCropStatsPanel(breakdown) {
+    const listEl = $('cropStatsList');
+    const emptyEl = $('cropStatsEmpty');
+    const typesEl = $('cropStatsTotalTypes');
+    const entries = Array.from(breakdown.values()).sort((a, b) => b.total - a.total || a.meta.name.localeCompare(b.meta.name));
+
+    typesEl.textContent = `${entries.length} ${entries.length === 1 ? 'tipo' : 'tipi'}`;
+    if (!entries.length) {
+      emptyEl.classList.remove('hidden');
+      listEl.classList.add('hidden');
+      listEl.innerHTML = '';
+      return;
+    }
+
+    emptyEl.classList.add('hidden');
+    listEl.classList.remove('hidden');
+    listEl.innerHTML = '';
+
+    // Highlight whichever crop is on the selected tile, or else selectedSeedId
+    const loc = currentLoc();
+    let activeKey = state.selectedSeedId;
+    if (state.selectedTile && loc) {
+      const selDirt = loc.dirtMap.get(makeTileKey(state.selectedTile.x, state.selectedTile.y));
+      if (selDirt && selDirt.crop) {
+        const m = lookupCropMeta(selDirt.crop);
+        activeKey = m.seedId || `unknown:${m.harvestId || m.name}`;
+      }
+    }
+
+    for (const entry of entries) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'crop-stat-row' + (entry.key === activeKey ? ' is-active' : '');
+      row.title = `${entry.meta.name}: ${entry.total} piantati, ${entry.ready} pronti, ${entry.watered} bagnati`;
+      row.innerHTML = `
+        <span class="crop-stat-left">
+          <span class="crop-dot" style="background:${entry.meta.color}"></span>
+          <span class="crop-stat-name">${entry.meta.name}</span>
+        </span>
+        <span class="crop-stat-nums"><strong>${entry.total}</strong>${entry.ready > 0 ? ` · ${entry.ready}★` : ''}</span>
+      `;
+      row.addEventListener('click', () => {
+        if (cropBySeed.has(entry.meta.seedId)) {
+          state.selectedSeedId = entry.meta.seedId;
+          setTool('plant');
+          renderCropList();
+          updateStats();
+        }
+      });
+      listEl.appendChild(row);
+    }
+  }
+
+  function updateStats() {
+    const loc = currentLoc();
+    let crops = 0, ready = 0, watered = 0;
+    for (const d of loc.dirtMap.values()) {
+      if (d.state === 1) watered++;
+      if (d.crop) {
+        crops++;
+        if (isCropMature(d.crop)) ready++;
+      }
+    }
+    $('statTilled').textContent = String(loc.dirtMap.size);
+    $('statCrops').textContent = String(crops);
+    $('statReady').textContent = String(ready);
+    $('statWatered').textContent = String(watered);
+    $('statChanges').textContent = String(state.dirtyCount);
+
+    const breakdown = getCropBreakdown(loc);
+    renderCropStatsPanel(breakdown);
+
+    // Bottom bar live counter for selected tile's crop (or selected seed in catalog)
+    const selWrap = $('statSelectedCropWrap');
+    const selEl = $('statSelectedCrop');
+    let focusMeta = null;
+    let focusKey = null;
+    if (state.selectedTile && loc) {
+      const selDirt = loc.dirtMap.get(makeTileKey(state.selectedTile.x, state.selectedTile.y));
+      if (selDirt && selDirt.crop) {
+        focusMeta = lookupCropMeta(selDirt.crop);
+        focusKey = focusMeta.seedId || `unknown:${focusMeta.harvestId || focusMeta.name}`;
+      }
+    }
+    if (!focusMeta && state.selectedSeedId && cropBySeed.has(state.selectedSeedId)) {
+      focusMeta = cropBySeed.get(state.selectedSeedId);
+      focusKey = focusMeta.seedId;
+    }
+    if (focusMeta) {
+      const e = breakdown.get(focusKey);
+      selEl.textContent = `${focusMeta.name} ${e ? e.total : 0}${e && e.ready > 0 ? ` (${e.ready}★)` : ''}`;
+      selWrap.classList.remove('hidden');
+    } else {
+      selWrap.classList.add('hidden');
+    }
+
+    const badge = $('dirtyBadge');
+    if (state.dirtyCount > 0) {
+      badge.textContent = String(state.dirtyCount);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  function updateUndoRedo() {
+    $('undoBtn').disabled = state.undoStack.length === 0;
+    $('redoBtn').disabled = state.redoStack.length === 0;
+  }
+
+  function setTool(tool) {
+    state.tool = tool;
+    document.querySelectorAll('[data-tool]').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.tool === tool ? 'true' : 'false');
+    });
+    canvas.classList.toggle('mode-pan', tool === 'pan');
+    canvas.classList.toggle('mode-inspect', tool === 'inspect');
+  }
+
+  function mutateSelectedTile(fn) {
+    if (!state.selectedTile) return;
+    const loc = currentLoc();
+    const { x, y } = state.selectedTile;
+    const key = makeTileKey(x, y);
+    const before = cloneDirt(loc.dirtMap.get(key) || null);
+    const after = fn(before ? cloneDirt(before) : null);
+    applyOpImmediate(loc, x, y, after);
+    commitBatch([{ loc: loc.name, x, y, before, after }]);
+    draw();
+  }
+
+  /* =========================================================
+     COLLEGAMENTO EVENTI
+     ========================================================= */
+  document.querySelectorAll('[data-tool]').forEach(btn => {
+    btn.addEventListener('click', () => setTool(btn.dataset.tool));
+  });
+
+  $('shapeBrushBtn').addEventListener('click', () => {
+    state.shape = 'brush';
+    $('shapeBrushBtn').setAttribute('aria-pressed', 'true');
+    $('shapeRectBtn').setAttribute('aria-pressed', 'false');
+  });
+  $('shapeRectBtn').addEventListener('click', () => {
+    state.shape = 'rect';
+    $('shapeBrushBtn').setAttribute('aria-pressed', 'false');
+    $('shapeRectBtn').setAttribute('aria-pressed', 'true');
+  });
+
+  document.querySelectorAll('[data-season]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.seasonFilter = btn.dataset.season;
+      document.querySelectorAll('[data-season]').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      renderCropList();
+    });
+  });
+
+  $('cropSearch').addEventListener('input', e => {
+    state.searchQuery = e.target.value;
+    renderCropList();
+  });
+
+  $('locationSelect').addEventListener('change', e => {
+    state.currentLocation = e.target.value;
+    state.selectedTile = null;
+    fitView(true);
+    updateStats();
+    renderCropList();
+    renderInspector();
+  });
+
+  $('bulkGrowBtn').addEventListener('click', () => applyBulk('grow'));
+  $('bulkWaterBtn').addEventListener('click', () => applyBulk('water'));
+  $('bulkDryBtn').addEventListener('click', () => applyBulk('dry'));
+  $('fitBtn').addEventListener('click', () => fitView(true));
+  $('gridToggle').addEventListener('change', e => { state.showGrid = e.target.checked; draw(); });
+
+  $('zoomInBtn').addEventListener('click', () => {
+    const wrap = $('canvasWrap');
+    const oldTs = state.camera.tileSize;
+    const newTs = Math.min(64, oldTs * 1.2);
+    const cx = wrap.clientWidth / 2, cy = wrap.clientHeight / 2;
+    state.camera.x = cx - ((cx - state.camera.x) / oldTs) * newTs;
+    state.camera.y = cy - ((cy - state.camera.y) / oldTs) * newTs;
+    state.camera.tileSize = newTs;
+    updateZoomLabel();
+    draw();
+  });
+  $('zoomOutBtn').addEventListener('click', () => {
+    const wrap = $('canvasWrap');
+    const oldTs = state.camera.tileSize;
+    const newTs = Math.max(10, oldTs / 1.2);
+    const cx = wrap.clientWidth / 2, cy = wrap.clientHeight / 2;
+    state.camera.x = cx - ((cx - state.camera.x) / oldTs) * newTs;
+    state.camera.y = cy - ((cy - state.camera.y) / oldTs) * newTs;
+    state.camera.tileSize = newTs;
+    updateZoomLabel();
+    draw();
+  });
+
+  $('undoBtn').addEventListener('click', doUndo);
+  $('redoBtn').addEventListener('click', doRedo);
+  $('exportBtn').addEventListener('click', syncXmlAndExport);
+  $('exportOverwriteBtn').addEventListener('click', async () => {
+    clearExportError();
+    if (!lastExport.blob || !state.fileHandle) return;
+    try {
+      const writable = await state.fileHandle.createWritable();
+      await writable.write(lastExport.blob);
+      await writable.close();
+      $('exportModalTitle').textContent = 'File originale sovrascritto!';
+      $('exportSummary').textContent = `"${state.fileName}" salvato direttamente nel percorso di origine.`;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      showExportError(`Impossibile sovrascrivere direttamente (${err.message || err}). Usa "Scarica nei Download" o "Copia XML".`);
+    }
+  });
+  $('exportSameFolderBtn').addEventListener('click', async () => {
+    clearExportError();
+    if (!lastExport.blob || !state.fileHandle || typeof window.showSaveFilePicker !== 'function') return;
+    try {
+      const saveHandle = await window.showSaveFilePicker({
+        suggestedName: lastExport.fileName,
+        startIn: state.fileHandle,
+      });
+      const writable = await saveHandle.createWritable();
+      await writable.write(lastExport.blob);
+      await writable.close();
+      $('exportModalTitle').textContent = 'File salvato!';
+      $('exportSummary').textContent = `"${saveHandle.name}" salvato nel percorso scelto.`;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      showExportError(`Salvataggio diretto non riuscito (${err.message || err}). Usa "Scarica nei Download" o "Copia XML".`);
+    }
+  });
+  $('exportDownloadBtn').addEventListener('click', () => {
+    clearExportError();
+    if (!lastExport.blob || !lastExport.fileName) return;
+    try {
+      const freshUrl = URL.createObjectURL(lastExport.blob);
+      const a = document.createElement('a');
+      a.href = freshUrl;
+      a.download = lastExport.fileName;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(freshUrl), 10000);
+      $('exportModalTitle').textContent = 'Download avviato!';
+      $('exportSummary').textContent = `File "${lastExport.fileName}" (${(lastExport.blob.size / 1024 / 1024).toFixed(2)} MB) inviato alla cartella Download del browser.`;
+    } catch (err) {
+      showExportError(`Download fallito (${err.message || err}).`);
+    }
+  });
+  $('exportCopyBtn').addEventListener('click', async () => {
+    clearExportError();
+    if (!lastExport.xml) return;
+    const totalChars = lastExport.xml.length;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(lastExport.xml);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = lastExport.xml;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        if (!ok) throw new Error('execCommand copy rifiutato');
+      }
+      $('exportSummary').textContent = `Copiati tutti i ${totalChars.toLocaleString('it-IT')} caratteri (1 riga unica, formato standard Stardew Valley). Se il tuo editor di testo tronca o rallenta, usa "Scarica file salvataggio".`;
+    } catch (err) {
+      showExportError('Copia negli appunti non riuscita (file troppo grande per gli appunti del browser). Usa "Scarica file salvataggio" qui sopra.');
+    }
+  });
+  $('demoBtn').addEventListener('click', () => {
+    buildDemoFarm();
+    showBanner('Fattoria Demo ricaricata.', 'info');
+  });
+  $('bannerClose').addEventListener('click', () => $('banner').classList.add('hidden'));
+  $('exportModalClose').addEventListener('click', () => $('exportModal').classList.add('hidden'));
+
+  // File load
+  function handleFile(file, fileHandle = null) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        state.fileHandle = fileHandle;
+        parseSaveFile(String(reader.result || ''), file.name);
+      } catch (err) {
+        state.fileHandle = null;
+        showBanner(err.message || 'Errore nella lettura del file di salvataggio.', 'error');
+      }
+    };
+    reader.onerror = () => showBanner('Impossibile leggere il file selezionato.', 'error');
+    reader.readAsText(file, 'utf-8');
+  }
+
+  // Standard file input always works, even in protected folders like AppData, Download or Desktop
+  $('loadBtn').addEventListener('click', () => $('fileInput').click());
+
+  // Optional direct-link picker (only shown where File System Access API is available)
+  if (typeof window.showOpenFilePicker === 'function') {
+    const linkBtn = $('linkFileBtn');
+    linkBtn.classList.remove('hidden');
+    linkBtn.addEventListener('click', async () => {
+      try {
+        const [handle] = await window.showOpenFilePicker({ multiple: false });
+        if (!handle) return;
+        const file = await handle.getFile();
+        handleFile(file, handle);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showBanner('Questa cartella è protetta dal browser. Usa "Carica salvataggio" (o sposta la copia in una sottocartella dedicata come Documenti\\StardewSaves).', 'info');
+      }
+    });
+  }
+
+  $('fileInput').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) handleFile(f, null);
+    e.target.value = '';
+  });
+
+  // Drag & drop save file onto canvas zone
+  const dz = $('dropZone');
+  dz.addEventListener('dragover', e => {
+    if (e.dataTransfer && e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+      e.preventDefault();
+      dz.classList.add('drop-active');
+    }
+  });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drop-active'));
+  dz.addEventListener('drop', async e => {
+    dz.classList.remove('drop-active');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      e.preventDefault();
+      let handle = null;
+      const item = e.dataTransfer.items && e.dataTransfer.items[0];
+      if (item && typeof item.getAsFileSystemHandle === 'function') {
+        try {
+          const h = await item.getAsFileSystemHandle();
+          if (h && h.kind === 'file') handle = h;
+        } catch (_) {}
+      }
+      handleFile(e.dataTransfer.files[0], handle);
+    }
+  });
+
+  // Inspector controls
+  $('inspCreateDirtBtn').addEventListener('click', () => {
+    mutateSelectedTile(() => ({ state: 0, fertilizer: '', crop: null }));
+  });
+  $('inspWaterToggle').addEventListener('click', () => {
+    mutateSelectedTile(d => { if (!d) return null; d.state = d.state === 1 ? 0 : 1; return d; });
+  });
+  $('inspFertilizer').addEventListener('change', e => {
+    mutateSelectedTile(d => { if (!d) return null; d.fertilizer = e.target.value; return d; });
+  });
+  $('inspCropSelect').addEventListener('change', e => {
+    const seedId = e.target.value;
+    mutateSelectedTile(d => {
+      if (!d) return null;
+      if (!seedId) { d.crop = null; return d; }
+      const meta = cropBySeed.get(seedId);
+      if (meta) d.crop = makeCropDataFromMeta(meta, $('plantStage').value);
+      return d;
+    });
+  });
+  $('inspPhaseRange').addEventListener('input', e => {
+    const val = parseInt(e.target.value, 10) || 0;
+    const maxP = parseInt(e.target.max, 10) || 0;
+    $('inspPhaseLabel').textContent = `${val} / ${maxP}`;
+  });
+  $('inspPhaseRange').addEventListener('change', e => {
+    const val = parseInt(e.target.value, 10) || 0;
+    mutateSelectedTile(d => {
+      if (!d || !d.crop) return d;
+      d.crop.currentPhase = val;
+      d.crop.dayOfCurrentPhase = 0;
+      d.crop.dead = false;
+      return d;
+    });
+  });
+  $('inspMakeSeedBtn').addEventListener('click', () => {
+    mutateSelectedTile(d => {
+      if (!d || !d.crop) return d;
+      d.crop.currentPhase = 0;
+      d.crop.dayOfCurrentPhase = 0;
+      d.crop.fullGrown = false;
+      d.crop.dead = false;
+      return d;
+    });
+  });
+  $('inspMakeMatureBtn').addEventListener('click', () => {
+    mutateSelectedTile(d => {
+      if (!d || !d.crop) return d;
+      d.crop.currentPhase = Math.max(0, d.crop.phaseDays.length - 1);
+      d.crop.dayOfCurrentPhase = 0;
+      d.crop.dead = false;
+      return d;
+    });
+  });
+  $('inspRemoveCropBtn').addEventListener('click', () => {
+    mutateSelectedTile(d => { if (!d) return null; d.crop = null; return d; });
+  });
+  $('inspRemoveDirtBtn').addEventListener('click', () => {
+    mutateSelectedTile(() => null);
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (e.target && ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) doRedo(); else doUndo();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      doRedo();
+    }
+  });
+
+  window.addEventListener('resize', () => draw());
+  window.addEventListener('themechange', () => draw());
+
+  // Theme toggle (standalone browser support)
+  (function initTheme() {
+    const stored = (() => { try { return localStorage.getItem('sdv_editor_theme'); } catch { return null; } })();
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initial = stored || (prefersDark ? 'dark' : 'light');
+    document.documentElement.dataset.theme = initial;
+    const tbtn = $('themeToggleBtn');
+    if (tbtn) {
+      tbtn.textContent = initial === 'dark' ? 'Tema chiaro' : 'Tema scuro';
+      tbtn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('sdv_editor_theme', next); } catch {}
+        tbtn.textContent = next === 'dark' ? 'Tema chiaro' : 'Tema scuro';
+        draw();
+      });
+    }
+  })();
+
+  // Init
+  populateInspectorSeedSelect();
+  renderCropList();
+  buildDemoFarm();
+})();
+</script>
+</body>
+</html>
