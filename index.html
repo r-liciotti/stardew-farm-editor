@@ -761,7 +761,235 @@
       font-size: 17px;
     }
     .modal-actions { display: flex; flex-direction: column; gap: 8px; }
-    .modal-footer { display: flex; justify-content: flex-end; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* BACKPACK MODAL */
+    .modal-card.modal-wide {
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .bp-header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 2px;
+      border: 2px solid var(--study-rule);
+      background: var(--study-paper-inset);
+    }
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .bp-slot {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      min-height: 46px;
+      padding: 3px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      text-align: center;
+      font-family: var(--font-body);
+      transition: border-color 0.1s ease, background 0.1s ease;
+    }
+    .bp-slot:hover {
+      border-color: var(--study-wood-dark);
+      background: var(--study-paper-inset);
+    }
+    .bp-slot.is-selected {
+      border-color: var(--study-accent);
+      box-shadow: 0 0 0 2px var(--study-accent);
+      z-index: 1;
+    }
+    .bp-slot.is-empty {
+      background: var(--study-paper-inset);
+      opacity: 0.78;
+    }
+    .bp-slot.is-empty:hover { opacity: 1; }
+    .bp-slot-num {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 11px;
+      color: var(--study-muted);
+      font-family: var(--font-mono);
+      line-height: 1;
+    }
+    .bp-slot-ico {
+      font-size: 19px;
+      line-height: 1;
+    }
+    .bp-slot-name {
+      font-size: 11px;
+      line-height: 1.05;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+    .bp-slot-stack {
+      position: absolute;
+      right: 2px;
+      bottom: 1px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--study-ink);
+      background: var(--study-paper-light);
+      padding: 0 2px;
+      border-radius: 2px;
+      line-height: 1.1;
+    }
+    .bp-tier-dot {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.45);
+    }
+    .tier-0 { background: #9ca3af; }
+    .tier-1 { background: #d97742; }
+    .tier-2 { background: #cbd5e1; }
+    .tier-3 { background: #facc15; }
+    .tier-4 { background: #a855f7; }
+    .bp-selected-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 2px;
+      border: 2px solid var(--study-rule);
+      background: var(--study-paper-light);
+    }
+    .bp-catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 6px;
+    }
+    .bp-tool-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-body);
+    }
+    .bp-tool-card:hover {
+      border-color: var(--study-accent);
+      background: var(--study-paper-inset);
+    }
+    .bp-tool-card-ico {
+      font-size: 22px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .bp-tool-card-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .bp-tool-card-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .bp-tool-card-sub {
+      font-size: 14px;
+      color: var(--study-muted);
+      line-height: 1.1;
+    }
+    .bp-tier-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .bp-tier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 16px;
+    }
+    .bp-tier-pill[aria-pressed="true"] {
+      border-color: var(--study-accent);
+      background: var(--study-accent);
+      color: #fff8eb;
+    }
+    @media (max-width: 720px) {
+      .bp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .bp-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* WORLD / TIME & WEATHER MODAL */
+    .world-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 6px;
+    }
+    .weather-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 16px;
+      text-align: left;
+    }
+    .weather-btn:hover { background: var(--study-paper-inset); }
+    .weather-btn[aria-pressed="true"] {
+      border-color: var(--study-accent);
+      background: var(--study-accent);
+      color: #fff8eb;
+    }
+    .weather-btn .w-ico { font-size: 19px; line-height: 1; }
+    .time-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    @media (max-width: 600px) {
+      .world-grid-3 { grid-template-columns: 1fr; }
+    }
 
     /* FOOTER CREDITS */
     footer.site-footer {
@@ -829,6 +1057,17 @@
         </button>
         <button id="linkFileBtn" type="button" class="btn hidden" title="Opzionale: collega una cartella normale (es. Documenti\StardewSaves) per sovrascrivere direttamente">
           Collega cartella
+        </button>
+
+        <button id="backpackBtn" type="button" class="btn" title="Aggiungi strumenti o modifica lo zaino del giocatore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10a7 7 0 0 1 14 0v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/><path d="M9 15h6"/></svg>
+          <span>Zaino</span>
+          <span id="backpackCountBadge" class="pill-badge mono" style="padding:1px 5px; font-size:12px">0/12</span>
+        </button>
+
+        <button id="worldBtn" type="button" class="btn" title="Modifica giorno, stagione, anno, ora, meteo ed eventi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span>Giorno &amp; Meteo</span>
         </button>
 
         <button id="demoBtn" type="button" class="btn">Demo</button>
@@ -1141,6 +1380,180 @@
     Stile UI ispirato a <a href="https://github.com/colecrouter/stardew-save-editor" target="_blank" rel="noopener">colecrouter/stardew-save-editor</a> (MIT) ·
     Asset di gioco © ConcernedApe (uso fan / fair use non commerciale).
   </footer>
+</div>
+
+<!-- WORLD: DATE, TIME, WEATHER & EVENTS MODAL -->
+<div id="worldModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="worldModalTitle">
+  <div class="wood-panel modal-card modal-wide custom-scroll">
+    <div class="row-between">
+      <h3 id="worldModalTitle">Giorno, Ora, Meteo &amp; Eventi</h3>
+      <button id="worldModalCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+    </div>
+
+    <div class="stack" style="gap:8px">
+      <span class="section-title">Calendario</span>
+      <div class="world-grid-3">
+        <label class="field">
+          <span>Stagione</span>
+          <select id="worldSeasonSelect">
+            <option value="spring">Primavera</option>
+            <option value="summer">Estate</option>
+            <option value="fall">Autunno</option>
+            <option value="winter">Inverno</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Giorno (1 – 28)</span>
+          <input id="worldDayInput" type="number" min="1" max="28" value="12" />
+        </label>
+        <label class="field">
+          <span>Anno</span>
+          <input id="worldYearInput" type="number" min="1" max="999" value="1" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Salta a un evento / festival (imposta stagione e giorno)</span>
+        <select id="worldEventPreset">
+          <option value="">— Scegli un evento / festival —</option>
+          <option value="spring:13">🥚 Festa delle Uova (Primavera, 13)</option>
+          <option value="spring:15">🏜️ Festival del Deserto — giorno 1 (Primavera, 15 · 1.6)</option>
+          <option value="spring:24">💐 Ballo dei Fiori (Primavera, 24)</option>
+          <option value="summer:11">🍲 Luau (Estate, 11)</option>
+          <option value="summer:20">🐟 Trota Derby — giorno 1 (Estate, 20 · 1.6)</option>
+          <option value="summer:28">🪼 Danza delle Meduse Lunari (Estate, 28)</option>
+          <option value="fall:16">🎡 Fiera di Stardew Valley (Autunno, 16)</option>
+          <option value="fall:27">🎃 Vigilia degli Spiriti (Autunno, 27)</option>
+          <option value="winter:8">⛄ Festival del Ghiaccio (Inverno, 8)</option>
+          <option value="winter:12">🦑 CalamaroFest — giorno 1 (Inverno, 12 · 1.6)</option>
+          <option value="winter:15">⛵ Mercato Notturno — giorno 1 (Inverno, 15)</option>
+          <option value="winter:25">🎄 Festa della Stella d'Inverno (Inverno, 25)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="divider stack" style="gap:8px">
+      <div class="row-between">
+        <span class="section-title">Ora del giorno</span>
+        <strong id="worldTimeLabel" class="mono" style="font-size:18px">06:00</strong>
+      </div>
+      <input id="worldTimeRange" type="range" min="0" max="119" step="1" value="0" />
+      <div class="time-presets">
+        <button type="button" class="btn" data-world-time="600" style="padding:3px 9px">06:00</button>
+        <button type="button" class="btn" data-world-time="900" style="padding:3px 9px">09:00</button>
+        <button type="button" class="btn" data-world-time="1200" style="padding:3px 9px">12:00</button>
+        <button type="button" class="btn" data-world-time="1600" style="padding:3px 9px">16:00</button>
+        <button type="button" class="btn" data-world-time="2000" style="padding:3px 9px">20:00</button>
+        <button type="button" class="btn" data-world-time="2300" style="padding:3px 9px">23:00</button>
+      </div>
+      <div class="note-box" style="font-size:15px">
+        Nota: nei salvataggi normali del mattino il gioco parte alle <strong>06:00</strong>; la modifica dell'ora è attiva soprattutto sui salvataggi di metà giornata (es. salvataggio rapido/emergenza su mobile Android).
+      </div>
+    </div>
+
+    <div class="divider stack" style="gap:8px">
+      <span class="section-title">Meteo di oggi</span>
+      <div id="worldWeatherTodayGrid" class="weather-grid">
+        <button type="button" class="weather-btn" data-weather-today="Sun" aria-pressed="true"><span class="w-ico">☀️</span><span>Soleggiato</span></button>
+        <button type="button" class="weather-btn" data-weather-today="Rain" aria-pressed="false"><span class="w-ico">🌧️</span><span>Pioggia</span></button>
+        <button type="button" class="weather-btn" data-weather-today="Storm" aria-pressed="false"><span class="w-ico">⛈️</span><span>Temporale</span></button>
+        <button type="button" class="weather-btn" data-weather-today="Wind" aria-pressed="false"><span class="w-ico">🍃</span><span>Vento / Petali</span></button>
+        <button type="button" class="weather-btn" data-weather-today="Snow" aria-pressed="false"><span class="w-ico">❄️</span><span>Neve</span></button>
+        <button type="button" class="weather-btn" data-weather-today="GreenRain" aria-pressed="false"><span class="w-ico">🌿</span><span>Pioggia Verde (1.6)</span></button>
+      </div>
+
+      <label class="field">
+        <span>Previsioni / Meteo di domani</span>
+        <select id="worldWeatherTomorrow">
+          <option value="Sun">☀️ Soleggiato</option>
+          <option value="Rain">🌧️ Pioggia</option>
+          <option value="Storm">⛈️ Temporale</option>
+          <option value="Wind">🍃 Vento / Petali / Foglie</option>
+          <option value="Snow">❄️ Neve</option>
+          <option value="GreenRain">🌿 Pioggia Verde (1.6)</option>
+          <option value="Festival">🎉 Festival</option>
+          <option value="Wedding">💍 Matrimonio</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="divider stack" style="gap:6px">
+      <div class="row-between">
+        <span class="section-title">Fortuna del giorno</span>
+        <strong id="worldLuckLabel" class="mono">0.00 (Neutra)</strong>
+      </div>
+      <input id="worldLuckRange" type="range" min="-0.1" max="0.1" step="0.01" value="0" />
+      <div class="time-presets">
+        <button type="button" class="btn" data-world-luck="-0.1" style="padding:3px 9px">Sfortuna (-0.10)</button>
+        <button type="button" class="btn" data-world-luck="0" style="padding:3px 9px">Neutra (0.00)</button>
+        <button type="button" class="btn btn-constructive" data-world-luck="0.1" style="padding:3px 9px">Fortuna massima (+0.10)</button>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="worldModalClose" type="button" class="btn">Annulla</button>
+      <button id="worldApplyBtn" type="button" class="btn btn-primary">Applica modifiche</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKPACK / TOOLS MODAL -->
+<div id="backpackModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backpackModalTitle">
+  <div class="wood-panel modal-card modal-wide custom-scroll">
+    <div class="row-between">
+      <h3 id="backpackModalTitle">Zaino del Giocatore — Strumenti</h3>
+      <button id="backpackModalCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+    </div>
+
+    <div class="bp-header-meta">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <strong id="bpPlayerLabel" style="font-family:var(--font-display); font-size:14px">Contadino</strong>
+        <span id="bpSlotsSummary" class="muted mono">0 / 12 slot occupati</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:16px">
+          <span class="muted">Capienza zaino:</span>
+          <select id="bpMaxItemsSelect" style="width:auto; padding:3px 7px">
+            <option value="12">12 slot (Base)</option>
+            <option value="24">24 slot (Grande)</option>
+            <option value="36">36 slot (Deluxe)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="stack" style="gap:6px">
+      <div class="row-between">
+        <span class="section-title">Slot dello zaino</span>
+        <span class="muted" style="font-size:15px">Clicca uno slot per selezionarlo (oppure scegli uno strumento sotto per riempire il primo slot libero)</span>
+      </div>
+      <div id="bpGrid" class="bp-grid"></div>
+    </div>
+
+    <div id="bpSelectedBar" class="bp-selected-bar">
+      <div id="bpSelectedInfo" style="font-size:16px">Nessuno slot selezionato — i nuovi strumenti andranno nel primo slot vuoto.</div>
+      <div id="bpSelectedActions" class="row-wrap"></div>
+    </div>
+
+    <div class="divider stack" style="gap:8px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <span class="section-title">Inserisci uno strumento nello zaino</span>
+        <div class="bp-tier-pills" role="group" aria-label="Materiale strumenti">
+          <button type="button" class="bp-tier-pill" data-bp-tier="0" aria-pressed="false"><span class="bp-tier-dot tier-0" style="position:static"></span>Base</button>
+          <button type="button" class="bp-tier-pill" data-bp-tier="1" aria-pressed="false"><span class="bp-tier-dot tier-1" style="position:static"></span>Rame</button>
+          <button type="button" class="bp-tier-pill" data-bp-tier="2" aria-pressed="false"><span class="bp-tier-dot tier-2" style="position:static"></span>Acciaio</button>
+          <button type="button" class="bp-tier-pill" data-bp-tier="3" aria-pressed="false"><span class="bp-tier-dot tier-3" style="position:static"></span>Oro</button>
+          <button type="button" class="bp-tier-pill" data-bp-tier="4" aria-pressed="true"><span class="bp-tier-dot tier-4" style="position:static"></span>Iridio</button>
+        </div>
+      </div>
+
+      <div id="bpCatalogGrid" class="bp-catalog-grid"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="backpackModalClose" type="button" class="btn btn-primary">Fatto</button>
+    </div>
+  </div>
 </div>
 
 <!-- EXPORT MODAL -->
@@ -1557,6 +1970,20 @@
     redoStack: [],
     touchedLocations: new Set(),
     dirtyCount: 0,
+    backpack: {
+      maxItems: 12,
+      slots: [],
+      selectedSlot: -1,
+      selectedTier: 4,
+      touched: false,
+    },
+    world: {
+      timeOfDay: 600,
+      weatherToday: 'Sun',
+      weatherTomorrow: 'Sun',
+      dailyLuck: 0,
+      touched: false,
+    },
     camera: { x: 0, y: 0, tileSize: 32 },
     pointer: { down: false, mode: null, startScreen: null, startTile: null, lastTile: null, currentTile: null, batch: [] },
   };
@@ -1747,6 +2174,14 @@
     ]);
     state.currentLocation = 'Farm';
     state.selectedTile = null;
+    buildDemoBackpack();
+    state.world = {
+      timeOfDay: 600,
+      weatherToday: 'Sun',
+      weatherTomorrow: 'Rain',
+      dailyLuck: 0.05,
+      touched: false,
+    };
 
     syncLocationDropdown();
     updateHeader();
@@ -1755,6 +2190,7 @@
     updateUndoRedo();
     renderInspector();
     renderCropList();
+    renderBackpackBadge();
     draw();
   }
 
@@ -2053,6 +2489,8 @@
     state.touchedLocations = new Set();
     state.dirtyCount = 0;
     state.selectedTile = null;
+    parsePlayerBackpack(playerEl);
+    parseWorldState(root);
 
     syncLocationDropdown();
     updateHeader();
@@ -2061,6 +2499,7 @@
     updateUndoRedo();
     renderInspector();
     renderCropList();
+    renderBackpackBadge();
     draw();
     showBanner(`Caricato "${farmName}" (${fileName}) — ${locations.get(state.currentLocation).dirtMap.size} zolle e ${locations.get(state.currentLocation).buildings.length} edifici in ${LOCATION_LABELS[state.currentLocation] || state.currentLocation}.`, 'success');
   }
@@ -2246,6 +2685,13 @@
           dirt.existingItemNode = newItem;
         }
       }
+    }
+
+    if (state.backpack && state.backpack.touched) {
+      syncBackpackToXml(doc);
+    }
+    if (state.world && state.world.touched) {
+      syncWorldStateToXml(doc);
     }
 
     const serializer = new XMLSerializer();
@@ -3427,7 +3873,9 @@
     const info = state.saveInfo;
     const seasonIt = SEASON_LABELS[info.season] || info.season;
     const pathTag = (!state.isDemo && state.fileHandle) ? ' · Percorso collegato' : '';
-    $('saveMeta').textContent = `${info.farmName} · ${seasonIt}, Giorno ${info.day} · Anno ${info.year}${state.isDemo ? ' (Demo)' : ''}${pathTag}`;
+    const wIco = WEATHER_ICONS[state.world.weatherToday] || '☀️';
+    const timeStr = formatStardewTime(state.world.timeOfDay);
+    $('saveMeta').textContent = `${info.farmName} · ${seasonIt}, Giorno ${info.day} · Anno ${info.year} · ${wIco} ${timeStr}${state.isDemo ? ' (Demo)' : ''}${pathTag}`;
   }
 
   function syncLocationDropdown() {
@@ -3883,6 +4331,1010 @@
       });
     }
   })();
+
+  /* =========================================================
+     ZAINO DEL GIOCATORE & CATALOGO STRUMENTI (STARDEW 1.6)
+     ========================================================= */
+  const XSI_NS = 'http://www.w3.org/2001/XMLSchema-instance';
+  const TIER_NAMES = ['Base', 'Rame', 'Acciaio', 'Oro', 'Iridio'];
+  const TIER_PREFIX_ID = ['', 'Copper', 'Steel', 'Gold', 'Iridium'];
+
+  const TOOL_CATALOG = [
+    {
+      key: 'Axe',
+      label: 'Ascia',
+      icon: '🪓',
+      xsiType: 'Axe',
+      upgradeable: true,
+      minTier: 0,
+      maxTier: 4,
+      baseTile: 189,
+      menuOffset: 26,
+      xmlName: 'Axe',
+      idForTier: t => t === 0 ? 'Axe' : `${TIER_PREFIX_ID[t]}Axe`,
+    },
+    {
+      key: 'Pickaxe',
+      label: 'Piccone',
+      icon: '⛏️',
+      xsiType: 'Pickaxe',
+      upgradeable: true,
+      minTier: 0,
+      maxTier: 4,
+      baseTile: 105,
+      menuOffset: 26,
+      xmlName: 'Pickaxe',
+      idForTier: t => t === 0 ? 'Pickaxe' : `${TIER_PREFIX_ID[t]}Pickaxe`,
+    },
+    {
+      key: 'Hoe',
+      label: 'Zappa',
+      icon: '⚒️',
+      xsiType: 'Hoe',
+      upgradeable: true,
+      minTier: 0,
+      maxTier: 4,
+      baseTile: 21,
+      menuOffset: 26,
+      xmlName: 'Hoe',
+      idForTier: t => t === 0 ? 'Hoe' : `${TIER_PREFIX_ID[t]}Hoe`,
+    },
+    {
+      key: 'WateringCan',
+      label: 'Annaffiatoio',
+      icon: '🚿',
+      xsiType: 'WateringCan',
+      upgradeable: true,
+      minTier: 0,
+      maxTier: 4,
+      baseTile: 273,
+      menuOffset: 23,
+      xmlName: 'Watering Can',
+      idForTier: t => t === 0 ? 'WateringCan' : `${TIER_PREFIX_ID[t]}WateringCan`,
+    },
+    {
+      key: 'Pan',
+      label: 'Setaccio',
+      icon: '🥣',
+      xsiType: 'Pan',
+      upgradeable: true,
+      minTier: 1,
+      maxTier: 4,
+      baseTile: 5,
+      menuOffset: 0,
+      xmlName: 'Copper Pan',
+      idForTier: t => {
+        const clamped = Math.max(1, Math.min(4, t));
+        return clamped === 1 ? 'Pan' : `${TIER_PREFIX_ID[clamped]}Pan`;
+      },
+    },
+    {
+      key: 'Scythe',
+      label: 'Falce',
+      sub: 'Strumento base',
+      icon: '🌙',
+      xsiType: 'MeleeWeapon',
+      upgradeable: false,
+      fixedTier: 0,
+      itemId: '47',
+      xmlName: 'Scythe',
+      tileIndex: 47,
+      minDamage: 1,
+      maxDamage: 3,
+    },
+    {
+      key: 'GoldenScythe',
+      label: "Falce d'oro",
+      sub: 'Raccoglie più fieno',
+      icon: '✨',
+      xsiType: 'MeleeWeapon',
+      upgradeable: false,
+      fixedTier: 3,
+      itemId: '53',
+      xmlName: 'Golden Scythe',
+      tileIndex: 53,
+      minDamage: 13,
+      maxDamage: 13,
+    },
+    {
+      key: 'IridiumScythe',
+      label: "Falce d'iridio",
+      sub: 'Raccoglie colture (1.6)',
+      icon: '🔮',
+      xsiType: 'MeleeWeapon',
+      upgradeable: false,
+      fixedTier: 4,
+      itemId: '66',
+      xmlName: 'Iridium Scythe',
+      tileIndex: 66,
+      minDamage: 20,
+      maxDamage: 20,
+    },
+    {
+      key: 'BambooPole',
+      label: 'Canna in bambù',
+      sub: 'Pesca base',
+      icon: '🎣',
+      xsiType: 'FishingRod',
+      upgradeable: false,
+      fixedTier: 0,
+      itemId: 'BambooPole',
+      xmlName: 'Bamboo Pole',
+      rodLevel: 0,
+      tileIndex: 8,
+      attachmentSlots: 0,
+    },
+    {
+      key: 'FiberglassRod',
+      label: 'Canna fibra di vetro',
+      sub: 'Supporta esca',
+      icon: '🎣',
+      xsiType: 'FishingRod',
+      upgradeable: false,
+      fixedTier: 2,
+      itemId: 'FiberglassRod',
+      xmlName: 'Fiberglass Rod',
+      rodLevel: 2,
+      tileIndex: 10,
+      attachmentSlots: 1,
+    },
+    {
+      key: 'IridiumRod',
+      label: "Canna d'iridio",
+      sub: 'Esca + amo',
+      icon: '🎣',
+      xsiType: 'FishingRod',
+      upgradeable: false,
+      fixedTier: 4,
+      itemId: 'IridiumRod',
+      xmlName: 'Iridium Rod',
+      rodLevel: 3,
+      tileIndex: 11,
+      attachmentSlots: 2,
+    },
+    {
+      key: 'AdvancedIridiumRod',
+      label: "Canna d'iridio avanzata",
+      sub: 'Esca + 2 ami (1.6)',
+      icon: '🌟',
+      xsiType: 'FishingRod',
+      upgradeable: false,
+      fixedTier: 4,
+      itemId: 'AdvancedIridiumRod',
+      xmlName: 'Advanced Iridium Rod',
+      rodLevel: 4,
+      tileIndex: 12,
+      attachmentSlots: 3,
+    },
+    {
+      key: 'MilkPail',
+      label: 'Secchio del latte',
+      sub: 'Per mucche e capre',
+      icon: '🪣',
+      xsiType: 'MilkPail',
+      upgradeable: false,
+      fixedTier: 0,
+      itemId: 'MilkPail',
+      xmlName: 'Milk Pail',
+      tileIndex: 6,
+    },
+    {
+      key: 'Shears',
+      label: 'Cesoie',
+      sub: 'Per pecore',
+      icon: '✂️',
+      xsiType: 'Shears',
+      upgradeable: false,
+      fixedTier: 0,
+      itemId: 'Shears',
+      xmlName: 'Shears',
+      tileIndex: 7,
+    },
+    {
+      key: 'ReturnScepter',
+      label: 'Scettro del ritorno',
+      sub: 'Teletrasporto a casa',
+      icon: '🪄',
+      xsiType: 'Wand',
+      upgradeable: false,
+      fixedTier: 4,
+      itemId: 'ReturnScepter',
+      xmlName: 'Return Scepter',
+      tileIndex: 2,
+      instantUse: true,
+    },
+  ];
+
+  const toolCatalogByKey = new Map(TOOL_CATALOG.map(t => [t.key, t]));
+
+  function makeToolSlotData(toolDef, tierOverride) {
+    const tier = toolDef.upgradeable
+      ? Math.max(toolDef.minTier, Math.min(toolDef.maxTier, tierOverride))
+      : (toolDef.fixedTier ?? 0);
+    const itemId = toolDef.upgradeable ? toolDef.idForTier(tier) : toolDef.itemId;
+    const displayLabel = toolDef.upgradeable
+      ? `${toolDef.label}${tier > 0 ? ` (${TIER_NAMES[tier]})` : ''}`
+      : toolDef.label;
+    return {
+      kind: 'tool',
+      toolKey: toolDef.key,
+      xsiType: toolDef.xsiType,
+      itemId,
+      label: displayLabel,
+      shortLabel: toolDef.label,
+      icon: toolDef.icon,
+      upgradeable: toolDef.upgradeable,
+      minTier: toolDef.minTier ?? 0,
+      maxTier: toolDef.maxTier ?? 4,
+      upgradeLevel: tier,
+      stack: 1,
+      existingNode: null,
+      modified: true,
+    };
+  }
+
+  function buildDemoBackpack() {
+    const slots = new Array(24).fill(null);
+    slots[0] = makeToolSlotData(toolCatalogByKey.get('Axe'), 1);
+    slots[1] = makeToolSlotData(toolCatalogByKey.get('Pickaxe'), 2);
+    slots[2] = makeToolSlotData(toolCatalogByKey.get('Hoe'), 1);
+    slots[3] = makeToolSlotData(toolCatalogByKey.get('WateringCan'), 2);
+    slots[4] = makeToolSlotData(toolCatalogByKey.get('Scythe'), 0);
+    slots.forEach(s => { if (s) s.modified = false; });
+    state.backpack = {
+      maxItems: 24,
+      slots,
+      selectedSlot: -1,
+      selectedTier: 4,
+      touched: false,
+    };
+  }
+
+  function classifyExistingItemNode(itemEl) {
+    if (!itemEl) return null;
+    const isNil = itemEl.getAttribute('xsi:nil') === 'true'
+      || itemEl.getAttributeNS(XSI_NS, 'nil') === 'true';
+    if (isNil) return null;
+
+    const xsiType = getXsiType(itemEl);
+    const rawItemId = getChildText(itemEl, 'itemId', '').trim();
+    const rawName = getChildText(itemEl, 'Name', '') || getChildText(itemEl, 'name', '') || xsiType || 'Oggetto';
+    const stack = parseInt(getChildText(itemEl, 'Stack', '') || getChildText(itemEl, 'stack', '1'), 10) || 1;
+    const upgradeLevel = parseInt(getChildText(itemEl, 'upgradeLevel', '0'), 10) || 0;
+
+    // Recognize upgradeable core tools
+    if (['Axe', 'Pickaxe', 'Hoe', 'WateringCan', 'Pan'].includes(xsiType)) {
+      const def = toolCatalogByKey.get(xsiType);
+      const t = Math.max(def.minTier, Math.min(def.maxTier, upgradeLevel));
+      return {
+        kind: 'tool',
+        toolKey: def.key,
+        xsiType,
+        itemId: rawItemId || def.idForTier(t),
+        label: `${def.label}${t > 0 ? ` (${TIER_NAMES[t]})` : ''}`,
+        shortLabel: def.label,
+        icon: def.icon,
+        upgradeable: true,
+        minTier: def.minTier,
+        maxTier: def.maxTier,
+        upgradeLevel: t,
+        stack: 1,
+        existingNode: itemEl,
+        modified: false,
+      };
+    }
+
+    // Recognize FishingRod
+    if (xsiType === 'FishingRod') {
+      let matched = TOOL_CATALOG.find(t => t.xsiType === 'FishingRod' && t.itemId === rawItemId);
+      if (!matched) {
+        matched = TOOL_CATALOG.find(t => t.xsiType === 'FishingRod' && t.rodLevel === upgradeLevel)
+          || toolCatalogByKey.get('BambooPole');
+      }
+      return {
+        kind: 'tool',
+        toolKey: matched.key,
+        xsiType,
+        itemId: rawItemId || matched.itemId,
+        label: matched.label,
+        shortLabel: matched.label,
+        icon: matched.icon,
+        upgradeable: false,
+        upgradeLevel: matched.fixedTier ?? 0,
+        stack: 1,
+        existingNode: itemEl,
+        modified: false,
+      };
+    }
+
+    // Recognize MilkPail, Shears, Wand (Return Scepter)
+    if (xsiType === 'MilkPail' || xsiType === 'Shears' || xsiType === 'Wand') {
+      const key = xsiType === 'Wand' ? 'ReturnScepter' : xsiType;
+      const def = toolCatalogByKey.get(key);
+      return {
+        kind: 'tool',
+        toolKey: def.key,
+        xsiType,
+        itemId: rawItemId || def.itemId,
+        label: def.label,
+        shortLabel: def.label,
+        icon: def.icon,
+        upgradeable: false,
+        upgradeLevel: def.fixedTier ?? 0,
+        stack: 1,
+        existingNode: itemEl,
+        modified: false,
+      };
+    }
+
+    // Recognize Scythes (MeleeWeapon 47 / 53 / 66)
+    if (xsiType === 'MeleeWeapon') {
+      const cleanId = rawItemId.replace(/^\(W\)/, '');
+      const tileIdx = getChildText(itemEl, 'initialParentTileIndex', '').trim();
+      const idCheck = cleanId || tileIdx;
+      const scytheDef = TOOL_CATALOG.find(t => t.xsiType === 'MeleeWeapon' && t.itemId === idCheck);
+      if (scytheDef) {
+        return {
+          kind: 'tool',
+          toolKey: scytheDef.key,
+          xsiType,
+          itemId: scytheDef.itemId,
+          label: scytheDef.label,
+          shortLabel: scytheDef.label,
+          icon: scytheDef.icon,
+          upgradeable: false,
+          upgradeLevel: scytheDef.fixedTier ?? 0,
+          stack: 1,
+          existingNode: itemEl,
+          modified: false,
+        };
+      }
+      return {
+        kind: 'other',
+        xsiType,
+        itemId: rawItemId,
+        label: rawName,
+        shortLabel: rawName,
+        icon: '⚔️',
+        upgradeable: false,
+        upgradeLevel: -1,
+        stack,
+        existingNode: itemEl,
+        modified: false,
+      };
+    }
+
+    return {
+      kind: 'other',
+      xsiType,
+      itemId: rawItemId,
+      label: rawName,
+      shortLabel: rawName,
+      icon: '📦',
+      upgradeable: false,
+      upgradeLevel: -1,
+      stack,
+      existingNode: itemEl,
+      modified: false,
+    };
+  }
+
+  function parsePlayerBackpack(playerEl) {
+    const rawMax = parseInt(getChildText(playerEl, 'maxItems', '12'), 10) || 12;
+    const maxItems = rawMax <= 12 ? 12 : (rawMax <= 24 ? 24 : 36);
+    const itemsEl = getDirectChild(playerEl, 'items');
+    const slots = [];
+    if (itemsEl) {
+      for (let i = 0; i < itemsEl.children.length; i++) {
+        const child = itemsEl.children[i];
+        if (child.localName !== 'Item') continue;
+        slots.push(classifyExistingItemNode(child));
+      }
+    }
+    while (slots.length < maxItems) slots.push(null);
+    state.backpack = {
+      maxItems: Math.max(maxItems, slots.length),
+      slots,
+      selectedSlot: -1,
+      selectedTier: 4,
+      touched: false,
+    };
+  }
+
+  function createToolItemElement(doc, slot) {
+    const def = toolCatalogByKey.get(slot.toolKey);
+    const el = doc.createElement('Item');
+    el.setAttributeNS(XSI_NS, 'xsi:type', def.xsiType);
+
+    setOrCreateChildText(doc, el, 'isLostItem', 'false');
+    setOrCreateChildText(doc, el, 'category', def.xsiType === 'MeleeWeapon' ? '-98' : '-99');
+    setOrCreateChildText(doc, el, 'hasBeenInInventory', 'true');
+    setOrCreateChildText(doc, el, 'name', def.xmlName);
+    setOrCreateChildText(doc, el, 'itemId', slot.itemId);
+    setOrCreateChildText(doc, el, 'specialItem', 'false');
+    setOrCreateChildText(doc, el, 'specialVariable', '0');
+    setOrCreateChildText(doc, el, 'Name', def.xmlName);
+    setOrCreateChildText(doc, el, 'Stack', '1');
+    setOrCreateChildText(doc, el, 'stackable', 'false');
+
+    if (def.xsiType === 'MeleeWeapon') {
+      setOrCreateChildText(doc, el, 'initialParentTileIndex', def.tileIndex);
+      setOrCreateChildText(doc, el, 'currentParentTileIndex', def.tileIndex);
+      setOrCreateChildText(doc, el, 'indexOfMenuItemView', def.tileIndex);
+      setOrCreateChildText(doc, el, 'instantUse', 'false');
+      setOrCreateChildText(doc, el, 'upgradeLevel', '0');
+      setOrCreateChildText(doc, el, 'type', '3');
+      setOrCreateChildText(doc, el, 'minDamage', def.minDamage);
+      setOrCreateChildText(doc, el, 'maxDamage', def.maxDamage);
+      setOrCreateChildText(doc, el, 'speed', '0');
+      setOrCreateChildText(doc, el, 'addedPrecision', '0');
+      setOrCreateChildText(doc, el, 'addedDefense', '0');
+      setOrCreateChildText(doc, el, 'addedAreaOfEffect', '0');
+      setOrCreateChildText(doc, el, 'knockback', '1');
+      setOrCreateChildText(doc, el, 'critChance', '0.02');
+      setOrCreateChildText(doc, el, 'critMultiplier', '3');
+      return el;
+    }
+
+    if (def.xsiType === 'FishingRod') {
+      setOrCreateChildText(doc, el, 'initialParentTileIndex', def.tileIndex);
+      setOrCreateChildText(doc, el, 'currentParentTileIndex', def.tileIndex);
+      setOrCreateChildText(doc, el, 'indexOfMenuItemView', def.tileIndex);
+      setOrCreateChildText(doc, el, 'instantUse', 'false');
+      setOrCreateChildText(doc, el, 'upgradeLevel', def.rodLevel);
+      setOrCreateChildText(doc, el, 'numAttachmentSlots', def.attachmentSlots);
+      const attEl = doc.createElement('attachments');
+      for (let i = 0; i < def.attachmentSlots; i++) {
+        const nilObj = doc.createElement('Object');
+        nilObj.setAttributeNS(XSI_NS, 'xsi:nil', 'true');
+        attEl.appendChild(nilObj);
+      }
+      el.appendChild(attEl);
+      return el;
+    }
+
+    if (def.upgradeable) {
+      const tier = Math.max(def.minTier, Math.min(def.maxTier, slot.upgradeLevel));
+      const tileIdx = def.baseTile + tier * 7;
+      const menuIdx = tileIdx + def.menuOffset;
+      setOrCreateChildText(doc, el, 'initialParentTileIndex', tileIdx);
+      setOrCreateChildText(doc, el, 'currentParentTileIndex', tileIdx);
+      setOrCreateChildText(doc, el, 'indexOfMenuItemView', menuIdx);
+      setOrCreateChildText(doc, el, 'instantUse', 'false');
+      setOrCreateChildText(doc, el, 'upgradeLevel', tier);
+      if (def.xsiType === 'WateringCan') {
+        const cap = 40 + tier * 15;
+        setOrCreateChildText(doc, el, 'waterCanMax', cap);
+        setOrCreateChildText(doc, el, 'WaterLeft', cap);
+        setOrCreateChildText(doc, el, 'IsBottomless', 'false');
+      }
+      return el;
+    }
+
+    // MilkPail, Shears, Wand (ReturnScepter)
+    setOrCreateChildText(doc, el, 'initialParentTileIndex', def.tileIndex);
+    setOrCreateChildText(doc, el, 'currentParentTileIndex', def.tileIndex);
+    setOrCreateChildText(doc, el, 'indexOfMenuItemView', def.tileIndex);
+    setOrCreateChildText(doc, el, 'instantUse', def.instantUse ? 'true' : 'false');
+    setOrCreateChildText(doc, el, 'upgradeLevel', '0');
+    return el;
+  }
+
+  function syncBackpackToXml(doc) {
+    const root = doc.documentElement;
+    const playerEl = getDirectChild(root, 'player');
+    if (!playerEl) return;
+
+    setOrCreateChildText(doc, playerEl, 'maxItems', state.backpack.maxItems);
+
+    let itemsEl = getDirectChild(playerEl, 'items');
+    if (!itemsEl) {
+      itemsEl = doc.createElement('items');
+      playerEl.appendChild(itemsEl);
+    }
+
+    const total = state.backpack.maxItems;
+    const newNodes = [];
+    for (let i = 0; i < total; i++) {
+      const slot = state.backpack.slots[i] || null;
+      if (!slot) {
+        const nilEl = doc.createElement('Item');
+        nilEl.setAttributeNS(XSI_NS, 'xsi:nil', 'true');
+        newNodes.push(nilEl);
+      } else if (slot.existingNode && !slot.modified) {
+        newNodes.push(slot.existingNode);
+      } else {
+        const toolEl = createToolItemElement(doc, slot);
+        slot.existingNode = toolEl;
+        slot.modified = false;
+        newNodes.push(toolEl);
+      }
+    }
+
+    while (itemsEl.firstChild) itemsEl.removeChild(itemsEl.firstChild);
+    for (const n of newNodes) itemsEl.appendChild(n);
+  }
+
+  function renderBackpackBadge() {
+    const bp = state.backpack;
+    const used = bp.slots.slice(0, bp.maxItems).filter(Boolean).length;
+    const badge = $('backpackCountBadge');
+    if (badge) badge.textContent = `${used}/${bp.maxItems}`;
+  }
+
+  function renderBackpackModal() {
+    const bp = state.backpack;
+    const used = bp.slots.slice(0, bp.maxItems).filter(Boolean).length;
+    $('bpPlayerLabel').textContent = state.saveInfo.playerName || 'Giocatore';
+    $('bpSlotsSummary').textContent = `${used} / ${bp.maxItems} slot occupati`;
+    $('bpMaxItemsSelect').value = String(bp.maxItems);
+
+    // Sync tier pills
+    document.querySelectorAll('[data-bp-tier]').forEach(btn => {
+      btn.setAttribute('aria-pressed', Number(btn.dataset.bpTier) === bp.selectedTier ? 'true' : 'false');
+    });
+
+    // Render grid
+    const grid = $('bpGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < bp.maxItems; i++) {
+      const slot = bp.slots[i] || null;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `bp-slot${slot ? '' : ' is-empty'}${bp.selectedSlot === i ? ' is-selected' : ''}`;
+      btn.title = slot ? `Slot ${i + 1}: ${slot.label}${slot.stack > 1 ? ` (x${slot.stack})` : ''}` : `Slot ${i + 1}: Vuoto`;
+
+      const num = document.createElement('span');
+      num.className = 'bp-slot-num';
+      num.textContent = String(i + 1);
+      btn.appendChild(num);
+
+      if (slot) {
+        if (slot.kind === 'tool' && slot.upgradeLevel >= 0) {
+          const dot = document.createElement('span');
+          dot.className = `bp-tier-dot tier-${Math.min(4, Math.max(0, slot.upgradeLevel))}`;
+          btn.appendChild(dot);
+        }
+        const ico = document.createElement('span');
+        ico.className = 'bp-slot-ico';
+        ico.textContent = slot.icon || '📦';
+        btn.appendChild(ico);
+
+        const nm = document.createElement('span');
+        nm.className = 'bp-slot-name';
+        nm.textContent = slot.shortLabel || slot.label;
+        btn.appendChild(nm);
+
+        if (slot.stack > 1) {
+          const st = document.createElement('span');
+          st.className = 'bp-slot-stack';
+          st.textContent = `x${slot.stack}`;
+          btn.appendChild(st);
+        }
+      } else {
+        const emptyLbl = document.createElement('span');
+        emptyLbl.className = 'muted';
+        emptyLbl.style.fontSize = '12px';
+        emptyLbl.textContent = '+';
+        btn.appendChild(emptyLbl);
+      }
+
+      btn.addEventListener('click', () => {
+        bp.selectedSlot = bp.selectedSlot === i ? -1 : i;
+        renderBackpackModal();
+      });
+      grid.appendChild(btn);
+    }
+
+    // Selected slot bar
+    const infoEl = $('bpSelectedInfo');
+    const actionsEl = $('bpSelectedActions');
+    actionsEl.innerHTML = '';
+
+    if (bp.selectedSlot >= 0 && bp.selectedSlot < bp.maxItems) {
+      const slot = bp.slots[bp.selectedSlot];
+      if (!slot) {
+        infoEl.innerHTML = `<strong>Slot ${bp.selectedSlot + 1} (Vuoto)</strong> — Clicca uno strumento qui sotto per inserirlo qui.`;
+      } else {
+        infoEl.innerHTML = `<strong>Slot ${bp.selectedSlot + 1}:</strong> ${slot.icon} ${slot.label}${slot.stack > 1 ? ` (x${slot.stack})` : ''}`;
+        if (slot.kind === 'tool' && slot.upgradeable) {
+          const sel = document.createElement('select');
+          sel.style.width = 'auto';
+          sel.style.padding = '3px 7px';
+          for (let t = slot.minTier; t <= slot.maxTier; t++) {
+            const opt = document.createElement('option');
+            opt.value = String(t);
+            opt.textContent = TIER_NAMES[t];
+            if (t === slot.upgradeLevel) opt.selected = true;
+            sel.appendChild(opt);
+          }
+          sel.addEventListener('change', () => {
+            const newTier = parseInt(sel.value, 10);
+            const def = toolCatalogByKey.get(slot.toolKey);
+            bp.slots[bp.selectedSlot] = makeToolSlotData(def, newTier);
+            markBackpackDirty();
+            renderBackpackModal();
+          });
+          actionsEl.appendChild(sel);
+        }
+
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn btn-danger';
+        rmBtn.textContent = 'Svuota slot';
+        rmBtn.addEventListener('click', () => {
+          bp.slots[bp.selectedSlot] = null;
+          markBackpackDirty();
+          renderBackpackModal();
+        });
+        actionsEl.appendChild(rmBtn);
+      }
+    } else {
+      infoEl.textContent = 'Nessuno slot selezionato — i nuovi strumenti andranno automaticamente nel primo slot vuoto.';
+    }
+
+    // Render tool catalog
+    const catEl = $('bpCatalogGrid');
+    catEl.innerHTML = '';
+    for (const def of TOOL_CATALOG) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'bp-tool-card';
+      const effectiveTier = def.upgradeable
+        ? Math.max(def.minTier, Math.min(def.maxTier, bp.selectedTier))
+        : (def.fixedTier ?? 0);
+      const subText = def.upgradeable
+        ? `Materiale: ${TIER_NAMES[effectiveTier]}`
+        : (def.sub || 'Strumento speciale');
+
+      card.innerHTML = `
+        <span class="bp-tool-card-ico">${def.icon}</span>
+        <span class="bp-tool-card-info">
+          <span class="bp-tool-card-title">${def.label}</span>
+          <span class="bp-tool-card-sub">${subText}</span>
+        </span>
+      `;
+      card.addEventListener('click', () => insertToolIntoBackpack(def));
+      catEl.appendChild(card);
+    }
+
+    renderBackpackBadge();
+  }
+
+  function markBackpackDirty() {
+    state.backpack.touched = true;
+    state.dirtyCount += 1;
+    updateStats();
+    renderBackpackBadge();
+  }
+
+  function insertToolIntoBackpack(toolDef) {
+    const bp = state.backpack;
+    let targetIdx = bp.selectedSlot;
+
+    if (targetIdx < 0 || targetIdx >= bp.maxItems) {
+      targetIdx = -1;
+      for (let i = 0; i < bp.maxItems; i++) {
+        if (!bp.slots[i]) { targetIdx = i; break; }
+      }
+      if (targetIdx === -1) {
+        showBanner('Zaino pieno! Svuota uno slot oppure aumenta la capienza dello zaino (24 o 36 slot).', 'error');
+        return;
+      }
+    }
+
+    const slotData = makeToolSlotData(toolDef, bp.selectedTier);
+    bp.slots[targetIdx] = slotData;
+    bp.selectedSlot = targetIdx;
+    markBackpackDirty();
+    renderBackpackModal();
+    showBanner(`Inserito "${slotData.label}" nello slot ${targetIdx + 1} dello zaino.`, 'success');
+  }
+
+  $('backpackBtn').addEventListener('click', () => {
+    renderBackpackModal();
+    $('backpackModal').classList.remove('hidden');
+  });
+  $('backpackModalClose').addEventListener('click', () => $('backpackModal').classList.add('hidden'));
+  $('backpackModalCloseTop').addEventListener('click', () => $('backpackModal').classList.add('hidden'));
+  $('backpackModal').addEventListener('click', e => {
+    if (e.target === $('backpackModal')) $('backpackModal').classList.add('hidden');
+  });
+  $('bpMaxItemsSelect').addEventListener('change', e => {
+    const nextMax = parseInt(e.target.value, 10) || 12;
+    const bp = state.backpack;
+    const occupiedBeyond = bp.slots.slice(nextMax).some(Boolean);
+    if (occupiedBeyond && !confirm(`Ci sono oggetti oltre lo slot ${nextMax}. Riducendo la capienza verranno rimossi. Continuare?`)) {
+      e.target.value = String(bp.maxItems);
+      return;
+    }
+    bp.maxItems = nextMax;
+    while (bp.slots.length < nextMax) bp.slots.push(null);
+    if (bp.slots.length > nextMax) bp.slots.length = nextMax;
+    if (bp.selectedSlot >= nextMax) bp.selectedSlot = -1;
+    markBackpackDirty();
+    renderBackpackModal();
+  });
+  document.querySelectorAll('[data-bp-tier]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.backpack.selectedTier = Number(btn.dataset.bpTier);
+      renderBackpackModal();
+    });
+  });
+
+  /* =========================================================
+     GIORNO, ORA, METEO & EVENTI (STARDEW 1.6)
+     ========================================================= */
+  const WEATHER_ICONS = {
+    Sun: '☀️',
+    Rain: '🌧️',
+    Storm: '⛈️',
+    Wind: '🍃',
+    Snow: '❄️',
+    GreenRain: '🌿',
+    Festival: '🎉',
+    Wedding: '💍',
+  };
+
+  const WEATHER_LABELS = {
+    Sun: 'Soleggiato',
+    Rain: 'Pioggia',
+    Storm: 'Temporale',
+    Wind: 'Vento / Petali',
+    Snow: 'Neve',
+    GreenRain: 'Pioggia Verde',
+    Festival: 'Festival',
+    Wedding: 'Matrimonio',
+  };
+
+  function stardewTimeToStep(t) {
+    const clamped = Math.max(600, Math.min(2550, parseInt(t, 10) || 600));
+    const h = Math.floor(clamped / 100);
+    const m = Math.min(50, Math.floor((clamped % 100) / 10) * 10);
+    return Math.max(0, Math.min(119, (h - 6) * 6 + Math.floor(m / 10)));
+  }
+
+  function stepToStardewTime(step) {
+    const s = Math.max(0, Math.min(119, parseInt(step, 10) || 0));
+    const h = 6 + Math.floor(s / 6);
+    const m = (s % 6) * 10;
+    return h * 100 + m;
+  }
+
+  function formatStardewTime(t) {
+    const clamped = Math.max(600, Math.min(2550, parseInt(t, 10) || 600));
+    const rawH = Math.floor(clamped / 100);
+    const m = clamped % 100;
+    const displayH = rawH >= 24 ? rawH - 24 : rawH;
+    const suffix = rawH >= 24 ? ' (+1)' : '';
+    return `${String(displayH).padStart(2, '0')}:${String(m).padStart(2, '0')}${suffix}`;
+  }
+
+  function normalizeWeatherCode(raw) {
+    const s = String(raw || '').trim();
+    if (!s || s === '0' || s === 'Sun') return 'Sun';
+    if (s === '1' || s === 'Rain') return 'Rain';
+    if (s === '2' || s === 'Wind' || s === 'Debris') return 'Wind';
+    if (s === '3' || s === 'Storm' || s === 'Lightning') return 'Storm';
+    if (s === '4' || s === 'Festival') return 'Festival';
+    if (s === '5' || s === 'Snow') return 'Snow';
+    if (s === '6' || s === 'Wedding') return 'Wedding';
+    if (s === 'GreenRain') return 'GreenRain';
+    return 'Sun';
+  }
+
+  function findDefaultLocationWeatherNode(root) {
+    const lwMap = getDirectChild(root, 'locationWeather');
+    if (!lwMap) return null;
+    for (let i = 0; i < lwMap.children.length; i++) {
+      const item = lwMap.children[i];
+      const keyEl = getDirectChild(item, 'key');
+      const keyStr = getChildText(keyEl, 'string', '').trim();
+      if (keyStr === 'Default') {
+        const valEl = getDirectChild(item, 'value');
+        return getDirectChild(valEl, 'LocationWeather') || null;
+      }
+    }
+    return null;
+  }
+
+  function parseWorldState(root) {
+    const timeRaw = parseInt(getChildText(root, 'timeOfDay', '600'), 10);
+    const timeOfDay = Number.isFinite(timeRaw) && timeRaw >= 600 && timeRaw <= 2600 ? Math.min(2550, timeRaw) : 600;
+    const luckRaw = parseFloat(getChildText(root, 'dailyLuck', '0'));
+    const dailyLuck = Number.isFinite(luckRaw) ? Math.max(-0.1, Math.min(0.1, Math.round(luckRaw * 100) / 100)) : 0;
+
+    const defLw = findDefaultLocationWeatherNode(root);
+    let weatherToday = 'Sun';
+    if (defLw) {
+      const wStr = getChildText(defLw, 'weather', '').trim();
+      if (wStr) {
+        weatherToday = normalizeWeatherCode(wStr);
+      } else if (getChildText(defLw, 'isGreenRain', 'false') === 'true') {
+        weatherToday = 'GreenRain';
+      } else if (getChildText(defLw, 'isLightning', 'false') === 'true') {
+        weatherToday = 'Storm';
+      } else if (getChildText(defLw, 'isRaining', 'false') === 'true') {
+        weatherToday = 'Rain';
+      } else if (getChildText(defLw, 'isSnowing', 'false') === 'true') {
+        weatherToday = 'Snow';
+      } else if (getChildText(defLw, 'isDebrisWeather', 'false') === 'true') {
+        weatherToday = 'Wind';
+      }
+    } else {
+      if (getChildText(root, 'isLightning', 'false') === 'true') weatherToday = 'Storm';
+      else if (getChildText(root, 'isRaining', 'false') === 'true') weatherToday = 'Rain';
+      else if (getChildText(root, 'isSnowing', 'false') === 'true') weatherToday = 'Snow';
+      else if (getChildText(root, 'isDebrisWeather', 'false') === 'true') weatherToday = 'Wind';
+    }
+
+    const rawTomorrow = (defLw && getChildText(defLw, 'weatherForTomorrow', '').trim())
+      || getChildText(root, 'weatherForTomorrow', 'Sun').trim();
+    const weatherTomorrow = normalizeWeatherCode(rawTomorrow);
+
+    state.world = {
+      timeOfDay,
+      weatherToday,
+      weatherTomorrow,
+      dailyLuck,
+      touched: false,
+    };
+  }
+
+  function syncWorldStateToXml(doc) {
+    const root = doc.documentElement;
+    const info = state.saveInfo;
+    const w = state.world;
+
+    setOrCreateChildText(doc, root, 'currentSeason', info.season);
+    setOrCreateChildText(doc, root, 'dayOfMonth', info.day);
+    setOrCreateChildText(doc, root, 'year', info.year);
+    setOrCreateChildText(doc, root, 'timeOfDay', w.timeOfDay);
+    setOrCreateChildText(doc, root, 'dailyLuck', w.dailyLuck);
+
+    const isGreenRain = w.weatherToday === 'GreenRain';
+    const isStorm = w.weatherToday === 'Storm';
+    const isRain = w.weatherToday === 'Rain' || isStorm || isGreenRain;
+    const isSnow = w.weatherToday === 'Snow';
+    const isDebris = w.weatherToday === 'Wind';
+
+    setOrCreateChildText(doc, root, 'isRaining', isRain ? 'true' : 'false');
+    setOrCreateChildText(doc, root, 'isLightning', isStorm ? 'true' : 'false');
+    setOrCreateChildText(doc, root, 'isSnowing', isSnow ? 'true' : 'false');
+    setOrCreateChildText(doc, root, 'isDebrisWeather', isDebris ? 'true' : 'false');
+    setOrCreateChildText(doc, root, 'weatherForTomorrow', w.weatherTomorrow);
+
+    const defLw = findDefaultLocationWeatherNode(root);
+    if (defLw) {
+      setOrCreateChildText(doc, defLw, 'weatherForTomorrow', w.weatherTomorrow);
+      setOrCreateChildText(doc, defLw, 'weather', w.weatherToday);
+      setOrCreateChildText(doc, defLw, 'isRaining', isRain ? 'true' : 'false');
+      setOrCreateChildText(doc, defLw, 'isLightning', isStorm ? 'true' : 'false');
+      setOrCreateChildText(doc, defLw, 'isSnowing', isSnow ? 'true' : 'false');
+      setOrCreateChildText(doc, defLw, 'isDebrisWeather', isDebris ? 'true' : 'false');
+      setOrCreateChildText(doc, defLw, 'isGreenRain', isGreenRain ? 'true' : 'false');
+    }
+  }
+
+  let worldDraft = { season: 'spring', day: 12, year: 1, timeOfDay: 600, weatherToday: 'Sun', weatherTomorrow: 'Sun', dailyLuck: 0 };
+
+  function updateWorldLuckLabel(val) {
+    const n = Number(val) || 0;
+    const desc = n >= 0.07 ? 'Spiriti felicissimi' : (n >= 0.02 ? 'Buona fortuna' : (n <= -0.07 ? 'Spiriti irritati' : (n <= -0.02 ? 'Sfortuna' : 'Neutra')));
+    $('worldLuckLabel').textContent = `${n > 0 ? '+' : ''}${n.toFixed(2)} (${desc})`;
+  }
+
+  function renderWorldModal() {
+    $('worldSeasonSelect').value = worldDraft.season;
+    $('worldDayInput').value = String(worldDraft.day);
+    $('worldYearInput').value = String(worldDraft.year);
+    $('worldEventPreset').value = '';
+
+    const step = stardewTimeToStep(worldDraft.timeOfDay);
+    $('worldTimeRange').value = String(step);
+    $('worldTimeLabel').textContent = formatStardewTime(stepToStardewTime(step));
+
+    document.querySelectorAll('[data-weather-today]').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.weatherToday === worldDraft.weatherToday ? 'true' : 'false');
+    });
+    $('worldWeatherTomorrow').value = worldDraft.weatherTomorrow;
+
+    $('worldLuckRange').value = String(worldDraft.dailyLuck);
+    updateWorldLuckLabel(worldDraft.dailyLuck);
+  }
+
+  $('worldBtn').addEventListener('click', () => {
+    worldDraft = {
+      season: state.saveInfo.season || 'spring',
+      day: state.saveInfo.day || 1,
+      year: state.saveInfo.year || 1,
+      timeOfDay: state.world.timeOfDay || 600,
+      weatherToday: state.world.weatherToday || 'Sun',
+      weatherTomorrow: state.world.weatherTomorrow || 'Sun',
+      dailyLuck: state.world.dailyLuck || 0,
+    };
+    renderWorldModal();
+    $('worldModal').classList.remove('hidden');
+  });
+  $('worldModalClose').addEventListener('click', () => $('worldModal').classList.add('hidden'));
+  $('worldModalCloseTop').addEventListener('click', () => $('worldModal').classList.add('hidden'));
+  $('worldModal').addEventListener('click', e => {
+    if (e.target === $('worldModal')) $('worldModal').classList.add('hidden');
+  });
+
+  $('worldSeasonSelect').addEventListener('change', e => { worldDraft.season = e.target.value; });
+  $('worldDayInput').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10);
+    if (Number.isFinite(v)) worldDraft.day = Math.max(1, Math.min(28, v));
+  });
+  $('worldYearInput').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10);
+    if (Number.isFinite(v)) worldDraft.year = Math.max(1, Math.min(999, v));
+  });
+  $('worldEventPreset').addEventListener('change', e => {
+    const val = e.target.value;
+    if (!val) return;
+    const [s, d] = val.split(':');
+    worldDraft.season = s;
+    worldDraft.day = parseInt(d, 10) || 1;
+    $('worldSeasonSelect').value = worldDraft.season;
+    $('worldDayInput').value = String(worldDraft.day);
+  });
+
+  $('worldTimeRange').addEventListener('input', e => {
+    worldDraft.timeOfDay = stepToStardewTime(e.target.value);
+    $('worldTimeLabel').textContent = formatStardewTime(worldDraft.timeOfDay);
+  });
+  document.querySelectorAll('[data-world-time]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      worldDraft.timeOfDay = parseInt(btn.dataset.worldTime, 10) || 600;
+      const step = stardewTimeToStep(worldDraft.timeOfDay);
+      $('worldTimeRange').value = String(step);
+      $('worldTimeLabel').textContent = formatStardewTime(worldDraft.timeOfDay);
+    });
+  });
+
+  document.querySelectorAll('[data-weather-today]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      worldDraft.weatherToday = btn.dataset.weatherToday;
+      document.querySelectorAll('[data-weather-today]').forEach(b => {
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+    });
+  });
+  $('worldWeatherTomorrow').addEventListener('change', e => { worldDraft.weatherTomorrow = e.target.value; });
+
+  $('worldLuckRange').addEventListener('input', e => {
+    worldDraft.dailyLuck = parseFloat(e.target.value) || 0;
+    updateWorldLuckLabel(worldDraft.dailyLuck);
+  });
+  document.querySelectorAll('[data-world-luck]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      worldDraft.dailyLuck = parseFloat(btn.dataset.worldLuck) || 0;
+      $('worldLuckRange').value = String(worldDraft.dailyLuck);
+      updateWorldLuckLabel(worldDraft.dailyLuck);
+    });
+  });
+
+  $('worldApplyBtn').addEventListener('click', () => {
+    state.saveInfo.season = worldDraft.season;
+    state.saveInfo.day = Math.max(1, Math.min(28, parseInt(worldDraft.day, 10) || 1));
+    state.saveInfo.year = Math.max(1, Math.min(999, parseInt(worldDraft.year, 10) || 1));
+    state.world.timeOfDay = worldDraft.timeOfDay;
+    state.world.weatherToday = worldDraft.weatherToday;
+    state.world.weatherTomorrow = worldDraft.weatherTomorrow;
+    state.world.dailyLuck = worldDraft.dailyLuck;
+    state.world.touched = true;
+    state.dirtyCount += 1;
+
+    updateHeader();
+    updateStats();
+    draw();
+    $('worldModal').classList.add('hidden');
+    const seasonIt = SEASON_LABELS[state.saveInfo.season] || state.saveInfo.season;
+    const wLbl = WEATHER_LABELS[state.world.weatherToday] || state.world.weatherToday;
+    showBanner(`Aggiornato: ${seasonIt} ${state.saveInfo.day}, Anno ${state.saveInfo.year} · ${formatStardewTime(state.world.timeOfDay)} · ${wLbl}.`, 'success');
+  });
 
   // Init
   preloadCoreAssets();
