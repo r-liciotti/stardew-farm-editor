@@ -945,6 +945,74 @@
       background: var(--study-accent);
       color: #fff8eb;
     }
+    .bp-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .bp-tab {
+      padding: 4px 10px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bp-tab[aria-pressed="true"] {
+      border-color: var(--study-accent);
+      background: var(--study-accent);
+      color: #fff8eb;
+    }
+    .bp-quality-star {
+      position: absolute;
+      left: 2px;
+      bottom: 2px;
+      font-size: 11px;
+      line-height: 1;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.65);
+    }
+    .bp-q-1 { color: #cbd5e1; }
+    .bp-q-2 { color: #facc15; }
+    .bp-q-4 { color: #c084fc; }
+    .bp-qty-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .bp-qty-inline input[type="number"] {
+      width: 74px;
+      padding: 3px 6px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+    .bp-catalog-scroll {
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+    .bp-slot-sprite {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      overflow: hidden;
+    }
+    .bp-custom-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border: 2px dashed var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-inset);
+    }
+    .bp-custom-row input { flex: 1; min-width: 140px; padding: 4px 8px; }
     @media (max-width: 720px) {
       .bp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
       .bp-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1501,7 +1569,7 @@
 <div id="backpackModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backpackModalTitle">
   <div class="wood-panel modal-card modal-wide custom-scroll">
     <div class="row-between">
-      <h3 id="backpackModalTitle">Zaino del Giocatore — Strumenti</h3>
+      <h3 id="backpackModalTitle">Zaino del Giocatore — Oggetti &amp; Strumenti</h3>
       <button id="backpackModalCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
     </div>
 
@@ -1523,31 +1591,69 @@
     </div>
 
     <div class="stack" style="gap:6px">
-      <div class="row-between">
+      <div class="row-between" style="flex-wrap:wrap; gap:4px">
         <span class="section-title">Slot dello zaino</span>
-        <span class="muted" style="font-size:15px">Clicca uno slot per selezionarlo (oppure scegli uno strumento sotto per riempire il primo slot libero)</span>
+        <span class="muted" style="font-size:15px">Clicca uno slot per modificarne quantità, qualità, materiale o svuotarlo</span>
       </div>
       <div id="bpGrid" class="bp-grid"></div>
     </div>
 
     <div id="bpSelectedBar" class="bp-selected-bar">
-      <div id="bpSelectedInfo" style="font-size:16px">Nessuno slot selezionato — i nuovi strumenti andranno nel primo slot vuoto.</div>
+      <div id="bpSelectedInfo" style="font-size:16px">Nessuno slot selezionato — i nuovi oggetti andranno nel primo slot vuoto.</div>
       <div id="bpSelectedActions" class="row-wrap"></div>
     </div>
 
     <div class="divider stack" style="gap:8px">
       <div class="row-between" style="flex-wrap:wrap; gap:6px">
-        <span class="section-title">Inserisci uno strumento nello zaino</span>
-        <div class="bp-tier-pills" role="group" aria-label="Materiale strumenti">
+        <span class="section-title">Aggiungi nello zaino</span>
+        <div class="bp-tabs" role="tablist" aria-label="Categorie catalogo">
+          <button type="button" class="bp-tab" data-bp-cat="tools" aria-pressed="true">Strumenti</button>
+          <button type="button" class="bp-tab" data-bp-cat="resources" aria-pressed="false">Risorse</button>
+          <button type="button" class="bp-tab" data-bp-cat="farm" aria-pressed="false">Fattoria</button>
+          <button type="button" class="bp-tab" data-bp-cat="seeds" aria-pressed="false">Semi</button>
+          <button type="button" class="bp-tab" data-bp-cat="crops" aria-pressed="false">Raccolti &amp; Utility</button>
+          <button type="button" class="bp-tab" data-bp-cat="all" aria-pressed="false">Tutti</button>
+        </div>
+      </div>
+
+      <div class="row-between" style="flex-wrap:wrap; gap:8px">
+        <input id="bpSearchInput" type="search" placeholder="Cerca nome o ID (es. Legno, 388, Iridio, Fragola)..." style="flex:1; min-width:180px" />
+
+        <div id="bpTierControl" class="bp-tier-pills" role="group" aria-label="Materiale strumenti">
           <button type="button" class="bp-tier-pill" data-bp-tier="0" aria-pressed="false"><span class="bp-tier-dot tier-0" style="position:static"></span>Base</button>
           <button type="button" class="bp-tier-pill" data-bp-tier="1" aria-pressed="false"><span class="bp-tier-dot tier-1" style="position:static"></span>Rame</button>
           <button type="button" class="bp-tier-pill" data-bp-tier="2" aria-pressed="false"><span class="bp-tier-dot tier-2" style="position:static"></span>Acciaio</button>
           <button type="button" class="bp-tier-pill" data-bp-tier="3" aria-pressed="false"><span class="bp-tier-dot tier-3" style="position:static"></span>Oro</button>
           <button type="button" class="bp-tier-pill" data-bp-tier="4" aria-pressed="true"><span class="bp-tier-dot tier-4" style="position:static"></span>Iridio</button>
         </div>
+
+        <div id="bpAddQtyControl" class="bp-qty-inline hidden">
+          <span class="muted" style="font-size:15px">Qtà:</span>
+          <input id="bpAddQtyInput" type="number" min="1" max="9999" value="1" />
+          <button type="button" class="btn" data-bp-add-qty="1" style="padding:2px 6px; min-height:28px">1</button>
+          <button type="button" class="btn" data-bp-add-qty="50" style="padding:2px 6px; min-height:28px">50</button>
+          <button type="button" class="btn" data-bp-add-qty="99" style="padding:2px 6px; min-height:28px">99</button>
+          <button type="button" class="btn" data-bp-add-qty="999" style="padding:2px 6px; min-height:28px">999</button>
+          <select id="bpAddQualitySelect" style="width:auto; padding:3px 6px" title="Qualità oggetto">
+            <option value="0">Normale</option>
+            <option value="1">★ Argento</option>
+            <option value="2">★ Oro</option>
+            <option value="4">★ Iridio</option>
+          </select>
+        </div>
       </div>
 
-      <div id="bpCatalogGrid" class="bp-catalog-grid"></div>
+      <div id="bpCatalogGrid" class="bp-catalog-grid bp-catalog-scroll custom-scroll"></div>
+
+      <div class="bp-custom-row">
+        <span class="muted" style="font-size:15px; font-weight:700">ID oggetto 1.6 personalizzato:</span>
+        <input id="bpCustomIdInput" type="text" placeholder="es. 388, 74, MysteryBox, PrizeTicket" />
+        <label style="display:inline-flex; align-items:center; gap:4px; font-size:15px">
+          <input id="bpCustomBigCraft" type="checkbox" />
+          <span>Macchinario</span>
+        </label>
+        <button id="bpCustomAddBtn" type="button" class="btn">Inserisci ID</button>
+      </div>
     </div>
 
     <div class="modal-footer">
@@ -1975,6 +2081,10 @@
       slots: [],
       selectedSlot: -1,
       selectedTier: 4,
+      category: 'tools',
+      search: '',
+      addQty: 1,
+      addQuality: 0,
       touched: false,
     },
     world: {
@@ -4547,6 +4657,161 @@
 
   const toolCatalogByKey = new Map(TOOL_CATALOG.map(t => [t.key, t]));
 
+  const QUALITY_CATEGORIES = new Set([-4, -5, -6, -7, -17, -18, -26, -27, -75, -79, -80, -81]);
+  const QUALITY_LABELS = { 0: 'Normale', 1: 'Argento', 2: 'Oro', 4: 'Iridio' };
+
+  const STATIC_OBJECT_CATALOG = [
+    // RISORSE & LINGOTTI
+    { cat: 'resources', itemId: '388', label: 'Legno', xmlName: 'Wood', category: -16, type: 'Basic', price: 2, spriteSheet: 'objects', spriteIndex: 388 },
+    { cat: 'resources', itemId: '709', label: 'Legno duro', xmlName: 'Hardwood', category: -16, type: 'Basic', price: 15, spriteSheet: 'objects', spriteIndex: 709 },
+    { cat: 'resources', itemId: '390', label: 'Pietra', xmlName: 'Stone', category: -16, type: 'Basic', price: 2, spriteSheet: 'objects', spriteIndex: 390 },
+    { cat: 'resources', itemId: '382', label: 'Carbone', xmlName: 'Coal', category: -15, type: 'Basic', price: 15, spriteSheet: 'objects', spriteIndex: 382 },
+    { cat: 'resources', itemId: '771', label: 'Fibra', xmlName: 'Fiber', category: -16, type: 'Basic', price: 1, spriteSheet: 'objects', spriteIndex: 771 },
+    { cat: 'resources', itemId: '330', label: 'Argilla', xmlName: 'Clay', category: -16, type: 'Basic', price: 20, spriteSheet: 'objects', spriteIndex: 330 },
+    { cat: 'resources', itemId: '92',  label: 'Linfa', xmlName: 'Sap', category: -81, type: 'Basic', price: 2, spriteSheet: 'objects', spriteIndex: 92 },
+    { cat: 'resources', itemId: '725', label: 'Resina di quercia', xmlName: 'Oak Resin', category: -27, type: 'Basic', price: 150, spriteSheet: 'objects', spriteIndex: 725, canQuality: true },
+    { cat: 'resources', itemId: '726', label: 'Catrame di pino', xmlName: 'Pine Tar', category: -27, type: 'Basic', price: 100, spriteSheet: 'objects', spriteIndex: 726, canQuality: true },
+    { cat: 'resources', itemId: '724', label: "Sciroppo d'acero", xmlName: 'Maple Syrup', category: -27, type: 'Basic', price: 200, spriteSheet: 'objects', spriteIndex: 724, canQuality: true },
+    { cat: 'resources', itemId: '378', label: 'Minerale di rame', xmlName: 'Copper Ore', category: -15, type: 'Basic', price: 5, spriteSheet: 'objects', spriteIndex: 378 },
+    { cat: 'resources', itemId: '380', label: 'Minerale di ferro', xmlName: 'Iron Ore', category: -15, type: 'Basic', price: 10, spriteSheet: 'objects', spriteIndex: 380 },
+    { cat: 'resources', itemId: '384', label: "Minerale d'oro", xmlName: 'Gold Ore', category: -15, type: 'Basic', price: 25, spriteSheet: 'objects', spriteIndex: 384 },
+    { cat: 'resources', itemId: '386', label: "Minerale d'iridio", xmlName: 'Iridium Ore', category: -15, type: 'Basic', price: 100, spriteSheet: 'objects', spriteIndex: 386 },
+    { cat: 'resources', itemId: '909', label: 'Minerale radioattivo', xmlName: 'Radioactive Ore', category: -15, type: 'Basic', price: 300, spriteSheet: 'objects', spriteIndex: 909 },
+    { cat: 'resources', itemId: '334', label: 'Lingotto di rame', xmlName: 'Copper Bar', category: -15, type: 'Basic', price: 60, spriteSheet: 'objects', spriteIndex: 334 },
+    { cat: 'resources', itemId: '335', label: 'Lingotto di ferro', xmlName: 'Iron Bar', category: -15, type: 'Basic', price: 120, spriteSheet: 'objects', spriteIndex: 335 },
+    { cat: 'resources', itemId: '336', label: "Lingotto d'oro", xmlName: 'Gold Bar', category: -15, type: 'Basic', price: 250, spriteSheet: 'objects', spriteIndex: 336 },
+    { cat: 'resources', itemId: '337', label: "Lingotto d'iridio", xmlName: 'Iridium Bar', category: -15, type: 'Basic', price: 1000, spriteSheet: 'objects', spriteIndex: 337 },
+    { cat: 'resources', itemId: '910', label: 'Lingotto radioattivo', xmlName: 'Radioactive Bar', category: -15, type: 'Basic', price: 3000, spriteSheet: 'objects', spriteIndex: 910 },
+    { cat: 'resources', itemId: '80',  label: 'Quarzo', xmlName: 'Quartz', category: -12, type: 'Minerals', price: 25, spriteSheet: 'objects', spriteIndex: 80 },
+    { cat: 'resources', itemId: '338', label: 'Quarzo raffinato', xmlName: 'Refined Quartz', category: -15, type: 'Basic', price: 50, spriteSheet: 'objects', spriteIndex: 338 },
+    { cat: 'resources', itemId: '787', label: 'Batteria', xmlName: 'Battery Pack', category: -16, type: 'Basic', price: 500, spriteSheet: 'objects', spriteIndex: 787 },
+    { cat: 'resources', itemId: '74',  label: 'Frammento prismatico', xmlName: 'Prismatic Shard', category: -12, type: 'Minerals', price: 2000, spriteSheet: 'objects', spriteIndex: 74 },
+    { cat: 'resources', itemId: '72',  label: 'Diamante', xmlName: 'Diamond', category: -2, type: 'Minerals', price: 750, spriteSheet: 'objects', spriteIndex: 72 },
+    { cat: 'resources', itemId: '60',  label: 'Smeraldo', xmlName: 'Emerald', category: -2, type: 'Minerals', price: 250, spriteSheet: 'objects', spriteIndex: 60 },
+    { cat: 'resources', itemId: '64',  label: 'Rubino', xmlName: 'Ruby', category: -2, type: 'Minerals', price: 250, spriteSheet: 'objects', spriteIndex: 64 },
+    { cat: 'resources', itemId: '70',  label: 'Giada', xmlName: 'Jade', category: -2, type: 'Minerals', price: 200, spriteSheet: 'objects', spriteIndex: 70 },
+    { cat: 'resources', itemId: '66',  label: 'Ametista', xmlName: 'Amethyst', category: -2, type: 'Minerals', price: 100, spriteSheet: 'objects', spriteIndex: 66 },
+    { cat: 'resources', itemId: '68',  label: 'Topazio', xmlName: 'Topaz', category: -2, type: 'Minerals', price: 80, spriteSheet: 'objects', spriteIndex: 68 },
+    { cat: 'resources', itemId: '62',  label: 'Acquamarina', xmlName: 'Aquamarine', category: -2, type: 'Minerals', price: 180, spriteSheet: 'objects', spriteIndex: 62 },
+    { cat: 'resources', itemId: '797', label: 'Perla', xmlName: 'Pearl', category: 0, type: 'Basic', price: 2500, spriteSheet: 'objects', spriteIndex: 797 },
+    { cat: 'resources', itemId: '858', label: 'Gemma Qi', xmlName: 'Qi Gem', category: 0, type: 'Basic', price: 100, spriteSheet: 'objects', spriteIndex: 858 },
+    { cat: 'resources', itemId: '848', label: 'Frammento di cenere', xmlName: 'Cinder Shard', category: -15, type: 'Basic', price: 50, spriteSheet: 'objects', spriteIndex: 848 },
+    { cat: 'resources', itemId: '852', label: 'Dente di drago', xmlName: 'Dragon Tooth', category: 0, type: 'Basic', price: 500, spriteSheet: 'objects', spriteIndex: 852 },
+    { cat: 'resources', itemId: '749', label: 'Geode omni', xmlName: 'Omni Geode', category: 0, type: 'Basic', price: 0, spriteSheet: 'objects', spriteIndex: 749 },
+    { cat: 'resources', itemId: 'MysteryBox', label: 'Scatola misteriosa (1.6)', xmlName: 'Mystery Box', category: 0, type: 'Basic', price: 0, icon: '🎁' },
+    { cat: 'resources', itemId: 'GoldenMysteryBox', label: 'Scatola misteriosa dorata (1.6)', xmlName: 'Golden Mystery Box', category: 0, type: 'Basic', price: 0, icon: '✨' },
+    { cat: 'resources', itemId: 'PrizeTicket', label: 'Biglietto premio (1.6)', xmlName: 'Prize Ticket', category: 0, type: 'Basic', price: 0, icon: '🎟️' },
+
+    // FATTORIA & MACCHINARI
+    { cat: 'farm', itemId: '599', label: 'Irrigatore', xmlName: 'Sprinkler', category: -8, type: 'Crafting', price: 100, spriteSheet: 'objects', spriteIndex: 599 },
+    { cat: 'farm', itemId: '621', label: 'Irrigatore di qualità', xmlName: 'Quality Sprinkler', category: -8, type: 'Crafting', price: 450, spriteSheet: 'objects', spriteIndex: 621 },
+    { cat: 'farm', itemId: '645', label: "Irrigatore d'iridio", xmlName: 'Iridium Sprinkler', category: -8, type: 'Crafting', price: 1000, spriteSheet: 'objects', spriteIndex: 645 },
+    { cat: 'farm', itemId: '915', label: 'Ugello di pressione', xmlName: 'Pressure Nozzle', category: -8, type: 'Crafting', price: 250, spriteSheet: 'objects', spriteIndex: 915 },
+    { cat: 'farm', itemId: '913', label: 'Arricchitore', xmlName: 'Enricher', category: -8, type: 'Crafting', price: 250, spriteSheet: 'objects', spriteIndex: 913 },
+    { cat: 'farm', itemId: '8',   label: 'Spaventapasseri', xmlName: 'Scarecrow', category: -9, type: 'Crafting', price: 50, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 8 },
+    { cat: 'farm', itemId: '167', label: 'Spaventapasseri deluxe', xmlName: 'Deluxe Scarecrow', category: -9, type: 'Crafting', price: 50, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 167 },
+    { cat: 'farm', itemId: '12',  label: 'Barile (Keg)', xmlName: 'Keg', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 12 },
+    { cat: 'farm', itemId: '15',  label: 'Barattolo conserve', xmlName: 'Preserves Jar', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 15 },
+    { cat: 'farm', itemId: '16',  label: 'Pressa per formaggio', xmlName: 'Cheese Press', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 16 },
+    { cat: 'farm', itemId: '24',  label: 'Maionesiera', xmlName: 'Mayonnaise Machine', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 24 },
+    { cat: 'farm', itemId: '17',  label: 'Telaio', xmlName: 'Loom', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 17 },
+    { cat: 'farm', itemId: '19',  label: 'Pressa per olio', xmlName: 'Oil Maker', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 19 },
+    { cat: 'farm', itemId: '21',  label: 'Cristallario', xmlName: 'Crystalarium', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 21 },
+    { cat: 'farm', itemId: '25',  label: 'Generatore di semi', xmlName: 'Seed Maker', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 25 },
+    { cat: 'farm', itemId: '10',  label: 'Arnia', xmlName: 'Bee House', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 10 },
+    { cat: 'farm', itemId: '13',  label: 'Fornace', xmlName: 'Furnace', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 13 },
+    { cat: 'farm', itemId: 'HeavyFurnace', label: 'Fornace pesante (1.6)', xmlName: 'Heavy Furnace', category: -9, type: 'Crafting', price: 0, bigCraftable: true, icon: '🔥' },
+    { cat: 'farm', itemId: '9',   label: 'Parafulmine', xmlName: 'Lightning Rod', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 9 },
+    { cat: 'farm', itemId: '231', label: 'Pannello solare', xmlName: 'Solar Panel', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 231 },
+    { cat: 'farm', itemId: 'Dehydrator', label: 'Essiccatore (1.6)', xmlName: 'Dehydrator', category: -9, type: 'Crafting', price: 0, bigCraftable: true, icon: '🍄' },
+    { cat: 'farm', itemId: 'FishSmoker', label: 'Affumicatoio pesci (1.6)', xmlName: 'Fish Smoker', category: -9, type: 'Crafting', price: 0, bigCraftable: true, icon: '🐟' },
+    { cat: 'farm', itemId: '71',  label: 'Scala (Staircase)', xmlName: 'Staircase', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 71 },
+
+    // FERTILIZZANTI (in tab Semi)
+    { cat: 'seeds', itemId: '368', label: 'Fertilizzante base', xmlName: 'Basic Fertilizer', category: -19, type: 'Basic', price: 2, spriteSheet: 'objects', spriteIndex: 368 },
+    { cat: 'seeds', itemId: '369', label: 'Fertilizzante di qualità', xmlName: 'Quality Fertilizer', category: -19, type: 'Basic', price: 10, spriteSheet: 'objects', spriteIndex: 369 },
+    { cat: 'seeds', itemId: '919', label: 'Fertilizzante deluxe', xmlName: 'Deluxe Fertilizer', category: -19, type: 'Basic', price: 20, spriteSheet: 'objects', spriteIndex: 919 },
+    { cat: 'seeds', itemId: '465', label: 'Crescirapido (Speed-Gro)', xmlName: 'Speed-Gro', category: -19, type: 'Basic', price: 20, spriteSheet: 'objects', spriteIndex: 465 },
+    { cat: 'seeds', itemId: '466', label: 'Crescirapido deluxe', xmlName: 'Deluxe Speed-Gro', category: -19, type: 'Basic', price: 40, spriteSheet: 'objects', spriteIndex: 466 },
+    { cat: 'seeds', itemId: '918', label: 'Iper Crescirapido', xmlName: 'Hyper Speed-Gro', category: -19, type: 'Basic', price: 70, spriteSheet: 'objects', spriteIndex: 918 },
+    { cat: 'seeds', itemId: '370', label: 'Terreno idratante base', xmlName: 'Basic Retaining Soil', category: -19, type: 'Basic', price: 4, spriteSheet: 'objects', spriteIndex: 370 },
+    { cat: 'seeds', itemId: '371', label: 'Terreno idratante qualità', xmlName: 'Quality Retaining Soil', category: -19, type: 'Basic', price: 5, spriteSheet: 'objects', spriteIndex: 371 },
+    { cat: 'seeds', itemId: '920', label: 'Terreno idratante deluxe', xmlName: 'Deluxe Retaining Soil', category: -19, type: 'Basic', price: 20, spriteSheet: 'objects', spriteIndex: 920 },
+    { cat: 'seeds', itemId: '770', label: 'Semi misti', xmlName: 'Mixed Seeds', category: -74, type: 'Seeds', price: 0, spriteSheet: 'objects', spriteIndex: 770 },
+    { cat: 'seeds', itemId: 'MixedFlowerSeeds', label: 'Semi di fiori misti (1.6)', xmlName: 'Mixed Flower Seeds', category: -74, type: 'Seeds', price: 0, icon: '🌸' },
+
+    // CIBO, BOMBE & UTILITY (in tab Raccolti & Utility)
+    { cat: 'crops', itemId: '395', label: 'Caffè', xmlName: 'Coffee', category: -7, type: 'Cooking', price: 150, edibility: 1, spriteSheet: 'objects', spriteIndex: 395 },
+    { cat: 'crops', itemId: '253', label: 'Espresso triplo', xmlName: 'Triple Shot Espresso', category: -7, type: 'Cooking', price: 450, edibility: 3, spriteSheet: 'objects', spriteIndex: 253 },
+    { cat: 'crops', itemId: '204', label: 'Pranzo fortunato', xmlName: 'Lucky Lunch', category: -7, type: 'Cooking', price: 250, edibility: 40, spriteSheet: 'objects', spriteIndex: 204 },
+    { cat: 'crops', itemId: '265', label: 'Budino schiuma di mare', xmlName: 'Seafoam Pudding', category: -7, type: 'Cooking', price: 300, edibility: 70, spriteSheet: 'objects', spriteIndex: 265 },
+    { cat: 'crops', itemId: '196', label: 'Insalata', xmlName: 'Salad', category: -7, type: 'Cooking', price: 110, edibility: 45, spriteSheet: 'objects', spriteIndex: 196 },
+    { cat: 'crops', itemId: '286', label: 'Bomba ciliegia', xmlName: 'Cherry Bomb', category: -8, type: 'Crafting', price: 50, spriteSheet: 'objects', spriteIndex: 286 },
+    { cat: 'crops', itemId: '287', label: 'Bomba', xmlName: 'Bomb', category: -8, type: 'Crafting', price: 50, spriteSheet: 'objects', spriteIndex: 287 },
+    { cat: 'crops', itemId: '288', label: 'Megabomba', xmlName: 'Mega Bomb', category: -8, type: 'Crafting', price: 50, spriteSheet: 'objects', spriteIndex: 288 },
+    { cat: 'crops', itemId: '688', label: 'Totem: Fattoria', xmlName: 'Warp Totem: Farm', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 688 },
+    { cat: 'crops', itemId: '689', label: 'Totem: Montagne', xmlName: 'Warp Totem: Mountains', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 689 },
+    { cat: 'crops', itemId: '690', label: 'Totem: Spiaggia', xmlName: 'Warp Totem: Beach', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 690 },
+    { cat: 'crops', itemId: '261', label: 'Totem: Deserto', xmlName: 'Warp Totem: Desert', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 261 },
+    { cat: 'crops', itemId: '886', label: 'Totem: Isola', xmlName: 'Warp Totem: Island', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 886 },
+    { cat: 'crops', itemId: '681', label: 'Totem della pioggia', xmlName: 'Rain Totem', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 681 },
+    { cat: 'crops', itemId: '685', label: 'Esca', xmlName: 'Bait', category: -21, type: 'Basic', price: 1, spriteSheet: 'objects', spriteIndex: 685 },
+    { cat: 'crops', itemId: '908', label: 'Esca magica', xmlName: 'Magic Bait', category: -21, type: 'Basic', price: 5, spriteSheet: 'objects', spriteIndex: 908 },
+  ];
+
+  // Costruisci catalogo completo unendo oggetti statici + tutti i semi e raccolti di CROPS (1.6)
+  const FULL_OBJECT_CATALOG = (() => {
+    const list = [...STATIC_OBJECT_CATALOG];
+    const seenSeeds = new Set(list.filter(x => !x.bigCraftable).map(x => x.itemId));
+    for (const c of CROPS) {
+      if (c.seedId && !seenSeeds.has(String(c.seedId))) {
+        seenSeeds.add(String(c.seedId));
+        list.push({
+          cat: 'seeds',
+          itemId: String(c.seedId),
+          label: `Semi di ${c.name}`,
+          xmlName: `${c.name} Seeds`,
+          category: -74,
+          type: 'Seeds',
+          price: 20,
+          spriteSheet: c.seedSheet || null,
+          spriteIndex: c.seedSprite ?? null,
+          icon: '🌱',
+        });
+      }
+      if (c.harvestId && !seenSeeds.has(String(c.harvestId))) {
+        seenSeeds.add(String(c.harvestId));
+        list.push({
+          cat: 'crops',
+          itemId: String(c.harvestId),
+          label: c.name,
+          xmlName: c.name,
+          category: -75,
+          type: 'Basic',
+          price: 50,
+          edibility: 15,
+          canQuality: true,
+          spriteSheet: c.harvestSheet || null,
+          spriteIndex: c.harvestSprite ?? null,
+          icon: '🌾',
+        });
+      }
+    }
+    return list;
+  })();
+
+  const objectCatalogByKey = new Map(
+    FULL_OBJECT_CATALOG.map(o => [`${o.bigCraftable ? 'BC:' : 'O:'}${o.itemId}`, o])
+  );
+
+  function renderItemSpriteOrIcon(item, size = 22) {
+    if (item && item.spriteSheet && item.spriteIndex != null) {
+      const html = makeSheetSpriteHTML(item.spriteSheet, item.spriteIndex, item.spriteSheet === 'craftables' ? Math.round(size * 0.72) : size);
+      if (html) return `<span class="bp-slot-sprite">${html}</span>`;
+    }
+    return `<span class="bp-slot-ico">${(item && item.icon) || '📦'}</span>`;
+  }
+
   function makeToolSlotData(toolDef, tierOverride) {
     const tier = toolDef.upgradeable
       ? Math.max(toolDef.minTier, Math.min(toolDef.maxTier, tierOverride))
@@ -4567,9 +4832,39 @@
       minTier: toolDef.minTier ?? 0,
       maxTier: toolDef.maxTier ?? 4,
       upgradeLevel: tier,
+      canStack: false,
+      canQuality: false,
+      quality: 0,
       stack: 1,
       existingNode: null,
       modified: true,
+      patchOnly: false,
+    };
+  }
+
+  function makeObjectSlotData(objDef, qty = 1, quality = 0) {
+    const safeQty = Math.max(1, Math.min(9999, parseInt(qty, 10) || 1));
+    const safeQuality = objDef.canQuality && [0, 1, 2, 4].includes(Number(quality)) ? Number(quality) : 0;
+    return {
+      kind: 'object',
+      objDef,
+      xsiType: 'Object',
+      itemId: String(objDef.itemId),
+      label: objDef.label,
+      shortLabel: objDef.label,
+      icon: objDef.icon || '📦',
+      spriteSheet: objDef.spriteSheet || null,
+      spriteIndex: objDef.spriteIndex ?? null,
+      bigCraftable: !!objDef.bigCraftable,
+      upgradeable: false,
+      upgradeLevel: -1,
+      canStack: true,
+      canQuality: !!objDef.canQuality,
+      quality: safeQuality,
+      stack: safeQty,
+      existingNode: null,
+      modified: true,
+      patchOnly: false,
     };
   }
 
@@ -4580,12 +4875,24 @@
     slots[2] = makeToolSlotData(toolCatalogByKey.get('Hoe'), 1);
     slots[3] = makeToolSlotData(toolCatalogByKey.get('WateringCan'), 2);
     slots[4] = makeToolSlotData(toolCatalogByKey.get('Scythe'), 0);
-    slots.forEach(s => { if (s) s.modified = false; });
+    const wood = objectCatalogByKey.get('O:388');
+    const stone = objectCatalogByKey.get('O:390');
+    const strawSeed = objectCatalogByKey.get('O:745');
+    const espresso = objectCatalogByKey.get('O:253');
+    if (wood) slots[5] = makeObjectSlotData(wood, 250, 0);
+    if (stone) slots[6] = makeObjectSlotData(stone, 120, 0);
+    if (strawSeed) slots[7] = makeObjectSlotData(strawSeed, 40, 0);
+    if (espresso) slots[8] = makeObjectSlotData(espresso, 10, 0);
+    slots.forEach(s => { if (s) { s.modified = false; s.patchOnly = false; } });
     state.backpack = {
       maxItems: 24,
       slots,
       selectedSlot: -1,
       selectedTier: 4,
+      category: 'tools',
+      search: '',
+      addQty: 1,
+      addQuality: 0,
       touched: false,
     };
   }
@@ -4599,8 +4906,14 @@
     const xsiType = getXsiType(itemEl);
     const rawItemId = getChildText(itemEl, 'itemId', '').trim();
     const rawName = getChildText(itemEl, 'Name', '') || getChildText(itemEl, 'name', '') || xsiType || 'Oggetto';
-    const stack = parseInt(getChildText(itemEl, 'Stack', '') || getChildText(itemEl, 'stack', '1'), 10) || 1;
+    const stack = Math.max(1, parseInt(getChildText(itemEl, 'stack', '') || getChildText(itemEl, 'Stack', '1'), 10) || 1);
     const upgradeLevel = parseInt(getChildText(itemEl, 'upgradeLevel', '0'), 10) || 0;
+    const quality = parseInt(getChildText(itemEl, 'quality', '0'), 10) || 0;
+    const category = parseInt(getChildText(itemEl, 'category', '0'), 10) || 0;
+    const bigCraftable = getChildText(itemEl, 'bigCraftable', 'false') === 'true';
+    const typeField = getChildText(itemEl, 'type', '').trim();
+    const stackableFlag = getChildText(itemEl, 'stackable', '').trim();
+    const psiRaw = getChildText(itemEl, 'parentSheetIndex', '').trim();
 
     // Recognize upgradeable core tools
     if (['Axe', 'Pickaxe', 'Hoe', 'WateringCan', 'Pan'].includes(xsiType)) {
@@ -4618,9 +4931,13 @@
         minTier: def.minTier,
         maxTier: def.maxTier,
         upgradeLevel: t,
+        canStack: false,
+        canQuality: false,
+        quality: 0,
         stack: 1,
         existingNode: itemEl,
         modified: false,
+        patchOnly: false,
       };
     }
 
@@ -4641,9 +4958,13 @@
         icon: matched.icon,
         upgradeable: false,
         upgradeLevel: matched.fixedTier ?? 0,
+        canStack: false,
+        canQuality: false,
+        quality: 0,
         stack: 1,
         existingNode: itemEl,
         modified: false,
+        patchOnly: false,
       };
     }
 
@@ -4661,9 +4982,13 @@
         icon: def.icon,
         upgradeable: false,
         upgradeLevel: def.fixedTier ?? 0,
+        canStack: false,
+        canQuality: false,
+        quality: 0,
         stack: 1,
         existingNode: itemEl,
         modified: false,
+        patchOnly: false,
       };
     }
 
@@ -4684,9 +5009,13 @@
           icon: scytheDef.icon,
           upgradeable: false,
           upgradeLevel: scytheDef.fixedTier ?? 0,
+          canStack: false,
+          canQuality: false,
+          quality: 0,
           stack: 1,
           existingNode: itemEl,
           modified: false,
+          patchOnly: false,
         };
       }
       return {
@@ -4698,24 +5027,56 @@
         icon: '⚔️',
         upgradeable: false,
         upgradeLevel: -1,
-        stack,
+        canStack: false,
+        canQuality: false,
+        quality: 0,
+        stack: 1,
         existingNode: itemEl,
         modified: false,
+        patchOnly: false,
       };
     }
 
+    // Standard Objects & ColoredObjects (stackable in Stardew Valley!)
+    const isObjectType = xsiType === 'Object' || xsiType === 'ColoredObject';
+    const isRing = xsiType === 'Ring' || typeField === 'Ring';
+    const canStack = isObjectType && !isRing && stackableFlag !== 'false';
+    const canQuality = canStack && !bigCraftable && (QUALITY_CATEGORIES.has(category) || quality > 0);
+
+    const lookupId = rawItemId || psiRaw;
+    const catMatch = objectCatalogByKey.get(`${bigCraftable ? 'BC:' : 'O:'}${lookupId}`);
+    let spriteSheet = catMatch ? catMatch.spriteSheet : null;
+    let spriteIndex = catMatch ? catMatch.spriteIndex : null;
+    if (!spriteSheet && isObjectType && /^\d+$/.test(psiRaw)) {
+      const idx = parseInt(psiRaw, 10);
+      if (bigCraftable && idx >= 0 && idx < 368) {
+        spriteSheet = 'craftables';
+        spriteIndex = idx;
+      } else if (!bigCraftable && idx >= 0 && idx < 936) {
+        spriteSheet = 'objects';
+        spriteIndex = idx;
+      }
+    }
+
     return {
-      kind: 'other',
+      kind: isObjectType ? 'object' : 'other',
       xsiType,
-      itemId: rawItemId,
-      label: rawName,
-      shortLabel: rawName,
-      icon: '📦',
+      itemId: lookupId,
+      label: catMatch ? catMatch.label : rawName,
+      shortLabel: catMatch ? catMatch.label : rawName,
+      icon: catMatch ? (catMatch.icon || '📦') : (isRing ? '💍' : '📦'),
+      spriteSheet,
+      spriteIndex,
+      bigCraftable,
       upgradeable: false,
       upgradeLevel: -1,
+      canStack,
+      canQuality,
+      quality,
       stack,
       existingNode: itemEl,
       modified: false,
+      patchOnly: false,
     };
   }
 
@@ -4737,8 +5098,51 @@
       slots,
       selectedSlot: -1,
       selectedTier: 4,
+      category: 'tools',
+      search: '',
+      addQty: 1,
+      addQuality: 0,
       touched: false,
     };
+  }
+
+  function createObjectItemElement(doc, slot) {
+    const def = slot.objDef || {};
+    const el = doc.createElement('Item');
+    el.setAttributeNS(XSI_NS, 'xsi:type', 'Object');
+
+    setOrCreateChildText(doc, el, 'isLostItem', 'false');
+    setOrCreateChildText(doc, el, 'category', def.category ?? (slot.bigCraftable ? -9 : 0));
+    setOrCreateChildText(doc, el, 'hasBeenInInventory', 'true');
+    setOrCreateChildText(doc, el, 'name', def.xmlName || slot.label);
+    if (/^\d+$/.test(String(slot.itemId))) {
+      setOrCreateChildText(doc, el, 'parentSheetIndex', String(slot.itemId));
+    } else if (def.spriteIndex != null && Number.isFinite(Number(def.spriteIndex))) {
+      setOrCreateChildText(doc, el, 'parentSheetIndex', String(def.spriteIndex));
+    }
+    setOrCreateChildText(doc, el, 'itemId', String(slot.itemId));
+    setOrCreateChildText(doc, el, 'specialItem', 'false');
+    setOrCreateChildText(doc, el, 'specialVariable', '0');
+    setOrCreateChildText(doc, el, 'Name', def.xmlName || slot.label);
+    setOrCreateChildText(doc, el, 'Stack', String(slot.stack));
+
+    const tileLoc = doc.createElement('tileLocation');
+    const tx = doc.createElement('X'); tx.textContent = '0';
+    const ty = doc.createElement('Y'); ty.textContent = '0';
+    tileLoc.appendChild(tx);
+    tileLoc.appendChild(ty);
+    el.appendChild(tileLoc);
+
+    setOrCreateChildText(doc, el, 'type', def.type || (slot.bigCraftable ? 'Crafting' : 'Basic'));
+    setOrCreateChildText(doc, el, 'canBeSetDown', 'true');
+    setOrCreateChildText(doc, el, 'canBeGrabbed', 'true');
+    setOrCreateChildText(doc, el, 'price', def.price ?? 0);
+    setOrCreateChildText(doc, el, 'edibility', def.edibility ?? -300);
+    setOrCreateChildText(doc, el, 'stack', String(slot.stack));
+    setOrCreateChildText(doc, el, 'quality', String(slot.quality || 0));
+    setOrCreateChildText(doc, el, 'bigCraftable', slot.bigCraftable ? 'true' : 'false');
+    setOrCreateChildText(doc, el, 'isRecipe', 'false');
+    return el;
   }
 
   function createToolItemElement(doc, slot) {
@@ -4784,7 +5188,8 @@
       setOrCreateChildText(doc, el, 'upgradeLevel', def.rodLevel);
       setOrCreateChildText(doc, el, 'numAttachmentSlots', def.attachmentSlots);
       const attEl = doc.createElement('attachments');
-      for (let i = 0; i < def.attachmentSlots; i++) {
+      const attCount = Math.max(2, def.attachmentSlots);
+      for (let i = 0; i < attCount; i++) {
         const nilObj = doc.createElement('Object');
         nilObj.setAttributeNS(XSI_NS, 'xsi:nil', 'true');
         attEl.appendChild(nilObj);
@@ -4843,11 +5248,28 @@
         newNodes.push(nilEl);
       } else if (slot.existingNode && !slot.modified) {
         newNodes.push(slot.existingNode);
-      } else {
+      } else if (slot.existingNode && slot.patchOnly) {
+        // Modifica solo quantità e qualità preservando intatti tutti gli altri campi XML dell'oggetto!
+        setOrCreateChildText(doc, slot.existingNode, 'stack', String(slot.stack));
+        setOrCreateChildText(doc, slot.existingNode, 'Stack', String(slot.stack));
+        if (slot.canQuality) {
+          setOrCreateChildText(doc, slot.existingNode, 'quality', String(slot.quality || 0));
+        }
+        slot.modified = false;
+        slot.patchOnly = false;
+        newNodes.push(slot.existingNode);
+      } else if (slot.kind === 'tool') {
         const toolEl = createToolItemElement(doc, slot);
         slot.existingNode = toolEl;
         slot.modified = false;
+        slot.patchOnly = false;
         newNodes.push(toolEl);
+      } else {
+        const objEl = createObjectItemElement(doc, slot);
+        slot.existingNode = objEl;
+        slot.modified = false;
+        slot.patchOnly = false;
+        newNodes.push(objEl);
       }
     }
 
@@ -4869,6 +5291,17 @@
     $('bpSlotsSummary').textContent = `${used} / ${bp.maxItems} slot occupati`;
     $('bpMaxItemsSelect').value = String(bp.maxItems);
 
+    // Sync category tabs & controls
+    document.querySelectorAll('[data-bp-cat]').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.bpCat === bp.category ? 'true' : 'false');
+    });
+    const showTier = bp.category === 'tools' || bp.category === 'all';
+    const showQty = bp.category !== 'tools';
+    $('bpTierControl').classList.toggle('hidden', !showTier);
+    $('bpAddQtyControl').classList.toggle('hidden', !showQty);
+    $('bpAddQtyInput').value = String(bp.addQty);
+    $('bpAddQualitySelect').value = String(bp.addQuality);
+
     // Sync tier pills
     document.querySelectorAll('[data-bp-tier]').forEach(btn => {
       btn.setAttribute('aria-pressed', Number(btn.dataset.bpTier) === bp.selectedTier ? 'true' : 'false');
@@ -4882,7 +5315,8 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `bp-slot${slot ? '' : ' is-empty'}${bp.selectedSlot === i ? ' is-selected' : ''}`;
-      btn.title = slot ? `Slot ${i + 1}: ${slot.label}${slot.stack > 1 ? ` (x${slot.stack})` : ''}` : `Slot ${i + 1}: Vuoto`;
+      const qLabel = slot && slot.quality > 0 ? ` · ${QUALITY_LABELS[slot.quality] || ''}` : '';
+      btn.title = slot ? `Slot ${i + 1}: ${slot.label}${slot.canStack ? ` (x${slot.stack})` : ''}${qLabel}` : `Slot ${i + 1}: Vuoto`;
 
       const num = document.createElement('span');
       num.className = 'bp-slot-num';
@@ -4895,17 +5329,24 @@
           dot.className = `bp-tier-dot tier-${Math.min(4, Math.max(0, slot.upgradeLevel))}`;
           btn.appendChild(dot);
         }
-        const ico = document.createElement('span');
-        ico.className = 'bp-slot-ico';
-        ico.textContent = slot.icon || '📦';
-        btn.appendChild(ico);
+
+        const visualWrap = document.createElement('span');
+        visualWrap.innerHTML = renderItemSpriteOrIcon(slot, 22);
+        btn.appendChild(visualWrap.firstChild);
 
         const nm = document.createElement('span');
         nm.className = 'bp-slot-name';
         nm.textContent = slot.shortLabel || slot.label;
         btn.appendChild(nm);
 
-        if (slot.stack > 1) {
+        if (slot.quality > 0) {
+          const star = document.createElement('span');
+          star.className = `bp-quality-star bp-q-${slot.quality}`;
+          star.textContent = '★';
+          btn.appendChild(star);
+        }
+
+        if (slot.canStack && slot.stack > 1) {
           const st = document.createElement('span');
           st.className = 'bp-slot-stack';
           st.textContent = `x${slot.stack}`;
@@ -4934,9 +5375,85 @@
     if (bp.selectedSlot >= 0 && bp.selectedSlot < bp.maxItems) {
       const slot = bp.slots[bp.selectedSlot];
       if (!slot) {
-        infoEl.innerHTML = `<strong>Slot ${bp.selectedSlot + 1} (Vuoto)</strong> — Clicca uno strumento qui sotto per inserirlo qui.`;
+        infoEl.innerHTML = `<strong>Slot ${bp.selectedSlot + 1} (Vuoto)</strong> — Clicca uno strumento o oggetto qui sotto per inserirlo qui.`;
       } else {
-        infoEl.innerHTML = `<strong>Slot ${bp.selectedSlot + 1}:</strong> ${slot.icon} ${slot.label}${slot.stack > 1 ? ` (x${slot.stack})` : ''}`;
+        const idHint = slot.itemId ? ` <span class="muted mono" style="font-size:14px">[${slot.itemId}]</span>` : '';
+        infoEl.innerHTML = `<strong>Slot ${bp.selectedSlot + 1}:</strong> ${slot.label}${idHint}`;
+
+        // Quantità per oggetti impilabili!
+        if (slot.canStack) {
+          const qtyWrap = document.createElement('div');
+          qtyWrap.className = 'bp-qty-inline';
+
+          const lbl = document.createElement('span');
+          lbl.className = 'muted';
+          lbl.style.fontSize = '15px';
+          lbl.textContent = 'Qtà:';
+          qtyWrap.appendChild(lbl);
+
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.min = '1';
+          inp.max = '9999';
+          inp.value = String(slot.stack);
+          inp.addEventListener('change', () => {
+            const v = Math.max(1, Math.min(9999, parseInt(inp.value, 10) || 1));
+            if (v !== slot.stack) {
+              slot.stack = v;
+              slot.modified = true;
+              if (slot.existingNode) slot.patchOnly = true;
+              markBackpackDirty();
+              renderBackpackModal();
+            } else {
+              inp.value = String(slot.stack);
+            }
+          });
+          qtyWrap.appendChild(inp);
+
+          [1, 10, 50, 99, 999].forEach(preset => {
+            const pb = document.createElement('button');
+            pb.type = 'button';
+            pb.className = 'btn';
+            pb.style.padding = '2px 6px';
+            pb.style.minHeight = '28px';
+            pb.textContent = String(preset);
+            pb.addEventListener('click', () => {
+              slot.stack = preset;
+              slot.modified = true;
+              if (slot.existingNode) slot.patchOnly = true;
+              markBackpackDirty();
+              renderBackpackModal();
+            });
+            qtyWrap.appendChild(pb);
+          });
+
+          actionsEl.appendChild(qtyWrap);
+        }
+
+        // Qualità per oggetti che supportano qualità (raccolti, pesci, prodotti artigianali...)
+        if (slot.canQuality) {
+          const qSel = document.createElement('select');
+          qSel.style.width = 'auto';
+          qSel.style.padding = '3px 7px';
+          qSel.title = 'Qualità';
+          [0, 1, 2, 4].forEach(qv => {
+            const opt = document.createElement('option');
+            opt.value = String(qv);
+            opt.textContent = qv === 0 ? 'Normale' : `★ ${QUALITY_LABELS[qv]}`;
+            if (qv === (slot.quality || 0)) opt.selected = true;
+            qSel.appendChild(opt);
+          });
+          qSel.addEventListener('change', () => {
+            slot.quality = parseInt(qSel.value, 10) || 0;
+            slot.modified = true;
+            if (slot.existingNode) slot.patchOnly = true;
+            markBackpackDirty();
+            renderBackpackModal();
+          });
+          actionsEl.appendChild(qSel);
+        }
+
+        // Materiale per strumenti potenziabili
         if (slot.kind === 'tool' && slot.upgradeable) {
           const sel = document.createElement('select');
           sel.style.width = 'auto';
@@ -4970,32 +5487,68 @@
         actionsEl.appendChild(rmBtn);
       }
     } else {
-      infoEl.textContent = 'Nessuno slot selezionato — i nuovi strumenti andranno automaticamente nel primo slot vuoto.';
+      infoEl.textContent = 'Nessuno slot selezionato — i nuovi strumenti o oggetti andranno automaticamente nel primo slot vuoto.';
     }
 
-    // Render tool catalog
+    // Render filtered catalog
     const catEl = $('bpCatalogGrid');
     catEl.innerHTML = '';
-    for (const def of TOOL_CATALOG) {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'bp-tool-card';
-      const effectiveTier = def.upgradeable
-        ? Math.max(def.minTier, Math.min(def.maxTier, bp.selectedTier))
-        : (def.fixedTier ?? 0);
-      const subText = def.upgradeable
-        ? `Materiale: ${TIER_NAMES[effectiveTier]}`
-        : (def.sub || 'Strumento speciale');
+    const q = (bp.search || '').trim().toLowerCase();
 
-      card.innerHTML = `
-        <span class="bp-tool-card-ico">${def.icon}</span>
-        <span class="bp-tool-card-info">
-          <span class="bp-tool-card-title">${def.label}</span>
-          <span class="bp-tool-card-sub">${subText}</span>
-        </span>
-      `;
-      card.addEventListener('click', () => insertToolIntoBackpack(def));
-      catEl.appendChild(card);
+    const entries = [];
+    if (bp.category === 'tools' || bp.category === 'all') {
+      for (const def of TOOL_CATALOG) {
+        if (q && !def.label.toLowerCase().includes(q) && !def.xmlName.toLowerCase().includes(q) && !def.key.toLowerCase().includes(q)) continue;
+        entries.push({ isTool: true, def });
+      }
+    }
+    if (bp.category !== 'tools') {
+      for (const obj of FULL_OBJECT_CATALOG) {
+        if (bp.category !== 'all' && obj.cat !== bp.category) continue;
+        if (q && !obj.label.toLowerCase().includes(q) && !obj.xmlName.toLowerCase().includes(q) && !String(obj.itemId).toLowerCase().includes(q)) continue;
+        entries.push({ isTool: false, def: obj });
+      }
+    }
+
+    if (!entries.length) {
+      catEl.innerHTML = '<div class="note-box" style="grid-column:1/-1; text-align:center">Nessun oggetto trovato. Prova un altro nome oppure usa "ID oggetto 1.6 personalizzato" qui sotto.</div>';
+    } else {
+      for (const entry of entries) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'bp-tool-card';
+
+        if (entry.isTool) {
+          const def = entry.def;
+          const effectiveTier = def.upgradeable
+            ? Math.max(def.minTier, Math.min(def.maxTier, bp.selectedTier))
+            : (def.fixedTier ?? 0);
+          const subText = def.upgradeable
+            ? `Materiale: ${TIER_NAMES[effectiveTier]}`
+            : (def.sub || 'Strumento');
+          card.innerHTML = `
+            <span class="bp-tool-card-ico">${def.icon}</span>
+            <span class="bp-tool-card-info">
+              <span class="bp-tool-card-title">${def.label}</span>
+              <span class="bp-tool-card-sub">${subText}</span>
+            </span>
+          `;
+          card.addEventListener('click', () => insertIntoBackpack(makeToolSlotData(def, bp.selectedTier)));
+        } else {
+          const obj = entry.def;
+          const visual = renderItemSpriteOrIcon(obj, 22);
+          const typeLbl = obj.bigCraftable ? 'Macchinario' : `ID ${obj.itemId}`;
+          card.innerHTML = `
+            ${visual}
+            <span class="bp-tool-card-info">
+              <span class="bp-tool-card-title">${obj.label}</span>
+              <span class="bp-tool-card-sub">${typeLbl} · x${bp.addQty}</span>
+            </span>
+          `;
+          card.addEventListener('click', () => insertIntoBackpack(makeObjectSlotData(obj, bp.addQty, bp.addQuality)));
+        }
+        catEl.appendChild(card);
+      }
     }
 
     renderBackpackBadge();
@@ -5008,7 +5561,7 @@
     renderBackpackBadge();
   }
 
-  function insertToolIntoBackpack(toolDef) {
+  function insertIntoBackpack(slotData) {
     const bp = state.backpack;
     let targetIdx = bp.selectedSlot;
 
@@ -5023,12 +5576,12 @@
       }
     }
 
-    const slotData = makeToolSlotData(toolDef, bp.selectedTier);
     bp.slots[targetIdx] = slotData;
     bp.selectedSlot = targetIdx;
     markBackpackDirty();
     renderBackpackModal();
-    showBanner(`Inserito "${slotData.label}" nello slot ${targetIdx + 1} dello zaino.`, 'success');
+    const qtyTxt = slotData.canStack && slotData.stack > 1 ? ` (x${slotData.stack})` : '';
+    showBanner(`Inserito "${slotData.label}${qtyTxt}" nello slot ${targetIdx + 1} dello zaino.`, 'success');
   }
 
   $('backpackBtn').addEventListener('click', () => {
@@ -5060,6 +5613,60 @@
       state.backpack.selectedTier = Number(btn.dataset.bpTier);
       renderBackpackModal();
     });
+  });
+  document.querySelectorAll('[data-bp-cat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.backpack.category = btn.dataset.bpCat;
+      renderBackpackModal();
+    });
+  });
+  $('bpSearchInput').addEventListener('input', e => {
+    state.backpack.search = e.target.value;
+    if (state.backpack.search.trim() && state.backpack.category === 'tools') {
+      state.backpack.category = 'all';
+    }
+    renderBackpackModal();
+  });
+  $('bpAddQtyInput').addEventListener('input', e => {
+    const v = parseInt(e.target.value, 10);
+    if (Number.isFinite(v)) {
+      state.backpack.addQty = Math.max(1, Math.min(9999, v));
+    }
+  });
+  $('bpAddQtyInput').addEventListener('change', () => renderBackpackModal());
+  document.querySelectorAll('[data-bp-add-qty]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.backpack.addQty = Number(btn.dataset.bpAddQty) || 1;
+      renderBackpackModal();
+    });
+  });
+  $('bpAddQualitySelect').addEventListener('change', e => {
+    state.backpack.addQuality = parseInt(e.target.value, 10) || 0;
+  });
+  $('bpCustomAddBtn').addEventListener('click', () => {
+    const raw = ($('bpCustomIdInput').value || '').trim().replace(/^\([A-Za-z]+\)/, '');
+    if (!raw) {
+      showBanner('Inserisci un ID oggetto valido (es. 388, 74, MysteryBox).', 'error');
+      return;
+    }
+    const isBig = $('bpCustomBigCraft').checked;
+    const existing = objectCatalogByKey.get(`${isBig ? 'BC:' : 'O:'}${raw}`);
+    const def = existing || {
+      cat: 'resources',
+      itemId: raw,
+      label: `Oggetto ${raw}`,
+      xmlName: raw,
+      category: isBig ? -9 : 0,
+      type: isBig ? 'Crafting' : 'Basic',
+      price: 0,
+      bigCraftable: isBig,
+      canQuality: !isBig,
+      spriteSheet: /^\d+$/.test(raw) ? (isBig ? 'craftables' : 'objects') : null,
+      spriteIndex: /^\d+$/.test(raw) ? parseInt(raw, 10) : null,
+      icon: '📦',
+    };
+    insertIntoBackpack(makeObjectSlotData(def, state.backpack.addQty, state.backpack.addQuality));
+    $('bpCustomIdInput').value = '';
   });
 
   /* =========================================================
