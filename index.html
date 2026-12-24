@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.3.1)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.4.0)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1782,7 +1782,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1 id="brandTitle">Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.3.1</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.4.0</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -2264,7 +2264,7 @@
 
     <div class="row-between muted" style="font-size:14px; padding-top:4px">
       <span>Stardew Farm Editor</span>
-      <span class="mono">v2.3.1</span>
+      <span class="mono">v2.4.0</span>
     </div>
   </div>
 </div>
@@ -2766,7 +2766,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.3.1';
+  const APP_VERSION = 'v2.4.0';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -2776,6 +2776,11 @@
     objects:       'assets/game/springobjects.png',
     objects2:      'assets/game/objects_2.png',
     craftables:    'assets/game/craftables.png',
+    tools:         'assets/game/tools.png',
+    weapons:       'assets/game/weapons.png',
+    hats:          'assets/game/hats.png',
+    furniture:     'assets/game/furniture.png',
+    shirts:        'assets/game/shirts.png',
     hoeDirt:       'assets/game/hoeDirt.png',
     hoeDirtDark:   'assets/game/hoeDirtDark.png',
     hoeDirtSnow:   'assets/game/hoeDirtSnow.png',
@@ -2890,7 +2895,93 @@
     objects:    { url: SHEET_URLS.objects,    w: 384, h: 624,  cols: 24, tw: 16, th: 16 },
     objects2:   { url: SHEET_URLS.objects2,   w: 128, h: 320,  cols: 8,  tw: 16, th: 16 },
     craftables: { url: SHEET_URLS.craftables, w: 128, h: 1472, cols: 8,  tw: 16, th: 32 },
+    tools:      { url: SHEET_URLS.tools,      w: 336, h: 384,  cols: 21, tw: 16, th: 16 },
+    weapons:    { url: SHEET_URLS.weapons,    w: 128, h: 144,  cols: 8,  tw: 16, th: 16 },
+    hats:       { url: SHEET_URLS.hats,       w: 240, h: 880,  cols: 12, tw: 20, th: 20 },
+    furniture:  { url: SHEET_URLS.furniture,  w: 512, h: 1488, cols: 32, tw: 16, th: 16 },
+    shirts:     { url: SHEET_URLS.shirts,     w: 256, h: 608,  cols: 32, tw: 8,  th: 8  },
   };
+
+  // Mappatura ufficiale Stardew Valley 1.6 (estratta da Data/Objects, BigCraftables, Tools, Hats)
+  const OBJECTS_16_SPRITES = {
+    FarAwayStone: 0, CalicoEgg: 7, MixedFlowerSeeds: 8, GoldenBobber: 9,
+    CalicoEggStone_0: 10, CalicoEggStone_1: 11, CalicoEggStone_2: 12,
+    TroutDerbyTag: 13, DeluxeBait: 14, SmokedFish: 15, MysteryBox: 37,
+    Moss: 38, MossySeed: 39,
+    GreenRainWeeds0: 40, GreenRainWeeds1: 41, GreenRainWeeds2: 42, GreenRainWeeds3: 43,
+    GreenRainWeeds4: 48, GreenRainWeeds5: 49, GreenRainWeeds6: 50, GreenRainWeeds7: 51,
+    SonarBobber: 56, SpecificBait: 57, TentKit: 59, VolcanoGoldNode: 60,
+    MysticTreeSeed: 61, MysticSyrup: 62, Raisins: 63, DriedFruit: 64,
+    DriedMushrooms: 66, StardropTea: 68, PrizeTicket: 69, GoldCoin: 70,
+    TreasureTotem: 71, ChallengeBait: 72,
+    Carrot: 80, SummerSquash: 81, Broccoli: 82, Powdermelon: 83,
+    CarrotSeeds: 84, SummerSquashSeeds: 85, BroccoliSeeds: 86, PowdermelonSeeds: 87,
+    SeedSpot: 88, PurpleBook: 89,
+    SkillBook_0: 90, SkillBook_2: 91, SkillBook_1: 92, SkillBook_3: 93, SkillBook_4: 94,
+    Book_Trash: 102, Book_Crabbing: 103, Book_Bombs: 104, Book_Roe: 105,
+    Book_WildSeeds: 106, Book_Woodcutting: 107, Book_Defense: 108, Book_Friendship: 109,
+    Book_Void: 110, Book_Speed: 111, Book_Marlon: 112, Book_PriceCatalogue: 114,
+    Book_QueenOfSauce: 115, Book_Diamonds: 116, Book_Mystery: 117, Book_AnimalCatalogue: 118,
+    Book_Speed2: 119, GoldenAnimalCracker: 121, GoldenMysteryBox: 122,
+    RiverJelly: 132, CaveJelly: 133, SeaJelly: 134, Goby: 135,
+    VolcanoCoalNode0: 136, VolcanoCoalNode1: 137, PetLicense: 138, PotOfGold: 139,
+    Book_Artifact: 140, Book_Horse: 141, ButterflyPowder: 142, BlueGrassStarter: 143,
+    MossSoup: 144, Book_Grass: 145, BasicCoalNode0: 146, BasicCoalNode1: 147,
+  };
+
+  const BIGCRAFTABLES_16_SPRITES = {
+    TextSign: 281, MushroomLog: 283, BaitMaker: 285, Dehydrator: 286,
+    HeavyFurnace: 288, StatueOfBlessings: 290, StatueOfTheDwarfKing: 292,
+    Anvil: 293, MiniForge: 294, FishSmoker: 296, DeluxeWormBin: 298,
+    BigChest: 304, BigStoneChest: 328,
+  };
+
+  const TOOLS_16_SPRITES = {
+    Axe: 215, CopperAxe: 222, SteelAxe: 229, GoldAxe: 257, IridiumAxe: 264,
+    Hoe: 47, CopperHoe: 54, SteelHoe: 61, GoldHoe: 89, IridiumHoe: 96,
+    Pickaxe: 131, CopperPickaxe: 138, SteelPickaxe: 145, GoldPickaxe: 173, IridiumPickaxe: 180,
+    WateringCan: 296, CopperWateringCan: 303, SteelWateringCan: 310, GoldWateringCan: 338, IridiumWateringCan: 345,
+    Pan: 12, CopperPan: 12, SteelPan: 18, GoldPan: 19, IridiumPan: 20,
+    BambooPole: 8, TrainingRod: 9, FiberglassRod: 10, IridiumRod: 11, AdvancedIridiumRod: 17,
+    MilkPail: 6, Shears: 7, ReturnScepter: 2, Lantern: 74,
+    CopperTrashCan: 13, SteelTrashCan: 14, GoldTrashCan: 15, IridiumTrashCan: 16,
+  };
+
+  const HATS_16_SPRITES = {
+    AbigailsBow: 94, TricornHat: 95, JojaCap: 96, LaurelWreathCrown: 97,
+    GilsHat: 98, BlueBow: 99, DarkVelvetBow: 100, MummyMask: 101,
+    BucketHat: 102, SquidHat: 103, SportsCap: 104, RedFez: 105,
+    RaccoonHat: 106, SteelPanHat: 107, GoldPanHat: 108, IridiumPanHat: 109,
+    MysteryHat: 110, DarkBallcap: 111, LeprechuanHat: 112, JunimoHat: 113,
+    PaperHat: 114, PageboyCap: 115, JesterHat: 116, BlueRibbon: 117,
+    GovernorsHat: 118, WhiteBow: 119, SpaceHelmet: 120, InfinityCrown: 121,
+  };
+
+  function resolveToolSprite(toolDef, tier = 0) {
+    if (!toolDef) return { spriteSheet: null, spriteIndex: null };
+    if (toolDef.xsiType === 'MeleeWeapon') {
+      const idx = Number(toolDef.tileIndex ?? toolDef.itemId);
+      return Number.isFinite(idx) ? { spriteSheet: 'weapons', spriteIndex: idx } : { spriteSheet: null, spriteIndex: null };
+    }
+    const id = toolDef.upgradeable ? toolDef.idForTier(tier) : toolDef.itemId;
+    if (id && Object.prototype.hasOwnProperty.call(TOOLS_16_SPRITES, id)) {
+      return { spriteSheet: 'tools', spriteIndex: TOOLS_16_SPRITES[id] };
+    }
+    if (toolDef.tileIndex != null) {
+      return { spriteSheet: 'tools', spriteIndex: Number(toolDef.tileIndex) };
+    }
+    return { spriteSheet: null, spriteIndex: null };
+  }
+
+  function hatIndexToSheetIndex(hIdx) {
+    if (!Number.isFinite(hIdx) || hIdx < 0 || hIdx > 131) return null;
+    return Math.floor(hIdx / 12) * 48 + (hIdx % 12);
+  }
+
+  function shirtIndexToSheetIndex(sIdx) {
+    if (!Number.isFinite(sIdx) || sIdx < 0 || sIdx > 303) return null;
+    return Math.floor(sIdx / 16) * 128 + (sIdx % 16);
+  }
 
   // Caricatore immagini asincrono con cache e ridisegno automatico
   const imgCache = new Map();
@@ -6117,7 +6208,7 @@
       itemId: 'AdvancedIridiumRod',
       xmlName: 'Advanced Iridium Rod',
       rodLevel: 4,
-      tileIndex: 12,
+      tileIndex: 17,
       attachmentSlots: 3,
     },
     {
@@ -6202,9 +6293,9 @@
     { cat: 'resources', itemId: '848', label: 'Frammento di cenere', xmlName: 'Cinder Shard', category: -15, type: 'Basic', price: 50, spriteSheet: 'objects', spriteIndex: 848 },
     { cat: 'resources', itemId: '852', label: 'Dente di drago', xmlName: 'Dragon Tooth', category: 0, type: 'Basic', price: 500, spriteSheet: 'objects', spriteIndex: 852 },
     { cat: 'resources', itemId: '749', label: 'Geode omni', xmlName: 'Omni Geode', category: 0, type: 'Basic', price: 0, spriteSheet: 'objects', spriteIndex: 749 },
-    { cat: 'resources', itemId: 'MysteryBox', label: 'Scatola misteriosa (1.6)', xmlName: 'Mystery Box', category: 0, type: 'Basic', price: 0, icon: '🎁' },
-    { cat: 'resources', itemId: 'GoldenMysteryBox', label: 'Scatola misteriosa dorata (1.6)', xmlName: 'Golden Mystery Box', category: 0, type: 'Basic', price: 0, icon: '✨' },
-    { cat: 'resources', itemId: 'PrizeTicket', label: 'Biglietto premio (1.6)', xmlName: 'Prize Ticket', category: 0, type: 'Basic', price: 0, icon: '🎟️' },
+    { cat: 'resources', itemId: 'MysteryBox', label: 'Scatola misteriosa (1.6)', xmlName: 'Mystery Box', category: 0, type: 'Basic', price: 0, spriteSheet: 'objects2', spriteIndex: 37, icon: '🎁' },
+    { cat: 'resources', itemId: 'GoldenMysteryBox', label: 'Scatola misteriosa dorata (1.6)', xmlName: 'Golden Mystery Box', category: 0, type: 'Basic', price: 0, spriteSheet: 'objects2', spriteIndex: 122, icon: '✨' },
+    { cat: 'resources', itemId: 'PrizeTicket', label: 'Biglietto premio (1.6)', xmlName: 'Prize Ticket', category: 0, type: 'Basic', price: 0, spriteSheet: 'objects2', spriteIndex: 69, icon: '🎟️' },
 
     // FATTORIA & MACCHINARI
     { cat: 'farm', itemId: '599', label: 'Irrigatore', xmlName: 'Sprinkler', category: -8, type: 'Crafting', price: 100, spriteSheet: 'objects', spriteIndex: 599 },
@@ -6224,11 +6315,11 @@
     { cat: 'farm', itemId: '25',  label: 'Generatore di semi', xmlName: 'Seed Maker', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 25 },
     { cat: 'farm', itemId: '10',  label: 'Arnia', xmlName: 'Bee House', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 10 },
     { cat: 'farm', itemId: '13',  label: 'Fornace', xmlName: 'Furnace', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 13 },
-    { cat: 'farm', itemId: 'HeavyFurnace', label: 'Fornace pesante (1.6)', xmlName: 'Heavy Furnace', category: -9, type: 'Crafting', price: 0, bigCraftable: true, icon: '🔥' },
+    { cat: 'farm', itemId: 'HeavyFurnace', label: 'Fornace pesante (1.6)', xmlName: 'Heavy Furnace', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 288, icon: '🔥' },
     { cat: 'farm', itemId: '9',   label: 'Parafulmine', xmlName: 'Lightning Rod', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 9 },
     { cat: 'farm', itemId: '231', label: 'Pannello solare', xmlName: 'Solar Panel', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 231 },
-    { cat: 'farm', itemId: 'Dehydrator', label: 'Essiccatore (1.6)', xmlName: 'Dehydrator', category: -9, type: 'Crafting', price: 0, bigCraftable: true, icon: '🍄' },
-    { cat: 'farm', itemId: 'FishSmoker', label: 'Affumicatoio pesci (1.6)', xmlName: 'Fish Smoker', category: -9, type: 'Crafting', price: 0, bigCraftable: true, icon: '🐟' },
+    { cat: 'farm', itemId: 'Dehydrator', label: 'Essiccatore (1.6)', xmlName: 'Dehydrator', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 286, icon: '🍄' },
+    { cat: 'farm', itemId: 'FishSmoker', label: 'Affumicatoio pesci (1.6)', xmlName: 'Fish Smoker', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 296, icon: '🐟' },
     { cat: 'farm', itemId: '71',  label: 'Scala (Staircase)', xmlName: 'Staircase', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 71 },
 
     // FERTILIZZANTI (in tab Semi)
@@ -6242,7 +6333,7 @@
     { cat: 'seeds', itemId: '371', label: 'Terreno idratante qualità', xmlName: 'Quality Retaining Soil', category: -19, type: 'Basic', price: 5, spriteSheet: 'objects', spriteIndex: 371 },
     { cat: 'seeds', itemId: '920', label: 'Terreno idratante deluxe', xmlName: 'Deluxe Retaining Soil', category: -19, type: 'Basic', price: 20, spriteSheet: 'objects', spriteIndex: 920 },
     { cat: 'seeds', itemId: '770', label: 'Semi misti', xmlName: 'Mixed Seeds', category: -74, type: 'Seeds', price: 0, spriteSheet: 'objects', spriteIndex: 770 },
-    { cat: 'seeds', itemId: 'MixedFlowerSeeds', label: 'Semi di fiori misti (1.6)', xmlName: 'Mixed Flower Seeds', category: -74, type: 'Seeds', price: 0, icon: '🌸' },
+    { cat: 'seeds', itemId: 'MixedFlowerSeeds', label: 'Semi di fiori misti (1.6)', xmlName: 'Mixed Flower Seeds', category: -74, type: 'Seeds', price: 0, spriteSheet: 'objects2', spriteIndex: 8, icon: '🌸' },
 
     // FRUTTI DA ALBERO, RACCOLTA & PRODOTTI FATTORIA (in tab Raccolti & Utility)
     { cat: 'crops', itemId: '613', label: 'Mela', xmlName: 'Apple', category: -79, type: 'Basic', price: 100, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 613 },
@@ -6365,6 +6456,7 @@
     const displayLabel = toolDef.upgradeable
       ? `${toolDef.label}${tier > 0 ? ` (${TIER_NAMES[tier]})` : ''}`
       : toolDef.label;
+    const spr = resolveToolSprite(toolDef, tier);
     return {
       kind: 'tool',
       toolKey: toolDef.key,
@@ -6373,6 +6465,8 @@
       label: displayLabel,
       shortLabel: toolDef.label,
       icon: toolDef.icon,
+      spriteSheet: spr.spriteSheet,
+      spriteIndex: spr.spriteIndex,
       upgradeable: toolDef.upgradeable,
       minTier: toolDef.minTier ?? 0,
       maxTier: toolDef.maxTier ?? 4,
@@ -6485,6 +6579,7 @@
     if (['Axe', 'Pickaxe', 'Hoe', 'WateringCan', 'Pan'].includes(xsiType)) {
       const def = toolCatalogByKey.get(xsiType);
       const t = Math.max(def.minTier, Math.min(def.maxTier, upgradeLevel));
+      const spr = resolveToolSprite(def, t);
       return {
         kind: 'tool',
         toolKey: def.key,
@@ -6493,6 +6588,8 @@
         label: `${def.label}${t > 0 ? ` (${TIER_NAMES[t]})` : ''}`,
         shortLabel: def.label,
         icon: def.icon,
+        spriteSheet: spr.spriteSheet,
+        spriteIndex: spr.spriteIndex,
         upgradeable: true,
         minTier: def.minTier,
         maxTier: def.maxTier,
@@ -6509,19 +6606,25 @@
 
     // Recognize FishingRod
     if (xsiType === 'FishingRod') {
-      let matched = TOOL_CATALOG.find(t => t.xsiType === 'FishingRod' && t.itemId === rawItemId);
+      const cleanRodId = rawItemId.replace(/^\([A-Za-z]+\)/, '');
+      let matched = TOOL_CATALOG.find(t => t.xsiType === 'FishingRod' && t.itemId === cleanRodId);
       if (!matched) {
         matched = TOOL_CATALOG.find(t => t.xsiType === 'FishingRod' && t.rodLevel === upgradeLevel)
           || toolCatalogByKey.get('BambooPole');
       }
+      const spr = (cleanRodId && Object.prototype.hasOwnProperty.call(TOOLS_16_SPRITES, cleanRodId))
+        ? { spriteSheet: 'tools', spriteIndex: TOOLS_16_SPRITES[cleanRodId] }
+        : resolveToolSprite(matched, matched.fixedTier ?? 0);
       return {
         kind: 'tool',
         toolKey: matched.key,
         xsiType,
         itemId: rawItemId || matched.itemId,
-        label: matched.label,
-        shortLabel: matched.label,
+        label: cleanRodId === 'TrainingRod' ? 'Canna da allenamento' : matched.label,
+        shortLabel: cleanRodId === 'TrainingRod' ? 'Canna da allenamento' : matched.label,
         icon: matched.icon,
+        spriteSheet: spr.spriteSheet,
+        spriteIndex: spr.spriteIndex,
         upgradeable: false,
         upgradeLevel: matched.fixedTier ?? 0,
         canStack: false,
@@ -6538,6 +6641,7 @@
     if (xsiType === 'MilkPail' || xsiType === 'Shears' || xsiType === 'Wand') {
       const key = xsiType === 'Wand' ? 'ReturnScepter' : xsiType;
       const def = toolCatalogByKey.get(key);
+      const spr = resolveToolSprite(def, def.fixedTier ?? 0);
       return {
         kind: 'tool',
         toolKey: def.key,
@@ -6546,6 +6650,8 @@
         label: def.label,
         shortLabel: def.label,
         icon: def.icon,
+        spriteSheet: spr.spriteSheet,
+        spriteIndex: spr.spriteIndex,
         upgradeable: false,
         upgradeLevel: def.fixedTier ?? 0,
         canStack: false,
@@ -6558,13 +6664,17 @@
       };
     }
 
-    // Recognize Scythes (MeleeWeapon 47 / 53 / 66)
-    if (xsiType === 'MeleeWeapon') {
-      const cleanId = rawItemId.replace(/^\(W\)/, '');
+    // Recognize Scythes & all MeleeWeapons (official weapons.png sprites!)
+    if (xsiType === 'MeleeWeapon' || xsiType === 'Slingshot') {
+      const cleanId = rawItemId.replace(/^\([A-Za-z]+\)/, '');
+      const menuIdx = getChildText(itemEl, 'indexOfMenuItemView', '').trim();
       const tileIdx = getChildText(itemEl, 'initialParentTileIndex', '').trim();
-      const idCheck = cleanId || tileIdx;
-      const scytheDef = TOOL_CATALOG.find(t => t.xsiType === 'MeleeWeapon' && t.itemId === idCheck);
+      const idCheck = cleanId || tileIdx || menuIdx;
+      const scytheDef = xsiType === 'MeleeWeapon'
+        ? TOOL_CATALOG.find(t => t.xsiType === 'MeleeWeapon' && t.itemId === idCheck)
+        : null;
       if (scytheDef) {
+        const spr = resolveToolSprite(scytheDef, scytheDef.fixedTier ?? 0);
         return {
           kind: 'tool',
           toolKey: scytheDef.key,
@@ -6573,6 +6683,8 @@
           label: scytheDef.label,
           shortLabel: scytheDef.label,
           icon: scytheDef.icon,
+          spriteSheet: spr.spriteSheet,
+          spriteIndex: spr.spriteIndex,
           upgradeable: false,
           upgradeLevel: scytheDef.fixedTier ?? 0,
           canStack: false,
@@ -6584,6 +6696,16 @@
           patchOnly: false,
         };
       }
+      let wIdx = null;
+      if (/^\d+$/.test(idCheck)) {
+        const n = parseInt(idCheck, 10);
+        if (n >= 0 && n <= 66) wIdx = n;
+      } else if (/^\d+$/.test(tileIdx)) {
+        const n = parseInt(tileIdx, 10);
+        if (n >= 0 && n <= 66) wIdx = n;
+      } else if (xsiType === 'Slingshot') {
+        wIdx = 32;
+      }
       return {
         kind: 'other',
         xsiType,
@@ -6591,6 +6713,8 @@
         label: rawName,
         shortLabel: rawName,
         icon: '⚔️',
+        spriteSheet: wIdx != null ? 'weapons' : null,
+        spriteIndex: wIdx,
         upgradeable: false,
         upgradeLevel: -1,
         canStack: false,
@@ -6603,31 +6727,133 @@
       };
     }
 
-    // Standard Objects & ColoredObjects (stackable in Stardew Valley!)
+    // Standard Objects, ColoredObjects, Rings, Boots, Hats, Furniture, Clothing, Craftables...
     const isObjectType = xsiType === 'Object' || xsiType === 'ColoredObject';
-    const isRing = xsiType === 'Ring' || typeField === 'Ring';
+    const isRing = xsiType === 'Ring' || xsiType === 'CombinedRing' || typeField === 'Ring';
     const canStack = isObjectType && !isRing && !isRecipe && stackableFlag !== 'false';
     const canQuality = canStack && !bigCraftable && (QUALITY_CATEGORIES.has(category) || quality > 0);
 
-    const lookupId = rawItemId || psiRaw;
-    const catMatch = objectCatalogByKey.get(`${bigCraftable ? 'BC:' : 'O:'}${lookupId}`);
+    const cleanLookupId = (rawItemId || psiRaw).replace(/^\([A-Za-z]+\)/, '');
+    const catMatch = objectCatalogByKey.get(`${bigCraftable ? 'BC:' : 'O:'}${cleanLookupId}`);
     let spriteSheet = catMatch ? catMatch.spriteSheet : null;
     let spriteIndex = catMatch ? catMatch.spriteIndex : null;
-    if (!spriteSheet && isObjectType && /^\d+$/.test(psiRaw)) {
-      const idx = parseInt(psiRaw, 10);
-      if (bigCraftable && idx >= 0 && idx < 368) {
-        spriteSheet = 'craftables';
-        spriteIndex = idx;
-      } else if (!bigCraftable && idx >= 0 && idx < 936) {
+
+    // 1. Hats (hats.png)
+    if (!spriteSheet && xsiType === 'Hat') {
+      const hatId = cleanLookupId || getChildText(itemEl, 'which', '').trim();
+      let hNum = null;
+      if (Object.prototype.hasOwnProperty.call(HATS_16_SPRITES, hatId)) {
+        hNum = HATS_16_SPRITES[hatId];
+      } else if (/^\d+$/.test(hatId)) {
+        hNum = parseInt(hatId, 10);
+      }
+      const flatHat = hNum != null ? hatIndexToSheetIndex(hNum) : null;
+      if (flatHat != null) {
+        spriteSheet = 'hats';
+        spriteIndex = flatHat;
+      }
+    }
+
+    // 2. Boots & Rings (springobjects.png via indexInTileSheet / itemId / parentSheetIndex)
+    if (!spriteSheet && (xsiType === 'Boots' || isRing)) {
+      const idxTile = getChildText(itemEl, 'indexInTileSheet', '').trim();
+      const cand = /^\d+$/.test(idxTile) ? idxTile : (/^\d+$/.test(cleanLookupId) ? cleanLookupId : psiRaw);
+      if (/^\d+$/.test(cand)) {
+        const idx = parseInt(cand, 10);
+        if (idx >= 0 && idx < 936) {
+          spriteSheet = 'objects';
+          spriteIndex = idx;
+        }
+      } else if (xsiType === 'CombinedRing') {
         spriteSheet = 'objects';
-        spriteIndex = idx;
+        spriteIndex = 880;
+      }
+    }
+
+    // 3. Clothing / Shirts (shirts.png)
+    if (!spriteSheet && xsiType === 'Clothing') {
+      const clothesType = getChildText(itemEl, 'clothesType', '').trim().toUpperCase();
+      const idxTile = getChildText(itemEl, 'indexInTileSheet', '').trim();
+      if ((clothesType === 'SHIRT' || clothesType === '0') && /^\d+$/.test(idxTile)) {
+        const flatShirt = shirtIndexToSheetIndex(parseInt(idxTile, 10));
+        if (flatShirt != null) {
+          spriteSheet = 'shirts';
+          spriteIndex = flatShirt;
+        }
+      }
+    }
+
+    // 4. Furniture (furniture.png)
+    if (!spriteSheet && (xsiType === 'Furniture' || xsiType.endsWith('Furniture') || xsiType === 'TV')) {
+      const cand = /^\d+$/.test(cleanLookupId) ? cleanLookupId : psiRaw;
+      if (/^\d+$/.test(cand)) {
+        const idx = parseInt(cand, 10);
+        if (idx >= 0 && idx < 2976) {
+          spriteSheet = 'furniture';
+          spriteIndex = idx;
+        }
+      }
+    }
+
+    // 5. Fences (Wood / Stone / Iron / Hardwood / Gate in springobjects.png)
+    if (!spriteSheet && xsiType === 'Fence') {
+      const isGate = getChildText(itemEl, 'isGate', 'false') === 'true';
+      const wt = parseInt(getChildText(itemEl, 'whichType', '1'), 10) || 1;
+      const fenceMap = { 1: 322, 2: 323, 3: 324, 5: 298 };
+      spriteSheet = 'objects';
+      spriteIndex = isGate ? 325 : (fenceMap[wt] || 322);
+    }
+
+    // 6. Stardew 1.6 string-ID BigCraftables & Objects + BigCraftable subtypes (Chest, Cask, Sign, IndoorPot, Workbench, WoodChipper...)
+    const isBigSubtype = bigCraftable || ['Chest', 'Cask', 'IndoorPot', 'Sign', 'Workbench', 'WoodChipper'].includes(xsiType);
+    if (!spriteSheet && isBigSubtype) {
+      if (Object.prototype.hasOwnProperty.call(BIGCRAFTABLES_16_SPRITES, cleanLookupId)) {
+        spriteSheet = 'craftables';
+        spriteIndex = BIGCRAFTABLES_16_SPRITES[cleanLookupId];
+      } else {
+        const cand = /^\d+$/.test(cleanLookupId) ? cleanLookupId : psiRaw;
+        if (/^\d+$/.test(cand)) {
+          const idx = parseInt(cand, 10);
+          if (idx >= 0 && idx < 368) {
+            spriteSheet = 'craftables';
+            spriteIndex = idx;
+          }
+        } else {
+          const byName = BIG_CRAFTABLE_INDEX[rawName.toLowerCase()];
+          if (byName != null) {
+            spriteSheet = 'craftables';
+            spriteIndex = byName;
+          }
+        }
+      }
+    }
+
+    // 7. Stardew 1.6 string-ID Objects (objects_2.png) & generic Tools (GenericTool / Lantern)
+    if (!spriteSheet && Object.prototype.hasOwnProperty.call(OBJECTS_16_SPRITES, cleanLookupId)) {
+      spriteSheet = 'objects2';
+      spriteIndex = OBJECTS_16_SPRITES[cleanLookupId];
+    }
+    if (!spriteSheet && Object.prototype.hasOwnProperty.call(TOOLS_16_SPRITES, cleanLookupId)) {
+      spriteSheet = 'tools';
+      spriteIndex = TOOLS_16_SPRITES[cleanLookupId];
+    }
+
+    // 8. Generic numeric Objects (including Torch, CrabPot, ColoredObject, etc.)
+    if (!spriteSheet) {
+      const cand = /^\d+$/.test(psiRaw) ? psiRaw : (/^\d+$/.test(cleanLookupId) ? cleanLookupId : getChildText(itemEl, 'indexInTileSheet', '').trim());
+      if (/^\d+$/.test(cand)) {
+        const idx = parseInt(cand, 10);
+        if (idx >= 0 && idx < 936) {
+          spriteSheet = 'objects';
+          spriteIndex = idx;
+        }
       }
     }
 
     return {
       kind: isObjectType ? 'object' : 'other',
       xsiType,
-      itemId: lookupId,
+      itemId: cleanLookupId,
       label: catMatch ? catMatch.label : rawName,
       shortLabel: catMatch ? catMatch.label : rawName,
       icon: catMatch ? (catMatch.icon || '📦') : (isRing ? '💍' : '📦'),
@@ -7099,8 +7325,10 @@
           const subText = def.upgradeable
             ? `Materiale: ${TIER_NAMES[effectiveTier]}`
             : (def.sub || 'Strumento');
+          const toolSpr = resolveToolSprite(def, effectiveTier);
+          const visual = renderItemSpriteOrIcon({ ...def, ...toolSpr }, 24);
           card.innerHTML = `
-            <span class="bp-tool-card-ico">${def.icon}</span>
+            ${visual}
             <span class="bp-tool-card-info">
               <span class="bp-tool-card-title">${def.label}</span>
               <span class="bp-tool-card-sub">${subText}</span>
@@ -7224,6 +7452,13 @@
     }
     const isBig = $('bpCustomBigCraft').checked;
     const existing = objectCatalogByKey.get(`${isBig ? 'BC:' : 'O:'}${raw}`);
+    const customSprite = isBig
+      ? (Object.prototype.hasOwnProperty.call(BIGCRAFTABLES_16_SPRITES, raw)
+          ? { spriteSheet: 'craftables', spriteIndex: BIGCRAFTABLES_16_SPRITES[raw] }
+          : (/^\d+$/.test(raw) ? { spriteSheet: 'craftables', spriteIndex: parseInt(raw, 10) } : { spriteSheet: null, spriteIndex: null }))
+      : (Object.prototype.hasOwnProperty.call(OBJECTS_16_SPRITES, raw)
+          ? { spriteSheet: 'objects2', spriteIndex: OBJECTS_16_SPRITES[raw] }
+          : (/^\d+$/.test(raw) ? { spriteSheet: 'objects', spriteIndex: parseInt(raw, 10) } : { spriteSheet: null, spriteIndex: null }));
     const def = existing || {
       cat: 'resources',
       itemId: raw,
@@ -7234,8 +7469,8 @@
       price: 0,
       bigCraftable: isBig,
       canQuality: !isBig,
-      spriteSheet: /^\d+$/.test(raw) ? (isBig ? 'craftables' : 'objects') : null,
-      spriteIndex: /^\d+$/.test(raw) ? parseInt(raw, 10) : null,
+      spriteSheet: customSprite.spriteSheet,
+      spriteIndex: customSprite.spriteIndex,
       icon: '📦',
     };
     insertIntoBackpack(makeObjectSlotData(def, state.backpack.addQty, state.backpack.addQuality));
@@ -7522,23 +7757,23 @@
   const MAX_STACK = 999;
 
   const ITEM_ORG_CATEGORIES = [
-    { id: 'artifacts',  label: 'Artefatti',            icon: '🏺', order: 1 },
-    { id: 'minerals',   label: 'Minerali & Gemme',     icon: '💎', order: 2 },
-    { id: 'resources',  label: 'Risorse & Metalli',    icon: '🪵', order: 3 },
-    { id: 'fruits',     label: 'Frutta',               icon: '🍎', order: 4 },
-    { id: 'vegetables', label: 'Verdura',              icon: '🥕', order: 5 },
-    { id: 'seeds',      label: 'Semi',                 icon: '🌱', order: 6 },
-    { id: 'fertilizer', label: 'Fertilizzanti',        icon: '🧪', order: 7 },
-    { id: 'flowers',    label: 'Fiori',                icon: '🌸', order: 8 },
-    { id: 'forage',     label: 'Raccolta & Funghi',    icon: '🍄', order: 9 },
-    { id: 'fish',       label: 'Pesce & Pesca',        icon: '🐟', order: 10 },
-    { id: 'animal',     label: 'Prodotti animali',     icon: '🥚', order: 11 },
-    { id: 'artisan',    label: 'Prodotti artigianali', icon: '🍷', order: 12 },
-    { id: 'cooking',    label: 'Cucina & Cibo',        icon: '🍲', order: 13 },
-    { id: 'combat',     label: 'Bottino mostri',       icon: '👾', order: 14 },
-    { id: 'crafting',   label: 'Macchinari & Craft',   icon: '⚙️', order: 15 },
-    { id: 'tools',      label: 'Strumenti & Equip.',   icon: '⛏️', order: 16, warn: 'Include picconi, armi, anelli e abiti' },
-    { id: 'other',      label: 'Altro',                icon: '📦', order: 99 },
+    { id: 'artifacts',  label: 'Artefatti',            icon: '🏺', spriteSheet: 'objects',    spriteIndex: 100, order: 1 },
+    { id: 'minerals',   label: 'Minerali & Gemme',     icon: '💎', spriteSheet: 'objects',    spriteIndex: 72,  order: 2 },
+    { id: 'resources',  label: 'Risorse & Metalli',    icon: '🪵', spriteSheet: 'objects',    spriteIndex: 388, order: 3 },
+    { id: 'fruits',     label: 'Frutta',               icon: '🍎', spriteSheet: 'objects',    spriteIndex: 613, order: 4 },
+    { id: 'vegetables', label: 'Verdura',              icon: '🥕', spriteSheet: 'objects2',   spriteIndex: 80,  order: 5 },
+    { id: 'seeds',      label: 'Semi',                 icon: '🌱', spriteSheet: 'objects',    spriteIndex: 770, order: 6 },
+    { id: 'fertilizer', label: 'Fertilizzanti',        icon: '🧪', spriteSheet: 'objects',    spriteIndex: 369, order: 7 },
+    { id: 'flowers',    label: 'Fiori',                icon: '🌸', spriteSheet: 'objects',    spriteIndex: 591, order: 8 },
+    { id: 'forage',     label: 'Raccolta & Funghi',    icon: '🍄', spriteSheet: 'objects',    spriteIndex: 420, order: 9 },
+    { id: 'fish',       label: 'Pesce & Pesca',        icon: '🐟', spriteSheet: 'objects',    spriteIndex: 138, order: 10 },
+    { id: 'animal',     label: 'Prodotti animali',     icon: '🥚', spriteSheet: 'objects',    spriteIndex: 176, order: 11 },
+    { id: 'artisan',    label: 'Prodotti artigianali', icon: '🍷', spriteSheet: 'objects',    spriteIndex: 348, order: 12 },
+    { id: 'cooking',    label: 'Cucina & Cibo',        icon: '🍲', spriteSheet: 'objects',    spriteIndex: 201, order: 13 },
+    { id: 'combat',     label: 'Bottino mostri',       icon: '👾', spriteSheet: 'objects',    spriteIndex: 766, order: 14 },
+    { id: 'crafting',   label: 'Macchinari & Craft',   icon: '⚙️', spriteSheet: 'objects',    spriteIndex: 645, order: 15 },
+    { id: 'tools',      label: 'Strumenti & Equip.',   icon: '⛏️', spriteSheet: 'tools',      spriteIndex: 180, order: 16, warn: 'Include picconi, armi, anelli e abiti' },
+    { id: 'other',      label: 'Altro',                icon: '📦', spriteSheet: 'objects2',   spriteIndex: 37,  order: 99 },
   ];
   const orgCategoryById = new Map(ITEM_ORG_CATEGORIES.map(c => [c.id, c]));
 
@@ -8853,7 +9088,7 @@
       card.className = `org-cat-card${checked ? ' is-checked' : ''}${rec.stacks === 0 ? ' is-empty' : ''}`;
       card.innerHTML = `
         <input type="checkbox" ${checked ? 'checked' : ''} />
-        <span class="org-cat-ico">${cat.icon}</span>
+        <span class="org-cat-ico">${renderItemSpriteOrIcon(cat, 22)}</span>
         <span class="org-cat-info">
           <span class="org-cat-name">${cat.label}</span>
           <span class="org-cat-count">${rec.stacks > 0 ? `${rec.stacks} stack · ${rec.items} ogg.` : 'Nessuno fuori da qui'}</span>
