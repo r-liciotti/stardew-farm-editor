@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.2.3)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.2.4)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1413,7 +1413,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1>Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.2.3</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.2.4</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -2153,6 +2153,7 @@
         <span id="androidStatusDot" class="android-status-dot is-off"></span>
         <strong id="androidStatusText">Non connesso</strong>
         <span id="androidAutoResumeBadge" class="hidden pill-badge" style="margin-left:6px">Auto-riavvio attivo</span>
+        <div id="androidDiagLine" class="muted mono" style="font-size:13px; margin-top:2px"></div>
       </div>
       <div class="row-wrap" style="gap:6px">
         <button id="androidConnectBtn" type="button" class="btn btn-primary">⚡ Avvia e trova salvataggi</button>
@@ -2244,7 +2245,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.2.3';
+  const APP_VERSION = 'v2.2.4';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -8356,6 +8357,16 @@
     autoBadge.classList.toggle('hidden', !st.hasSecureSettings);
     warnGame.classList.toggle('hidden', !st.gameRunning);
     guide.classList.toggle('hidden', !!st.connected);
+    const diagEl = $('androidDiagLine');
+    if (diagEl) {
+      const parts = [
+        `ADB: ${st.adbConnected ? 'ON' : 'OFF'}`,
+        `Wi-Fi: ${st.wifiConnected ? 'ON' : 'OFF'}`,
+        `Debug wireless: ${st.wirelessDebuggingOn ? 'ON' : 'OFF'}`,
+      ];
+      if (st.saveRoot) parts.push(`Cartella: ${st.saveRoot}`);
+      diagEl.textContent = parts.join(' · ');
+    }
     if (st.lastError && !st.connected) showAndroidError(st.lastError);
 
     const listEl = $('androidSavesList');

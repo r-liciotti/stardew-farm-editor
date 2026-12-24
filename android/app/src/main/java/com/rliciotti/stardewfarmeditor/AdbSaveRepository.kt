@@ -27,6 +27,8 @@ object AdbSaveRepository {
     private val SAVE_ROOT_CANDIDATES = listOf(
         "/storage/emulated/0/Android/data/$STARDEW_PKG/files/Saves",
         "/storage/emulated/0/Android/data/$STARDEW_PKG/files/saves",
+        "/storage/emulated/0/Android/data/com.zane.stardewvalley/files/Saves",
+        "/storage/emulated/0/Android/data/abc.smapi.gameloader/files/Saves",
         "/storage/emulated/0/StardewValley"
     )
 
@@ -103,11 +105,17 @@ object AdbSaveRepository {
     }
 
     fun findDirectReadableRoot(): File? {
+        // Su Android 11+ (API 30+), FUSE può restituire array vuoti per Android/data o cartelle vuote legacy:
+        // considera "accesso diretto" valido SOLO se contiene davvero almeno un salvataggio leggibile!
         for (path in SAVE_ROOT_CANDIDATES) {
             val f = File(path)
-            if (f.exists() && f.isDirectory && f.canRead() && (f.listFiles() != null)) {
-                return f
+            if (!f.exists() || !f.isDirectory || !f.canRead()) continue
+            val children = f.listFiles() ?: continue
+            val hasRealSave = children.any { sub ->
+                sub.isDirectory && isSafeFolderName(sub.name) &&
+                    File(sub, sub.name).let { it.exists() && it.isFile && it.canRead() && it.length() > 64L }
             }
+            if (hasRealSave) return f
         }
         return null
     }
@@ -173,11 +181,14 @@ object AdbSaveRepository {
 
     fun connectAdb(context: Context): JSONObject {
         lastError = ""
-        val direct = findDirectReadableRoot()
-        if (direct != null) {
-            activeSaveRoot = direct.absolutePath
-            notifyStatus(context)
-            return JSONObject().put("ok", true).put("mode", "direct").put("status", buildStatusJson(context))
+        // Su Android <= 10 (API < 30) usa accesso diretto se ci sono già salvataggi veri leggibili
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            val direct = findDirectReadableRoot()
+            if (direct != null) {
+                activeSaveRoot = direct.absolutePath
+                notifyStatus(context)
+                return JSONObject().put("ok", true).put("mode", "direct").put("status", buildStatusJson(context))
+            }
         }
 
         return try {
@@ -272,11 +283,30 @@ object AdbSaveRepository {
     }
 
     private fun detectAdbSaveRoot(context: Context): String {
+        // 1. Cerca tra i percorsi noti quello che contiene davvero almeno una sottocartella con SaveGameInfo o file salvataggio
+        var firstExistingDir: String? = null
         for (cand in SAVE_ROOT_CANDIDATES) {
-            val out = runShell(context, "if [ -d ${sq(cand)} ]; then echo YES; fi").trim()
-            if (out == "YES") return cand
+            val out = runShell(
+                context,
+                "if [ -d ${sq(cand)} ]; then " +
+                    "if ls ${sq(cand)}/*/SaveGameInfo >/dev/null 2>&1; then echo HAS_SAVES; else echo EXISTS; fi; " +
+                "fi"
+            ).trim()
+            if (out == "HAS_SAVES") return cand
+            if (out == "EXISTS" && firstExistingDir == null) firstExistingDir = cand
         }
-        return SAVE_ROOT_CANDIDATES.first()
+        // 2. Scansione smart di tutti i package in Android/data (trova anche SMAPI, Play Pass, varianti maiuscole/minuscole)
+        val foundInfo = runShell(
+            context,
+            "find /storage/emulated/0/Android/data -maxdepth 4 -name SaveGameInfo 2>/dev/null | head -n 1"
+        ).trim()
+        if (foundInfo.endsWith("/SaveGameInfo")) {
+            // /.../Saves/<FarmFolder>/SaveGameInfo -> /.../Saves
+            val farmDir = foundInfo.substringBeforeLast('/')
+            val savesRoot = farmDir.substringBeforeLast('/')
+            if (savesRoot.startsWith("/storage/")) return savesRoot
+        }
+        return firstExistingDir ?: SAVE_ROOT_CANDIDATES.first()
     }
 
     private fun isStardewRunning(context: Context): Boolean {
@@ -305,7 +335,7 @@ object AdbSaveRepository {
         return try {
             val infoDir = File(getStagingDir(context), "info").apply { mkdirs() }
             if (adbConnected) {
-                val rootPath = activeSaveRoot ?: detectAdbSaveRoot(context).also { activeSaveRoot = it }
+                val rootPath = detectAdbSaveRoot(context).also { activeSaveRoot = it }
                 val rawList = runShell(context, "ls -1 ${sq(rootPath)} 2>/dev/null")
                 val entries = rawList.lines().map { it.trim() }.filter { it.isNotEmpty() && isSafeFolderName(it) }
                 for (folder in entries) {
