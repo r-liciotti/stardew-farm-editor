@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.StardewFarmEditor" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#3b2314</item>
+        <item name="android:navigationBarColor">#2b180e</item>
+        <item name="android:windowBackground">#2b180e</item>
+    </style>
+</resources>

@@ -1,0 +1,8 @@
+.gradle/
+build/
+app/build/
+app/src/main/assets/www/
+app/src/main/res/drawable-nodpi/ic_app_mark.png
+local.properties
+*.iml
+.idea/

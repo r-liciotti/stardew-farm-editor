@@ -1,0 +1,316 @@
+package com.rliciotti.stardewfarmeditor
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.webkit.WebViewAssetLoader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingPairingAfterNotifPermission = false
+
+    private val fileChooserLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val uris = WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+        fileChooserCallback?.onReceiveValue(uris)
+        fileChooserCallback = null
+    }
+
+    private val notifPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (pendingPairingAfterNotifPermission) {
+            pendingPairingAfterNotifPermission = false
+            launchPairingFlow(granted)
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        webView = WebView(this)
+        setContentView(webView)
+
+        val stagingDir = AdbSaveRepository.getStagingDir(this)
+        val assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/staging/") { path ->
+                try {
+                    val cleanName = path.substringBefore('?').trimStart('/')
+                    if (cleanName.contains("..") || cleanName.contains('/')) return@addPathHandler null
+                    val file = File(stagingDir, cleanName)
+                    if (!file.exists() || !file.isFile) return@addPathHandler null
+                    val mime = if (cleanName.endsWith(".xml")) "application/xml" else "application/octet-stream"
+                    WebResourceResponse(mime, "UTF-8", FileInputStream(file))
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            .build()
+
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = true
+            databaseEnabled = true
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            builtInZoomControls = false
+            displayZoomControls = false
+            cacheMode = WebSettings.LOAD_NO_CACHE
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        }
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView,
+                request: WebResourceRequest
+            ): WebResourceResponse? {
+                return assetLoader.shouldInterceptRequest(request.url)
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                ioScope.launch {
+                    emitToWeb("status", AdbSaveRepository.buildStatusJson(applicationContext))
+                }
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                fileChooserCallback?.onReceiveValue(null)
+                fileChooserCallback = filePathCallback
+                return try {
+                    val intent = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                    }
+                    fileChooserLauncher.launch(intent)
+                    true
+                } catch (_: Exception) {
+                    fileChooserCallback = null
+                    false
+                }
+            }
+        }
+
+        webView.addJavascriptInterface(AndroidBridge(), "StardewAndroid")
+
+        AdbSaveRepository.statusListener = { statusJson ->
+            emitToWeb("status", statusJson)
+        }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript(
+                    "(function(){ if (window.__stardewHandleBack && window.__stardewHandleBack()) return 'handled'; return 'exit'; })()"
+                ) { res ->
+                    if (res != "\"handled\"") {
+                        finish()
+                    }
+                }
+            }
+        })
+
+        webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ioScope.launch {
+            emitToWeb("status", AdbSaveRepository.buildStatusJson(applicationContext))
+        }
+    }
+
+    override fun onDestroy() {
+        AdbSaveRepository.statusListener = null
+        ioScope.cancel()
+        webView.destroy()
+        super.onDestroy()
+    }
+
+    private fun emitToWeb(eventType: String, payload: JSONObject) {
+        val safeType = JSONObject.quote(eventType)
+        val safePayload = JSONObject.quote(payload.toString())
+        val js = "if (window.__stardewNativeEvent) window.__stardewNativeEvent($safeType, JSON.parse($safePayload));"
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                webView.evaluateJavascript(js, null)
+            }
+        }
+    }
+
+    private fun launchPairingFlow(notifGranted: Boolean) {
+        if (!notifGranted) {
+            runOnUiThread {
+                Toast.makeText(
+                    this,
+                    "Concedi il permesso Notifiche per inserire il codice comodamente, oppure usa l'abbinamento manuale.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+        try {
+            val svcIntent = Intent(this, PairingService::class.java).setAction(PairingService.ACTION_START)
+            ContextCompat.startForegroundService(this, svcIntent)
+        } catch (_: Exception) {
+        }
+        openDeveloperOptions()
+    }
+
+    private fun openDeveloperOptions() {
+        val devIntent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            startActivity(devIntent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private inner class AndroidBridge {
+
+        @JavascriptInterface
+        fun getStatus(): String {
+            return AdbSaveRepository.buildStatusJson(applicationContext).toString()
+        }
+
+        @JavascriptInterface
+        fun connectAsync() {
+            ioScope.launch {
+                val res = AdbSaveRepository.connectAdb(applicationContext)
+                emitToWeb("connectResult", res)
+                if (res.optBoolean("ok", false)) {
+                    val listRes = AdbSaveRepository.listSaves(applicationContext)
+                    emitToWeb("savesList", listRes)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun startPairing() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val granted = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (!granted) {
+                        pendingPairingAfterNotifPermission = true
+                        notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        return@runOnUiThread
+                    }
+                }
+                launchPairingFlow(true)
+            }
+        }
+
+        @JavascriptInterface
+        fun stopPairing() {
+            try {
+                startService(Intent(applicationContext, PairingService::class.java).setAction(PairingService.ACTION_STOP))
+            } catch (_: Exception) {
+            }
+        }
+
+        @JavascriptInterface
+        fun pairManualAsync(port: Int, code: String) {
+            ioScope.launch {
+                val res = AdbSaveRepository.pairAndConnect(applicationContext, "127.0.0.1", port, code)
+                emitToWeb("pairResult", res)
+                if (res.optBoolean("ok", false)) {
+                    val listRes = AdbSaveRepository.listSaves(applicationContext)
+                    emitToWeb("savesList", listRes)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun listSavesAsync() {
+            ioScope.launch {
+                val res = AdbSaveRepository.listSaves(applicationContext)
+                emitToWeb("savesList", res)
+            }
+        }
+
+        @JavascriptInterface
+        fun loadSaveAsync(folderName: String) {
+            ioScope.launch {
+                val res = AdbSaveRepository.stageSaveForWebView(applicationContext, folderName)
+                emitToWeb("loadSaveResult", res)
+            }
+        }
+
+        @JavascriptInterface
+        fun beginSaveWrite(): Boolean {
+            return AdbSaveRepository.beginSaveWrite(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun appendSaveChunk(chunk: String): Boolean {
+            return AdbSaveRepository.appendSaveChunk(chunk)
+        }
+
+        @JavascriptInterface
+        fun commitSaveWriteAsync(folderName: String) {
+            ioScope.launch {
+                val res = AdbSaveRepository.commitSaveWrite(applicationContext, folderName)
+                emitToWeb("saveWriteResult", res)
+            }
+        }
+
+        @JavascriptInterface
+        fun restoreBackupAsync(backupName: String, folderName: String) {
+            ioScope.launch {
+                val res = AdbSaveRepository.restoreBackup(applicationContext, backupName, folderName)
+                emitToWeb("restoreBackupResult", res)
+            }
+        }
+
+        @JavascriptInterface
+        fun openWirelessSettings() {
+            runOnUiThread { openDeveloperOptions() }
+        }
+    }
+}

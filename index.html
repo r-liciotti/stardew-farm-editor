@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.1.0)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.2.0)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1255,6 +1255,78 @@
       background: rgba(23, 111, 180, 0.12);
     }
 
+    /* ANDROID NATIVE SAVES MODAL */
+    .android-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-inset);
+    }
+    .android-status-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .android-status-dot.is-ok { background: #16a34a; }
+    .android-status-dot.is-warn { background: #d97706; }
+    .android-status-dot.is-off { background: #dc2626; }
+    .android-save-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .android-save-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+    }
+    .android-save-card:hover {
+      border-color: var(--study-accent);
+    }
+    .android-save-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+    .android-save-sub {
+      font-size: 15px;
+      color: var(--study-muted);
+      line-height: 1.2;
+    }
+    .android-manual-pair {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 2px dashed var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-inset);
+    }
+    .android-manual-pair input {
+      width: 130px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+    }
+
     /* WORLD / TIME & WEATHER MODAL */
     .world-grid-3 {
       display: grid;
@@ -1341,7 +1413,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1>Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.1.0</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.2.0</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -1356,6 +1428,9 @@
         </label>
 
         <input id="fileInput" type="file" class="hidden" />
+        <button id="androidSavesBtn" type="button" class="btn btn-primary hidden" title="Trova, carica e sovrascrivi automaticamente i salvataggi di Stardew Valley sul telefono">
+          <span>📱 Salvataggi Android</span>
+        </button>
         <button id="loadBtn" type="button" class="btn" title="Funziona in qualsiasi cartella (anche AppData, Desktop e Download)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           Carica salvataggio
@@ -2065,6 +2140,78 @@
   </div>
 </div>
 
+<!-- ANDROID AUTO-SAVES MODAL -->
+<div id="androidSavesModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="androidSavesTitle">
+  <div class="wood-panel modal-card modal-wide custom-scroll">
+    <div class="row-between" style="gap:8px">
+      <h3 id="androidSavesTitle">📱 Salvataggi Android (Accesso Automatico)</h3>
+      <button id="androidSavesCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+    </div>
+
+    <div class="android-status-row">
+      <div style="font-size:16px">
+        <span id="androidStatusDot" class="android-status-dot is-off"></span>
+        <strong id="androidStatusText">Non connesso</strong>
+        <span id="androidAutoResumeBadge" class="hidden pill-badge" style="margin-left:6px">Auto-riavvio attivo</span>
+      </div>
+      <div class="row-wrap" style="gap:6px">
+        <button id="androidConnectBtn" type="button" class="btn btn-primary">⚡ Avvia e trova salvataggi</button>
+        <button id="androidPairBtn" type="button" class="btn">🔗 Configura accesso (prima volta)</button>
+        <button id="androidRefreshBtn" type="button" class="btn" title="Aggiorna lista salvataggi">↻</button>
+      </div>
+    </div>
+
+    <div id="androidGameRunningWarn" class="hidden error-box">
+      ⚠️ <strong>Stardew Valley sembra ancora aperto in background.</strong> Chiudi completamente il gioco dalle app recenti prima di sovrascrivere un salvataggio!
+    </div>
+
+    <div id="androidErrorBox" class="hidden error-box"></div>
+
+    <div id="androidSetupGuide" class="note-box" style="font-size:15px">
+      <strong>Come attivare l'accesso automatico (solo la prima volta, senza PC né app esterne):</strong>
+      <ol style="margin:5px 0 0 18px; padding:0">
+        <li>Collega il telefono a una rete <strong>Wi-Fi</strong> e abilita le <em>Opzioni sviluppatore</em>.</li>
+        <li>Premi <strong>🔗 Configura accesso (prima volta)</strong>: si apriranno le Opzioni sviluppatore e apparirà una nostra notifica.</li>
+        <li>Attiva <strong>Debug wireless</strong> (spuntando <em>Consenti sempre su questa rete</em>), tocca <strong>Abbina dispositivo con codice</strong> e inserisci le 6 cifre nella notifica.</li>
+        <li>Dalla volta successiva ti basterà premere <strong>⚡ Avvia e trova salvataggi</strong>!</li>
+      </ol>
+    </div>
+
+    <details id="androidManualPairDetails">
+      <summary style="cursor:pointer; font-size:15px; font-weight:700; color:var(--study-muted)">Abbinamento manuale (se la notifica non appare)</summary>
+      <div class="android-manual-pair" style="margin-top:6px">
+        <input id="androidPairPortInput" type="number" placeholder="Porta (es. 38421)" />
+        <input id="androidPairCodeInput" type="text" maxlength="8" placeholder="Codice 6 cifre" />
+        <button id="androidManualPairBtn" type="button" class="btn btn-primary">Abbina ora</button>
+        <button id="androidOpenDevBtn" type="button" class="btn">Apri Debug wireless</button>
+      </div>
+    </details>
+
+    <div class="divider stack" style="gap:6px">
+      <div class="row-between">
+        <span class="section-title">Fattorie trovate nel gioco</span>
+        <span id="androidSavesCount" class="muted mono">0 fattorie</span>
+      </div>
+      <div id="androidSavesList" class="android-save-list custom-scroll">
+        <div class="note-box" style="text-align:center">Premi <strong>⚡ Avvia e trova salvataggi</strong> per cercare automaticamente le tue fattorie di Stardew Valley.</div>
+      </div>
+    </div>
+
+    <div id="androidBackupsSection" class="divider stack hidden" style="gap:6px">
+      <div class="row-between">
+        <span class="section-title">Backup automatici recenti</span>
+        <span class="muted" style="font-size:14px">Creati automaticamente prima di ogni sovrascrittura</span>
+      </div>
+      <div id="androidBackupsList" class="android-save-list custom-scroll" style="max-height:170px"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="androidManualPickerBtn" type="button" class="btn">Scegli file manualmente</button>
+      <button id="androidSavesClose" type="button" class="btn btn-primary">Chiudi</button>
+    </div>
+  </div>
+</div>
+
 <!-- EXPORT MODAL -->
 <div id="exportModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
   <div class="wood-panel modal-card">
@@ -2073,6 +2220,7 @@
     <p id="exportError" class="hidden error-box"></p>
 
     <div id="exportActions" class="hidden modal-actions">
+      <button id="exportAndroidOverwriteBtn" type="button" class="hidden btn btn-primary">💾 Sovrascrivi salvataggio nel gioco (con backup automatico)</button>
       <button id="exportOverwriteBtn" type="button" class="hidden btn btn-primary">Sovrascrivi file originale (stesso percorso)</button>
       <button id="exportSameFolderBtn" type="button" class="hidden btn">Salva con nome (stessa cartella)</button>
       <button id="exportDownloadBtn" type="button" class="btn btn-primary">Scarica file salvataggio (consigliato)</button>
@@ -2096,7 +2244,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.1.0';
+  const APP_VERSION = 'v2.2.0';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -2484,6 +2632,10 @@
     isDemo: true,
     fileName: 'FattoriaDemo_123456789',
     fileHandle: null,
+    androidFolderName: null,
+    androidStatus: null,
+    androidSaves: [],
+    androidBackups: [],
     hasXmlDecl: true,
     xmlDoc: null,
     saveInfo: { farmName: 'Fattoria Demo', playerName: 'Contadino', season: 'spring', day: 12, year: 1, houseUpgradeLevel: 0 },
@@ -2586,6 +2738,7 @@
     state.isDemo = true;
     state.fileName = 'FattoriaDemo_123456789';
     state.fileHandle = null;
+    state.androidFolderName = null;
     state.xmlDoc = null;
     state.saveInfo = { farmName: 'Fattoria Demo', playerName: 'Contadino', season: 'spring', day: 12, year: 1, houseUpgradeLevel: 1 };
     state.undoStack = [];
@@ -3305,11 +3458,18 @@
       $('exportModalTitle').textContent = 'Salvataggio pronto · XML verificato';
       $('exportSummary').textContent = `File "${payload.fileName}" — ${sizeMb} MB (${charsFmt} caratteri, </SaveGame> OK) · ${state.dirtyCount} modifiche.`;
 
+      const canAndroidOverwrite = !!(window.StardewAndroid && state.androidFolderName);
       const canOverwrite = !!(state.fileHandle && typeof state.fileHandle.createWritable === 'function');
       const canSameFolder = !!(state.fileHandle && typeof window.showSaveFilePicker === 'function');
+      const androidOwBtn = $('exportAndroidOverwriteBtn');
+      if (androidOwBtn) {
+        androidOwBtn.classList.toggle('hidden', !canAndroidOverwrite);
+        androidOwBtn.disabled = false;
+        androidOwBtn.textContent = '💾 Sovrascrivi salvataggio nel gioco (con backup automatico)';
+      }
       owBtn.classList.toggle('hidden', !canOverwrite);
       sfBtn.classList.toggle('hidden', !canSameFolder);
-      dlBtn.className = canOverwrite ? 'btn' : 'btn btn-primary';
+      dlBtn.className = (canOverwrite || canAndroidOverwrite) ? 'btn' : 'btn btn-primary';
 
       actions.classList.remove('hidden');
       modal.classList.remove('hidden');
@@ -4927,9 +5087,11 @@
     reader.onload = () => {
       try {
         state.fileHandle = fileHandle;
+        state.androidFolderName = null;
         parseSaveFile(String(reader.result || ''), file.name);
       } catch (err) {
         state.fileHandle = null;
+        state.androidFolderName = null;
         showBanner(err.message || 'Errore nella lettura del file di salvataggio.', 'error');
       }
     };
@@ -8154,11 +8316,316 @@
   });
   $('chestOrgApplyBtn').addEventListener('click', executeCategoryGather);
 
+  /* =========================================================
+     INTEGRAZIONE APK ANDROID (ACCESSO AUTOMATICO SALVATAGGI)
+     ========================================================= */
+  const hasAndroidBridge = () => typeof window.StardewAndroid !== 'undefined' && window.StardewAndroid !== null;
+
+  function showAndroidError(msg) {
+    const box = $('androidErrorBox');
+    if (!box) return;
+    if (!msg) {
+      box.classList.add('hidden');
+      box.textContent = '';
+    } else {
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+  }
+
+  function renderAndroidSavesModal() {
+    if (!hasAndroidBridge()) return;
+    const st = state.androidStatus || {};
+    const dot = $('androidStatusDot');
+    const txt = $('androidStatusText');
+    const autoBadge = $('androidAutoResumeBadge');
+    const warnGame = $('androidGameRunningWarn');
+    const guide = $('androidSetupGuide');
+
+    dot.className = 'android-status-dot ' + (st.connected ? 'is-ok' : (st.paired ? 'is-warn' : 'is-off'));
+    if (st.connected) {
+      txt.textContent = st.accessMode === 'direct'
+        ? 'Connesso (accesso diretto cartella)'
+        : 'Connesso (Debug wireless automatico)';
+    } else if (st.paired) {
+      txt.textContent = 'Abbinato — pronto per la connessione (1 tap)';
+    } else {
+      txt.textContent = 'Da configurare (abbinamento una sola volta)';
+    }
+
+    autoBadge.classList.toggle('hidden', !st.hasSecureSettings);
+    warnGame.classList.toggle('hidden', !st.gameRunning);
+    guide.classList.toggle('hidden', !!st.connected);
+    if (st.lastError && !st.connected) showAndroidError(st.lastError);
+
+    const listEl = $('androidSavesList');
+    const saves = state.androidSaves || [];
+    $('androidSavesCount').textContent = `${saves.length} ${saves.length === 1 ? 'fattoria' : 'fattorie'}`;
+    listEl.innerHTML = '';
+
+    if (!st.connected) {
+      listEl.innerHTML = '<div class="note-box" style="text-align:center">Premi <strong>⚡ Avvia e trova salvataggi</strong> (o <strong>🔗 Configura accesso</strong> se è la prima volta) per elencare le tue fattorie.</div>';
+    } else if (!saves.length) {
+      listEl.innerHTML = `<div class="note-box" style="text-align:center">Nessun salvataggio trovato in <code>${st.saveRoot || 'Android/data/com.chucklefish.stardewvalley/files/Saves'}</code>. Avvia Stardew Valley almeno una volta e crea una fattoria.</div>`;
+    } else {
+      for (const s of saves) {
+        const card = document.createElement('div');
+        card.className = 'android-save-card';
+        const mb = ((s.sizeBytes || 0) / 1024 / 1024).toFixed(2);
+        const seasonIt = SEASON_LABELS[(s.season || '').toLowerCase()] || s.season || '';
+        const datePart = (seasonIt && s.day && s.year) ? `${seasonIt} ${s.day}, Anno ${s.year}` : s.folderName;
+        const playerPart = s.playerName ? ` · ${s.playerName}` : '';
+        const goldPart = (typeof s.money === 'number' && s.money >= 0) ? ` · ${s.money.toLocaleString('it-IT')}g` : '';
+        card.innerHTML = `
+          <div style="min-width:0; flex:1">
+            <div class="android-save-title">${s.farmName || s.folderName}${state.androidFolderName === s.folderName ? ' <span class="pill-badge">Aperto</span>' : ''}</div>
+            <div class="android-save-sub">${datePart}${playerPart}${goldPart} · ${mb} MB</div>
+          </div>
+        `;
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'btn btn-primary';
+        loadBtn.textContent = 'Carica';
+        loadBtn.addEventListener('click', () => {
+          loadBtn.disabled = true;
+          loadBtn.textContent = 'Carico...';
+          showAndroidError('');
+          window.StardewAndroid.loadSaveAsync(s.folderName);
+        });
+        card.appendChild(loadBtn);
+        listEl.appendChild(card);
+      }
+    }
+
+    const bakSec = $('androidBackupsSection');
+    const bakList = $('androidBackupsList');
+    const baks = state.androidBackups || [];
+    bakSec.classList.toggle('hidden', !baks.length);
+    bakList.innerHTML = '';
+    for (const b of baks) {
+      const row = document.createElement('div');
+      row.className = 'android-save-card';
+      row.style.padding = '7px 10px';
+      const dt = b.lastModifiedMs ? new Date(b.lastModifiedMs).toLocaleString('it-IT') : '';
+      const mb = ((b.sizeBytes || 0) / 1024 / 1024).toFixed(2);
+      row.innerHTML = `
+        <div style="min-width:0; flex:1">
+          <div class="android-save-title" style="font-size:14px">${b.folderName}</div>
+          <div class="android-save-sub" style="font-size:14px">${dt} · ${mb} MB</div>
+        </div>
+      `;
+      const restBtn = document.createElement('button');
+      restBtn.type = 'button';
+      restBtn.className = 'btn';
+      restBtn.style.padding = '3px 9px';
+      restBtn.textContent = 'Ripristina';
+      restBtn.disabled = !st.connected;
+      restBtn.addEventListener('click', () => {
+        if (!confirm(`Ripristinare il backup di "${b.folderName}" del ${dt} sovrascrivendo il file attuale nel gioco?`)) return;
+        restBtn.disabled = true;
+        restBtn.textContent = 'Ripristino...';
+        window.StardewAndroid.restoreBackupAsync(b.backupName, b.folderName);
+      });
+      row.appendChild(restBtn);
+      bakList.appendChild(row);
+    }
+  }
+
+  function startAndroidChunkedOverwrite() {
+    if (!hasAndroidBridge() || !state.androidFolderName || !lastExport.xml) return;
+    clearExportError();
+    const btn = $('exportAndroidOverwriteBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Backup e scrittura in corso...';
+
+    try {
+      if (!window.StardewAndroid.beginSaveWrite()) {
+        throw new Error('Impossibile aprire il file temporaneo locale.');
+      }
+      const xml = lastExport.xml;
+      const CHUNK = 262144; // 256 KB per chiamata: sicuro e velocissimo anche su file da 25 MB
+      for (let offset = 0; offset < xml.length; offset += CHUNK) {
+        const ok = window.StardewAndroid.appendSaveChunk(xml.slice(offset, offset + CHUNK));
+        if (!ok) throw new Error('Errore scrittura blocco dati.');
+      }
+      window.StardewAndroid.commitSaveWriteAsync(state.androidFolderName);
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = '💾 Sovrascrivi salvataggio nel gioco (con backup automatico)';
+      showExportError(err && err.message ? err.message : String(err));
+    }
+  }
+
+  window.__stardewNativeEvent = async function (type, payload) {
+    if (type === 'status') {
+      const wasConnected = !!(state.androidStatus && state.androidStatus.connected);
+      state.androidStatus = payload;
+      if (payload && payload.connected && !wasConnected && hasAndroidBridge()) {
+        window.StardewAndroid.listSavesAsync();
+      }
+      renderAndroidSavesModal();
+      return;
+    }
+    if (type === 'connectResult' || type === 'pairResult') {
+      if (payload.status) state.androidStatus = payload.status;
+      $('androidConnectBtn').disabled = false;
+      $('androidConnectBtn').textContent = '⚡ Avvia e trova salvataggi';
+      $('androidManualPairBtn').disabled = false;
+      if (payload.ok) {
+        showAndroidError('');
+        showBanner('Accesso ai salvataggi Android connesso!', 'success');
+      } else {
+        showAndroidError(payload.error || 'Connessione non riuscita.');
+      }
+      renderAndroidSavesModal();
+      return;
+    }
+    if (type === 'savesList') {
+      if (payload.status) state.androidStatus = payload.status;
+      state.androidSaves = payload.saves || [];
+      state.androidBackups = payload.backups || [];
+      if (!payload.ok && payload.error) showAndroidError(payload.error);
+      else showAndroidError('');
+      renderAndroidSavesModal();
+      return;
+    }
+    if (type === 'loadSaveResult') {
+      if (!payload.ok || !payload.url) {
+        showAndroidError(payload.error || 'Impossibile caricare il salvataggio.');
+        renderAndroidSavesModal();
+        return;
+      }
+      try {
+        const resp = await fetch(payload.url, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const xmlText = await resp.text();
+        state.fileHandle = null;
+        state.androidFolderName = payload.folderName;
+        parseSaveFile(xmlText, payload.fileName || payload.folderName);
+        $('androidSavesModal').classList.add('hidden');
+      } catch (err) {
+        showAndroidError(`Errore lettura XML: ${err && err.message ? err.message : err}`);
+      }
+      renderAndroidSavesModal();
+      return;
+    }
+    if (type === 'saveWriteResult') {
+      const btn = $('exportAndroidOverwriteBtn');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '💾 Sovrascrivi salvataggio nel gioco (con backup automatico)';
+      }
+      if (payload.backups) state.androidBackups = payload.backups;
+      if (payload.ok) {
+        $('exportModalTitle').textContent = 'Salvataggio aggiornato nel gioco!';
+        const bakHint = payload.backupName ? ` Backup automatico creato (${payload.backupName}).` : '';
+        const gameHint = payload.gameRunning ? ' ⚠️ Ricorda di chiudere e riaprire Stardew Valley per vedere le modifiche.' : ' Ora puoi aprire Stardew Valley!';
+        $('exportSummary').textContent = `Fattoria "${payload.folderName}" sovrascritta con successo!${bakHint}${gameHint}`;
+        showBanner(`Salvataggio "${payload.folderName}" sovrascritto nel gioco con backup automatico!`, 'success');
+      } else {
+        showExportError(payload.error || 'Sovrascrittura non riuscita.');
+      }
+      renderAndroidSavesModal();
+      return;
+    }
+    if (type === 'restoreBackupResult') {
+      if (payload.ok) {
+        showAndroidError('');
+        showBanner(`Backup "${payload.backupName}" ripristinato nel gioco!`, 'success');
+        if (hasAndroidBridge()) window.StardewAndroid.listSavesAsync();
+      } else {
+        showAndroidError(payload.error || 'Ripristino fallito.');
+      }
+      renderAndroidSavesModal();
+    }
+  };
+
+  window.__stardewHandleBack = function () {
+    const modals = ['chestOrganizeModal', 'chestModal', 'backpackModal', 'worldModal', 'exportModal', 'androidSavesModal'];
+    for (const id of modals) {
+      const el = $(id);
+      if (el && !el.classList.contains('hidden')) {
+        el.classList.add('hidden');
+        return true;
+      }
+    }
+    if (state.movingChest) {
+      cancelMoveChestMode();
+      return true;
+    }
+    return false;
+  };
+
+  function initAndroidIntegration() {
+    if (!hasAndroidBridge()) return;
+    $('androidSavesBtn').classList.remove('hidden');
+
+    $('androidSavesBtn').addEventListener('click', () => {
+      try {
+        state.androidStatus = JSON.parse(window.StardewAndroid.getStatus());
+      } catch (_) {}
+      renderAndroidSavesModal();
+      $('androidSavesModal').classList.remove('hidden');
+      if (state.androidStatus && state.androidStatus.connected) {
+        window.StardewAndroid.listSavesAsync();
+      }
+    });
+    $('androidSavesClose').addEventListener('click', () => $('androidSavesModal').classList.add('hidden'));
+    $('androidSavesCloseTop').addEventListener('click', () => $('androidSavesModal').classList.add('hidden'));
+    $('androidSavesModal').addEventListener('click', e => {
+      if (e.target === $('androidSavesModal')) $('androidSavesModal').classList.add('hidden');
+    });
+    $('androidConnectBtn').addEventListener('click', () => {
+      showAndroidError('');
+      $('androidConnectBtn').disabled = true;
+      $('androidConnectBtn').textContent = '⏳ Connessione in corso...';
+      window.StardewAndroid.connectAsync();
+    });
+    $('androidPairBtn').addEventListener('click', () => {
+      showAndroidError('');
+      window.StardewAndroid.startPairing();
+    });
+    $('androidRefreshBtn').addEventListener('click', () => {
+      showAndroidError('');
+      window.StardewAndroid.listSavesAsync();
+    });
+    $('androidManualPairBtn').addEventListener('click', () => {
+      const port = parseInt($('androidPairPortInput').value, 10);
+      const code = ($('androidPairCodeInput').value || '').trim();
+      if (!port || port < 1024 || port > 65535 || code.length < 4) {
+        showAndroidError('Inserisci una porta valida e il codice a 6 cifre del Debug wireless.');
+        return;
+      }
+      showAndroidError('');
+      $('androidManualPairBtn').disabled = true;
+      window.StardewAndroid.pairManualAsync(port, code);
+    });
+    $('androidOpenDevBtn').addEventListener('click', () => window.StardewAndroid.openWirelessSettings());
+    $('androidManualPickerBtn').addEventListener('click', () => {
+      $('androidSavesModal').classList.add('hidden');
+      $('fileInput').click();
+    });
+    $('exportAndroidOverwriteBtn').addEventListener('click', startAndroidChunkedOverwrite);
+
+    // All'avvio dell'APK leggi lo stato e se già abbinato (o diretto) connetti subito!
+    try {
+      state.androidStatus = JSON.parse(window.StardewAndroid.getStatus());
+    } catch (_) {}
+    renderAndroidSavesModal();
+    $('androidSavesModal').classList.remove('hidden');
+    if (state.androidStatus && (state.androidStatus.paired || state.androidStatus.connected)) {
+      $('androidConnectBtn').disabled = true;
+      $('androidConnectBtn').textContent = '⏳ Ricerca salvataggi...';
+      window.StardewAndroid.connectAsync();
+    }
+  }
+
   // Init
   preloadCoreAssets();
   populateInspectorSeedSelect();
   renderCropList();
   buildDemoFarm();
+  initAndroidIntegration();
 })();
 </script>
 </body>

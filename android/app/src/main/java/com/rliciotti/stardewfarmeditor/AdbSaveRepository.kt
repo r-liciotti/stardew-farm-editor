@@ -1,0 +1,611 @@
+package com.rliciotti.stardewfarmeditor
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.charset.StandardCharsets
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+object AdbSaveRepository {
+
+    private const val PREFS_NAME = "stardew_adb_prefs"
+    private const val KEY_PAIRED = "adb_paired"
+
+    private const val STARDEW_PKG = "com.chucklefish.stardewvalley"
+    private val SAVE_ROOT_CANDIDATES = listOf(
+        "/storage/emulated/0/Android/data/$STARDEW_PKG/files/Saves",
+        "/storage/emulated/0/Android/data/$STARDEW_PKG/files/saves",
+        "/storage/emulated/0/StardewValley"
+    )
+
+    @Volatile
+    var lastError: String = ""
+
+    @Volatile
+    var activeSaveRoot: String? = null
+
+    @Volatile
+    var statusListener: ((JSONObject) -> Unit)? = null
+
+    private var pendingWriteStream: FileOutputStream? = null
+    private var pendingWriteFile: File? = null
+
+    fun isPaired(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_PAIRED, false)
+    }
+
+    fun setPaired(context: Context, paired: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_PAIRED, paired)
+            .apply()
+    }
+
+    fun hasSecureSettingsPermission(context: Context): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.WRITE_SECURE_SETTINGS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun isWifiConnected(context: Context): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val net = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(net) ?: return false
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+    }
+
+    fun isWirelessDebuggingEnabled(context: Context): Boolean {
+        return try {
+            Settings.Global.getInt(context.contentResolver, "adb_wifi_enabled", 0) == 1
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun tryAutoEnableWirelessDebugging(context: Context): Boolean {
+        if (!hasSecureSettingsPermission(context)) return false
+        if (!isWifiConnected(context)) return false
+        return try {
+            if (!isWirelessDebuggingEnabled(context)) {
+                Settings.Global.putInt(context.contentResolver, "adb_wifi_enabled", 1)
+                Thread.sleep(900)
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun getStagingDir(context: Context): File {
+        val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "staging")
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    fun getBackupDir(context: Context): File {
+        val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "backups")
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    fun findDirectReadableRoot(): File? {
+        for (path in SAVE_ROOT_CANDIDATES) {
+            val f = File(path)
+            if (f.exists() && f.isDirectory && f.canRead() && (f.listFiles() != null)) {
+                return f
+            }
+        }
+        return null
+    }
+
+    fun isAdbConnected(context: Context): Boolean {
+        return try {
+            AdbConnectionManager.getInstance(context).isConnected
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun buildStatusJson(context: Context): JSONObject {
+        val directRoot = findDirectReadableRoot()
+        val adbConnected = isAdbConnected(context)
+        val accessMode = when {
+            adbConnected -> "adb"
+            directRoot != null -> "direct"
+            else -> "none"
+        }
+        val gameRunning = if (adbConnected) isStardewRunning(context) else false
+        return JSONObject().apply {
+            put("isNativeApp", true)
+            put("androidSdk", Build.VERSION.SDK_INT)
+            put("connected", adbConnected || directRoot != null)
+            put("adbConnected", adbConnected)
+            put("accessMode", accessMode)
+            put("paired", isPaired(context))
+            put("hasSecureSettings", hasSecureSettingsPermission(context))
+            put("wifiConnected", isWifiConnected(context))
+            put("wirelessDebuggingOn", isWirelessDebuggingEnabled(context))
+            put("gameRunning", gameRunning)
+            put("saveRoot", activeSaveRoot ?: directRoot?.absolutePath ?: SAVE_ROOT_CANDIDATES.first())
+            put("lastError", lastError)
+        }
+    }
+
+    fun notifyStatus(context: Context) {
+        statusListener?.invoke(buildStatusJson(context))
+    }
+
+    fun pairAndConnect(context: Context, host: String, port: Int, code: String): JSONObject {
+        lastError = ""
+        return try {
+            val mgr = AdbConnectionManager.getInstance(context)
+            val cleanCode = code.trim().replace(" ", "")
+            val ok = mgr.pair(host, port, cleanCode)
+            if (!ok) {
+                lastError = "Abbinamento rifiutato. Controlla il codice a 6 cifre e riprova."
+                return JSONObject().put("ok", false).put("error", lastError)
+            }
+            setPaired(context, true)
+            Thread.sleep(600)
+            val conn = connectAdb(context)
+            notifyStatus(context)
+            conn
+        } catch (e: Exception) {
+            lastError = "Errore abbinamento: ${e.message ?: e.javaClass.simpleName}"
+            notifyStatus(context)
+            JSONObject().put("ok", false).put("error", lastError)
+        }
+    }
+
+    fun connectAdb(context: Context): JSONObject {
+        lastError = ""
+        val direct = findDirectReadableRoot()
+        if (direct != null) {
+            activeSaveRoot = direct.absolutePath
+            notifyStatus(context)
+            return JSONObject().put("ok", true).put("mode", "direct").put("status", buildStatusJson(context))
+        }
+
+        return try {
+            val mgr = AdbConnectionManager.getInstance(context)
+            if (!mgr.isConnected) {
+                if (!isWifiConnected(context)) {
+                    lastError = "Attiva il Wi-Fi (anche un hotspot senza internet) per usare il Debug wireless."
+                    notifyStatus(context)
+                    return JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
+                }
+                // Se abbiamo già WRITE_SECURE_SETTINGS, accende da solo il Debug wireless!
+                tryAutoEnableWirelessDebugging(context)
+
+                var connected = false
+                try {
+                    connected = mgr.connectTls(context, 5500)
+                } catch (_: Exception) {
+                    // fallback ad autoConnect (copre sia TLS sia TCP 5555)
+                }
+                if (!connected) {
+                    try {
+                        connected = mgr.autoConnect(context, 4000)
+                    } catch (e: Exception) {
+                        lastError = buildFriendlyConnectError(context, e)
+                        notifyStatus(context)
+                        return JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
+                    }
+                }
+                if (!connected || !mgr.isConnected) {
+                    lastError = buildFriendlyConnectError(context, null)
+                    notifyStatus(context)
+                    return JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
+                }
+            }
+
+            setPaired(context, true)
+            // Auto-grant WRITE_SECURE_SETTINGS così ai prossimi avvii (anche dopo riavvio!) si riaccende da solo
+            if (!hasSecureSettingsPermission(context)) {
+                runShell(context, "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS")
+            }
+            activeSaveRoot = detectAdbSaveRoot(context)
+            notifyStatus(context)
+            JSONObject().put("ok", true).put("mode", "adb").put("status", buildStatusJson(context))
+        } catch (e: Exception) {
+            lastError = buildFriendlyConnectError(context, e)
+            notifyStatus(context)
+            JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
+        }
+    }
+
+    private fun buildFriendlyConnectError(context: Context, e: Exception?): String {
+        val msg = e?.message ?: ""
+        return when {
+            !isWifiConnected(context) ->
+                "Collega il telefono a una rete Wi-Fi e riprova."
+            !isPaired(context) ->
+                "Primo avvio: premi «Configura accesso automatico» per abbinare il Debug wireless (una sola volta)."
+            !isWirelessDebuggingEnabled(context) ->
+                "Debug wireless spento: attivalo nelle Opzioni sviluppatore (spunta «Consenti sempre su questa rete») e premi Riprova."
+            msg.contains("Timed out", ignoreCase = true) ->
+                "Debug wireless non trovato. Assicurati che sia attivo nelle Opzioni sviluppatore e riprova."
+            else ->
+                "Impossibile connettersi al Debug wireless${if (msg.isNotBlank()) " ($msg)" else ""}. Verifica che sia attivo o rifai l'abbinamento."
+        }
+    }
+
+    private fun sq(value: String): String = "'" + value.replace("'", "'\\''") + "'"
+
+    private fun isSafeFolderName(name: String): Boolean {
+        if (name.isBlank() || name.length > 160) return false
+        if (name.contains('/') || name.contains('\\') || name.contains("..") || name.contains('\u0000') || name.contains('\n') || name.contains('\r')) {
+            return false
+        }
+        return true
+    }
+
+    fun runShell(context: Context, command: String): String {
+        val mgr = AdbConnectionManager.getInstance(context)
+        if (!mgr.isConnected) throw IllegalStateException("ADB non connesso")
+        mgr.openStream("shell:$command").use { stream ->
+            stream.openInputStream().use { input ->
+                val out = ByteArrayOutputStream()
+                val buf = ByteArray(8192)
+                while (true) {
+                    val read = input.read(buf)
+                    if (read <= 0) break
+                    out.write(buf, 0, read)
+                }
+                return out.toString(StandardCharsets.UTF_8.name())
+            }
+        }
+    }
+
+    private fun detectAdbSaveRoot(context: Context): String {
+        for (cand in SAVE_ROOT_CANDIDATES) {
+            val out = runShell(context, "if [ -d ${sq(cand)} ]; then echo YES; fi").trim()
+            if (out == "YES") return cand
+        }
+        return SAVE_ROOT_CANDIDATES.first()
+    }
+
+    private fun isStardewRunning(context: Context): Boolean {
+        return try {
+            val out = runShell(context, "pidof $STARDEW_PKG").trim()
+            out.isNotEmpty() && out.any { it.isDigit() }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun listSaves(context: Context): JSONObject {
+        val savesArr = JSONArray()
+        val directRoot = findDirectReadableRoot()
+        val adbConnected = isAdbConnected(context)
+
+        if (!adbConnected && directRoot == null) {
+            return JSONObject()
+                .put("ok", false)
+                .put("error", "Accesso ai salvataggi non ancora connesso.")
+                .put("saves", savesArr)
+                .put("backups", listBackups(context))
+                .put("status", buildStatusJson(context))
+        }
+
+        return try {
+            val infoDir = File(getStagingDir(context), "info").apply { mkdirs() }
+            if (adbConnected) {
+                val rootPath = activeSaveRoot ?: detectAdbSaveRoot(context).also { activeSaveRoot = it }
+                val rawList = runShell(context, "ls -1 ${sq(rootPath)} 2>/dev/null")
+                val entries = rawList.lines().map { it.trim() }.filter { it.isNotEmpty() && isSafeFolderName(it) }
+                for (folder in entries) {
+                    val mainFile = "$rootPath/$folder/$folder"
+                    val check = runShell(context, "if [ -f ${sq(mainFile)} ]; then stat -c '%s %Y' ${sq(mainFile)} 2>/dev/null || wc -c < ${sq(mainFile)}; fi").trim()
+                    if (check.isEmpty()) continue
+                    val parts = check.split(Regex("\\s+"))
+                    val sizeBytes = parts.getOrNull(0)?.toLongOrNull() ?: 0L
+                    val mtimeSec = parts.getOrNull(1)?.toLongOrNull() ?: 0L
+
+                    val localInfo = File(infoDir, "${folder}_SaveGameInfo")
+                    val infoPath = "$rootPath/$folder/SaveGameInfo"
+                    runShell(context, "if [ -f ${sq(infoPath)} ]; then cp -f ${sq(infoPath)} ${sq(localInfo.absolutePath)}; fi")
+
+                    val meta = parseSaveGameInfo(localInfo)
+                    savesArr.put(buildSaveEntryJson(folder, mainFile, sizeBytes, mtimeSec * 1000L, meta))
+                }
+            } else if (directRoot != null) {
+                activeSaveRoot = directRoot.absolutePath
+                val dirs = directRoot.listFiles()?.filter { it.isDirectory && isSafeFolderName(it.name) } ?: emptyList()
+                for (dir in dirs) {
+                    val mainFile = File(dir, dir.name)
+                    if (!mainFile.exists() || !mainFile.isFile) continue
+                    val meta = parseSaveGameInfo(File(dir, "SaveGameInfo"))
+                    savesArr.put(buildSaveEntryJson(dir.name, mainFile.absolutePath, mainFile.length(), mainFile.lastModified(), meta))
+                }
+            }
+
+            JSONObject()
+                .put("ok", true)
+                .put("saves", savesArr)
+                .put("backups", listBackups(context))
+                .put("status", buildStatusJson(context))
+        } catch (e: Exception) {
+            lastError = "Errore lettura cartella salvataggi: ${e.message ?: e.javaClass.simpleName}"
+            JSONObject()
+                .put("ok", false)
+                .put("error", lastError)
+                .put("saves", savesArr)
+                .put("backups", listBackups(context))
+                .put("status", buildStatusJson(context))
+        }
+    }
+
+    private fun buildSaveEntryJson(
+        folder: String,
+        fullPath: String,
+        sizeBytes: Long,
+        lastModifiedMs: Long,
+        meta: Map<String, String>
+    ): JSONObject {
+        return JSONObject().apply {
+            put("folderName", folder)
+            put("fileName", folder)
+            put("fullPath", fullPath)
+            put("sizeBytes", sizeBytes)
+            put("lastModifiedMs", lastModifiedMs)
+            put("farmName", meta["farmName"] ?: folder.substringBeforeLast('_'))
+            put("playerName", meta["name"] ?: "")
+            put("season", meta["currentSeason"] ?: "")
+            put("day", meta["dayOfMonth"]?.toIntOrNull() ?: 0)
+            put("year", meta["year"]?.toIntOrNull() ?: 0)
+            put("money", meta["money"]?.toLongOrNull() ?: -1L)
+        }
+    }
+
+    private fun parseSaveGameInfo(file: File): Map<String, String> {
+        if (!file.exists() || file.length() == 0L || file.length() > 512_000L) return emptyMap()
+        return try {
+            val txt = file.readText(StandardCharsets.UTF_8)
+            val tags = listOf("name", "farmName", "currentSeason", "dayOfMonth", "year", "money")
+            val map = mutableMapOf<String, String>()
+            for (tag in tags) {
+                val m = Regex("<$tag>([^<]{1,80})</$tag>").find(txt)
+                if (m != null) map[tag] = m.groupValues[1].trim()
+            }
+            map
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    fun stageSaveForWebView(context: Context, folderName: String): JSONObject {
+        if (!isSafeFolderName(folderName)) {
+            return JSONObject().put("ok", false).put("error", "Nome salvataggio non valido.")
+        }
+        return try {
+            val stagingFile = File(getStagingDir(context), "active_save.xml")
+            if (stagingFile.exists()) stagingFile.delete()
+
+            val directRoot = findDirectReadableRoot()
+            val adbConnected = isAdbConnected(context)
+            if (adbConnected) {
+                val rootPath = activeSaveRoot ?: detectAdbSaveRoot(context).also { activeSaveRoot = it }
+                val src = "$rootPath/$folderName/$folderName"
+                val out = runShell(context, "cp -f ${sq(src)} ${sq(stagingFile.absolutePath)} 2>&1 && echo COPY_OK").trim()
+                if (!out.endsWith("COPY_OK") || !stagingFile.exists()) {
+                    return JSONObject().put("ok", false).put("error", "Impossibile copiare il salvataggio: $out")
+                }
+            } else if (directRoot != null) {
+                val src = File(File(directRoot, folderName), folderName)
+                if (!src.exists()) {
+                    return JSONObject().put("ok", false).put("error", "File salvataggio non trovato.")
+                }
+                src.copyTo(stagingFile, overwrite = true)
+            } else {
+                return JSONObject().put("ok", false).put("error", "Accesso ADB non connesso.")
+            }
+
+            if (stagingFile.length() < 64L || !endsWithSaveGameTag(stagingFile)) {
+                return JSONObject().put("ok", false).put("error", "Il file copiato risulta incompleto (</SaveGame> mancante).")
+            }
+
+            JSONObject().apply {
+                put("ok", true)
+                put("folderName", folderName)
+                put("fileName", folderName)
+                put("sizeBytes", stagingFile.length())
+                put("url", "https://appassets.androidplatform.net/staging/active_save.xml?t=${System.currentTimeMillis()}")
+            }
+        } catch (e: Exception) {
+            JSONObject().put("ok", false).put("error", "Errore caricamento: ${e.message ?: e.javaClass.simpleName}")
+        }
+    }
+
+    @Synchronized
+    fun beginSaveWrite(context: Context): Boolean {
+        return try {
+            pendingWriteStream?.close()
+            val f = File(getStagingDir(context), "pending_save.xml")
+            if (f.exists()) f.delete()
+            pendingWriteFile = f
+            pendingWriteStream = FileOutputStream(f, false)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @Synchronized
+    fun appendSaveChunk(chunk: String): Boolean {
+        return try {
+            val os = pendingWriteStream ?: return false
+            os.write(chunk.toByteArray(StandardCharsets.UTF_8))
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    @Synchronized
+    fun commitSaveWrite(context: Context, folderName: String): JSONObject {
+        try {
+            pendingWriteStream?.flush()
+            pendingWriteStream?.close()
+        } catch (_: Exception) {
+        } finally {
+            pendingWriteStream = null
+        }
+
+        val pending = pendingWriteFile ?: File(getStagingDir(context), "pending_save.xml")
+        if (!isSafeFolderName(folderName)) {
+            return JSONObject().put("ok", false).put("error", "Nome cartella non valido.")
+        }
+        if (!pending.exists() || pending.length() < 64L || !endsWithSaveGameTag(pending)) {
+            return JSONObject().put("ok", false).put("error", "Verifica XML fallita prima della scrittura (</SaveGame> mancante). Nessun file toccato.")
+        }
+
+        return try {
+            val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+            val backupFile = File(getBackupDir(context), "${folderName}__${stamp}.bak")
+            val directRoot = findDirectReadableRoot()
+            val adbConnected = isAdbConnected(context)
+
+            if (adbConnected) {
+                val rootPath = activeSaveRoot ?: detectAdbSaveRoot(context).also { activeSaveRoot = it }
+                val destDir = "$rootPath/$folderName"
+                val destFile = "$destDir/$folderName"
+                val tmpFile = "$destDir/$folderName.stardew_tmp"
+
+                // 1. Backup automatico dell'originale prima di sovrascrivere
+                runShell(context, "if [ -f ${sq(destFile)} ]; then cp -f ${sq(destFile)} ${sq(backupFile.absolutePath)}; fi")
+
+                // 2. Copia su file temporaneo + verifica integrità + rename atomico
+                val cmd = "cp -f ${sq(pending.absolutePath)} ${sq(tmpFile)} && " +
+                    "tail -c 40 ${sq(tmpFile)} | grep -q '</SaveGame>' && " +
+                    "mv -f ${sq(tmpFile)} ${sq(destFile)} && echo WRITE_OK"
+                val out = runShell(context, cmd).trim()
+                if (!out.endsWith("WRITE_OK")) {
+                    runShell(context, "rm -f ${sq(tmpFile)}")
+                    return JSONObject().put("ok", false).put("error", "Scrittura fallita (file originale intatto): $out")
+                }
+            } else if (directRoot != null) {
+                val destDir = File(directRoot, folderName)
+                val destFile = File(destDir, folderName)
+                val tmpFile = File(destDir, "$folderName.stardew_tmp")
+                if (destFile.exists()) destFile.copyTo(backupFile, overwrite = true)
+                pending.copyTo(tmpFile, overwrite = true)
+                if (!endsWithSaveGameTag(tmpFile)) {
+                    tmpFile.delete()
+                    return JSONObject().put("ok", false).put("error", "Verifica file temporaneo fallita.")
+                }
+                if (!tmpFile.renameTo(destFile)) {
+                    tmpFile.copyTo(destFile, overwrite = true)
+                    tmpFile.delete()
+                }
+            } else {
+                return JSONObject().put("ok", false).put("error", "Accesso ADB non connesso. Ricollega e riprova.")
+            }
+
+            pruneOldBackups(context, 12)
+            pending.delete()
+
+            JSONObject().apply {
+                put("ok", true)
+                put("folderName", folderName)
+                put("backupName", if (backupFile.exists()) backupFile.name else "")
+                put("backups", listBackups(context))
+                put("gameRunning", isAdbConnected(context) && isStardewRunning(context))
+            }
+        } catch (e: Exception) {
+            JSONObject().put("ok", false).put("error", "Errore durante la sovrascrittura: ${e.message ?: e.javaClass.simpleName}")
+        }
+    }
+
+    fun listBackups(context: Context): JSONArray {
+        val arr = JSONArray()
+        val files = getBackupDir(context).listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".bak") }
+            ?.sortedByDescending { it.lastModified() }
+            ?: emptyList()
+        for (f in files) {
+            val folder = f.name.substringBefore("__")
+            arr.put(JSONObject().apply {
+                put("backupName", f.name)
+                put("folderName", folder)
+                put("sizeBytes", f.length())
+                put("lastModifiedMs", f.lastModified())
+            })
+        }
+        return arr
+    }
+
+    fun restoreBackup(context: Context, backupName: String, folderName: String): JSONObject {
+        if (!isSafeFolderName(backupName) || !isSafeFolderName(folderName)) {
+            return JSONObject().put("ok", false).put("error", "Parametri backup non validi.")
+        }
+        val bakFile = File(getBackupDir(context), backupName)
+        if (!bakFile.exists() || !endsWithSaveGameTag(bakFile)) {
+            return JSONObject().put("ok", false).put("error", "File di backup non trovato o danneggiato.")
+        }
+        return try {
+            val directRoot = findDirectReadableRoot()
+            val adbConnected = isAdbConnected(context)
+            if (adbConnected) {
+                val rootPath = activeSaveRoot ?: detectAdbSaveRoot(context).also { activeSaveRoot = it }
+                val destFile = "$rootPath/$folderName/$folderName"
+                val tmpFile = "$rootPath/$folderName/$folderName.restore_tmp"
+                val out = runShell(
+                    context,
+                    "cp -f ${sq(bakFile.absolutePath)} ${sq(tmpFile)} && mv -f ${sq(tmpFile)} ${sq(destFile)} && echo RESTORE_OK"
+                ).trim()
+                if (!out.endsWith("RESTORE_OK")) {
+                    return JSONObject().put("ok", false).put("error", "Ripristino fallito: $out")
+                }
+            } else if (directRoot != null) {
+                val destFile = File(File(directRoot, folderName), folderName)
+                bakFile.copyTo(destFile, overwrite = true)
+            } else {
+                return JSONObject().put("ok", false).put("error", "Connetti prima l'accesso ADB.")
+            }
+            JSONObject().put("ok", true).put("folderName", folderName).put("backupName", backupName)
+        } catch (e: Exception) {
+            JSONObject().put("ok", false).put("error", "Errore ripristino: ${e.message ?: e.javaClass.simpleName}")
+        }
+    }
+
+    private fun pruneOldBackups(context: Context, keep: Int) {
+        val files = getBackupDir(context).listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".bak") }
+            ?.sortedByDescending { it.lastModified() }
+            ?: return
+        if (files.size > keep) {
+            files.drop(keep).forEach { it.delete() }
+        }
+    }
+
+    private fun endsWithSaveGameTag(file: File): Boolean {
+        return try {
+            val len = file.length()
+            if (len < 12L) return false
+            val tailSize = minOf(len, 64L).toInt()
+            val buf = ByteArray(tailSize)
+            java.io.RandomAccessFile(file, "r").use { raf ->
+                raf.seek(len - tailSize)
+                raf.readFully(buf)
+            }
+            String(buf, StandardCharsets.UTF_8).trimEnd().endsWith("</SaveGame>")
+        } catch (_: Exception) {
+            false
+        }
+    }
+}
