@@ -387,7 +387,15 @@ object AdbSaveRepository {
                 val out = ByteArrayOutputStream()
                 val buf = ByteArray(8192)
                 while (true) {
-                    val read = input.read(buf)
+                    val read = try {
+                        input.read(buf)
+                    } catch (e: java.io.IOException) {
+                        // In libadb-android 3.1.1, AdbStream.read() lancia IOException("Stream closed.") al normale EOF
+                        if (stream.isClosed || e.message?.contains("Stream closed", ignoreCase = true) == true) {
+                            break
+                        }
+                        throw e
+                    }
                     if (read <= 0) break
                     out.write(buf, 0, read)
                 }
@@ -452,6 +460,7 @@ object AdbSaveRepository {
                 val rootPath = detectAdbSaveRoot(context).also { activeSaveRoot = it }
                 val rawList = runShell(context, "ls -1 ${sq(rootPath)} 2>/dev/null")
                 val entries = rawList.lines().map { it.trim() }.filter { it.isNotEmpty() && isSafeFolderName(it) }
+                AppLogger.log("SAVES", "Scansione $rootPath -> ${entries.size} cartelle: ${entries.joinToString(", ")}")
                 for (folder in entries) {
                     val mainFile = "$rootPath/$folder/$folder"
                     val check = runShell(context, "if [ -f ${sq(mainFile)} ]; then stat -c '%s %Y' ${sq(mainFile)} 2>/dev/null || wc -c < ${sq(mainFile)}; fi").trim()
