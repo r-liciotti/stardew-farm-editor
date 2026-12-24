@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.3.0)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.3.1)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1658,15 +1658,20 @@
 
       main {
         flex: 1;
+        width: 100%;
+        max-width: 100%;
         min-height: 0;
         display: flex;
         flex-direction: column;
-        padding: 0;
+        align-items: stretch !important;
+        padding: 0 0 calc(58px + env(safe-area-inset-bottom, 0px));
         gap: 0;
         overflow: hidden;
       }
       #dropZone {
         flex: 1;
+        width: 100%;
+        max-width: 100%;
         min-height: 0;
         border-radius: 0;
         border: 0;
@@ -1675,12 +1680,13 @@
       .map-toolbar, .map-footer, footer.site-footer { display: none !important; }
       #canvasWrap {
         flex: 1;
-        height: auto;
+        width: 100%;
+        height: 100%;
         min-height: 0;
-        padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: 0 !important;
       }
       #hoverPill {
-        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+        bottom: 10px;
         left: 8px;
         right: 60px;
         max-width: none;
@@ -1688,7 +1694,7 @@
         padding: 3px 8px;
       }
       .mobile-map-fab {
-        bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+        bottom: 52px;
       }
 
       /* Trasforma i pannelli laterali in Bottom Sheet scorrevoli! */
@@ -1775,8 +1781,8 @@
         <img src="assets/ui/app-mark.png" alt="" class="brand-logo px" />
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
-            <h1>Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.3.0</span>
+            <h1 id="brandTitle">Editor Fattoria — Stardew Valley 1.6</h1>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.3.1</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -2065,6 +2071,7 @@
               <strong id="inspChestOccupancy" class="mono" style="font-size:15px">0 / 36 slot</strong>
               <span id="inspChestTotalItems" class="muted mono" style="font-size:14px">0 oggetti</span>
             </div>
+            <div id="inspChestItemsSummary" class="muted" style="font-size:15px; line-height:1.2"></div>
             <div id="inspChestPreviewRow" class="insp-chest-preview-row"></div>
             <button id="inspOpenChestBtn" type="button" class="btn btn-primary">Apri cassa e organizza</button>
             <button id="inspOrganizeChestBtn" type="button" class="btn btn-accent-outline">✨ Cosa vuoi mettere qui?</button>
@@ -2257,7 +2264,7 @@
 
     <div class="row-between muted" style="font-size:14px; padding-top:4px">
       <span>Stardew Farm Editor</span>
-      <span class="mono">v2.3.0</span>
+      <span class="mono">v2.3.1</span>
     </div>
   </div>
 </div>
@@ -2504,6 +2511,9 @@
           </button>
           <button id="chestDepositMatchingBtn" type="button" class="btn" title="Sposta in questa cassa gli oggetti già presenti che si trovano nel pannello a destra">
             Deposita simili
+          </button>
+          <button id="chestLocateOnMapBtn" type="button" class="btn" title="Chiudi questa finestra e inquadra esattamente questa cassa sulla mappa per verificarne la posizione">
+            🎯 Mostra su mappa
           </button>
           <button id="chestMoveOnMapBtn" type="button" class="btn" title="Chiudi questa finestra e sposta la cassa in un'altra casella della mappa senza perdere gli oggetti">
             📍 Sposta sulla mappa
@@ -2756,7 +2766,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.3.0';
+  const APP_VERSION = 'v2.3.1';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -4664,12 +4674,69 @@
       ctx.stroke();
     }
 
-    // 7. Selezione casella
+    // 6b. Badge numerati (#1, #2...) + colore reale su ogni cassa visibile in mappa
+    if (ts >= 15) {
+      for (const [key, obs] of loc.obstaclesMap.entries()) {
+        if (obs.kind !== 'chest' || !obs.chestId) continue;
+        const c = state.chestMap.get(obs.chestId);
+        if (!c) continue;
+        const [cx, cy] = key.split(',').map(Number);
+        if (cx < startX - 1 || cx > endX + 1 || cy < startY - 1 || cy > endY + 1) continue;
+        const px = ox + cx * ts;
+        const py = oy + cy * ts;
+        const tag = `#${c.num || '?'}`;
+        const isSel = !!(state.selectedTile && state.selectedTile.x === cx && state.selectedTile.y === cy);
+        const bw = Math.max(18, Math.round(ts * 0.58));
+        const bh = Math.max(13, Math.round(ts * 0.38));
+        const bx = px + ts - bw + 2;
+        const by = py - Math.round(ts * 0.45);
+        ctx.fillStyle = isSel ? '#facc15' : (c.colorCss || '#5b3317');
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = isSel ? '#311304' : '#ffe2aa';
+        ctx.lineWidth = isSel ? 2 : 1.2;
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.fillStyle = isSel ? '#311304' : '#fff8e8';
+        ctx.font = `bold ${Math.max(10, Math.round(bh * 0.78))}px monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tag, bx + bw / 2, by + bh / 2 + 0.5);
+      }
+    }
+
+    // 7. Selezione casella (con evidenziazione potenziata + etichetta se è una cassa!)
     if (state.selectedTile) {
       const { x, y } = state.selectedTile;
-      ctx.strokeStyle = theme.primary;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(ox + x * ts + 1.5, oy + y * ts + 1.5, ts - 3, ts - 3);
+      const selObs = loc.obstaclesMap.get(makeTileKey(x, y));
+      const selChest = (selObs && selObs.kind === 'chest' && selObs.chestId) ? state.chestMap.get(selObs.chestId) : null;
+      if (selChest) {
+        const px = ox + x * ts;
+        const py = oy + y * ts;
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+        ctx.fillRect(px - 2, py - ts * 0.65, ts + 4, ts * 1.65 + 2);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3.5;
+        ctx.strokeRect(px - 2, py - ts * 0.65, ts + 4, ts * 1.65 + 2);
+        // Etichetta flottante "▼ CASSA #N"
+        const pinLabel = `▼ ${selChest.label.toUpperCase()} #${selChest.num || '?'}`;
+        ctx.font = 'bold 13px monospace';
+        const tw = ctx.measureText(pinLabel).width + 12;
+        const th = 22;
+        const lx = Math.max(4, Math.min(vw - tw - 4, px + ts / 2 - tw / 2));
+        const ly = Math.max(4, py - ts * 0.65 - th - 4);
+        ctx.fillStyle = '#311304';
+        ctx.fillRect(lx, ly, tw, th);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(lx, ly, tw, th);
+        ctx.fillStyle = '#facc15';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pinLabel, lx + tw / 2, ly + th / 2 + 0.5);
+      } else {
+        ctx.strokeStyle = theme.primary;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(ox + x * ts + 1.5, oy + y * ts + 1.5, ts - 3, ts - 3);
+      }
     }
 
     // 8. Anteprima Spostamento Cassa / Area / Hover
@@ -4816,6 +4883,20 @@
     };
   }
 
+  function resolveInspectTile(sx, sy) {
+    const base = screenToTile(sx, sy);
+    const loc = currentLoc();
+    if (!loc) return base;
+    const baseObs = loc.obstaclesMap.get(makeTileKey(base.x, base.y));
+    if (baseObs && baseObs.kind === 'chest') return base;
+    // Le casse sono alte 2 caselle: se tocchi il coperchio nella casella (x, y - 1), seleziona la cassa sotto (x, y + 1)!
+    const belowObs = loc.obstaclesMap.get(makeTileKey(base.x, base.y + 1));
+    if (belowObs && belowObs.kind === 'chest') {
+      return { x: base.x, y: base.y + 1 };
+    }
+    return base;
+  }
+
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId);
     const { sx, sy } = getCanvasCoords(e);
@@ -4827,7 +4908,7 @@
       return;
     }
 
-    const tile = screenToTile(sx, sy);
+    const tile = (state.tool === 'inspect' && !state.movingChest) ? resolveInspectTile(sx, sy) : screenToTile(sx, sy);
     const isPan = e.button === 1 || e.button === 2 || state.tool === 'pan';
 
     state.pointer.down = true;
@@ -5257,11 +5338,16 @@
 
       const linkedChest = (obs.kind === 'chest' && obs.chestId) ? state.chestMap.get(obs.chestId) : null;
       if (linkedChest) {
-        $('inspTypeBadge').textContent = linkedChest.label;
+        const chestTitle = `#${linkedChest.num || '?'} ${linkedChest.label}`;
+        $('inspTypeBadge').textContent = chestTitle;
+        visualTitle.textContent = chestTitle;
+        visualSub.textContent = `${linkedChest.locLabel} (${linkedChest.x}, ${linkedChest.y})${linkedChest.colorCss ? ' · colorata' : ''}`;
         const used = linkedChest.slots.slice(0, linkedChest.capacity).filter(Boolean).length;
         const totalQty = linkedChest.slots.reduce((sum, s) => sum + (s ? (s.stack || 1) : 0), 0);
         $('inspChestOccupancy').textContent = `${used} / ${linkedChest.capacity} slot`;
         $('inspChestTotalItems').textContent = `${totalQty} oggetti`;
+        const hintTxt = chestTopItemsHint(linkedChest, 4);
+        $('inspChestItemsSummary').textContent = hintTxt ? `Dentro: ${hintTxt}` : 'Cassa vuota';
         const prevRow = $('inspChestPreviewRow');
         prevRow.innerHTML = '';
         const sample = linkedChest.slots.filter(Boolean).slice(0, 12);
@@ -5382,7 +5468,15 @@
     const pathTag = (!state.isDemo && state.fileHandle) ? ' · Percorso collegato' : '';
     const wIco = WEATHER_ICONS[state.world.weatherToday] || '☀️';
     const timeStr = formatStardewTime(state.world.timeOfDay);
-    $('saveMeta').textContent = `${info.farmName} · ${seasonIt}, Giorno ${info.day} · Anno ${info.year} · ${wIco} ${timeStr}${state.isDemo ? ' (Demo)' : ''}${pathTag}`;
+    const titleEl = $('brandTitle');
+    if (titleEl) {
+      titleEl.textContent = isMobileLayout()
+        ? (info.farmName || 'Fattoria')
+        : 'Editor Fattoria — Stardew Valley 1.6';
+    }
+    $('saveMeta').textContent = isMobileLayout()
+      ? `${seasonIt} ${info.day} · A${info.year} · ${wIco}${state.isDemo ? ' (Demo)' : ''}`
+      : `${info.farmName} · ${seasonIt}, Giorno ${info.day} · Anno ${info.year} · ${wIco} ${timeStr}${state.isDemo ? ' (Demo)' : ''}${pathTag}`;
   }
 
   function syncLocationDropdown() {
@@ -7556,6 +7650,7 @@
           const chestId = `${locName}:${x},${y}:${chests.length}`;
           const chest = {
             id: chestId,
+            num: chests.length + 1,
             locName,
             locLabel,
             x,
@@ -7770,17 +7865,17 @@
 
     const chests = [
       {
-        id: 'demo:Farm:4,13', locName: 'Farm', locLabel: 'Fattoria', x: 4, y: 13,
+        id: 'demo:Farm:4,13', num: 1, locName: 'Farm', locLabel: 'Fattoria', x: 4, y: 13,
         label: 'Cassa grande', capacity: 70, slots: c1Slots, colorCss: '#2563eb',
         isBig: true, isStone: false, isFridge: false, isJunimo: false, readOnly: false, readOnlyReason: '', node: null, touched: false,
       },
       {
-        id: 'demo:Farm:4,14', locName: 'Farm', locLabel: 'Fattoria', x: 4, y: 14,
+        id: 'demo:Farm:4,14', num: 2, locName: 'Farm', locLabel: 'Fattoria', x: 4, y: 14,
         label: 'Cassa', capacity: 36, slots: c2Slots, colorCss: '#b45309',
         isBig: false, isStone: false, isFridge: false, isJunimo: false, readOnly: false, readOnlyReason: '', node: null, touched: false,
       },
       {
-        id: 'demo:Farm:4,15', locName: 'Farm', locLabel: 'Fattoria', x: 4, y: 15,
+        id: 'demo:Farm:4,15', num: 3, locName: 'Farm', locLabel: 'Fattoria', x: 4, y: 15,
         label: 'Cassa', capacity: 36, slots: c3Slots, colorCss: '#15803d',
         isBig: false, isStone: false, isFridge: false, isJunimo: false, readOnly: false, readOnlyReason: '', node: null, touched: false,
       },
@@ -8290,10 +8385,52 @@
   }
 
   /* ---- RENDER MODALE CASSE ---- */
+  function chestTopItemsHint(c, maxNames = 3) {
+    if (!c || !c.slots) return '';
+    const names = [];
+    for (const s of c.slots) {
+      if (!s) continue;
+      const nm = s.shortLabel || s.label;
+      if (nm && !names.includes(nm)) names.push(nm);
+      if (names.length >= maxNames) break;
+    }
+    const totalUsed = c.slots.filter(Boolean).length;
+    if (!names.length) return '';
+    return names.join(', ') + (totalUsed > names.length ? '…' : '');
+  }
+
   function chestOptionLabel(c) {
     const used = c.slots.slice(0, c.capacity).filter(Boolean).length;
     const ro = c.readOnly ? ' · protetta' : '';
-    return `${c.label} — ${c.locLabel} (${c.x},${c.y}) [${used}/${c.capacity}]${ro}`;
+    const hint = chestTopItemsHint(c, 2);
+    return `#${c.num || '?'} ${c.label} — ${c.locLabel} (${c.x},${c.y}) [${used}/${c.capacity}]${hint ? ` · ${hint}` : ''}${ro}`;
+  }
+
+  function locateChestOnMap(chestId) {
+    const chest = state.chestMap.get(chestId);
+    if (!chest) return;
+    if (!state.locations.has(chest.locName)) {
+      showBanner(`#${chest.num || '?'} ${chest.label} è in ${chest.locLabel} (mappa interna non visualizzabile).`, 'info');
+      return;
+    }
+    $('chestModal').classList.add('hidden');
+    closeMobileSheets();
+    if (state.currentLocation !== chest.locName) {
+      state.currentLocation = chest.locName;
+      syncLocationDropdown();
+    }
+    state.selectedTile = { x: chest.x, y: chest.y };
+    const wrap = $('canvasWrap');
+    const vw = wrap.clientWidth, vh = wrap.clientHeight;
+    const ts = 48;
+    state.camera.tileSize = ts;
+    state.camera.x = Math.round(vw / 2 - (chest.x + 0.5) * ts);
+    state.camera.y = Math.round(vh / 2 - (chest.y + 0.5) * ts);
+    updateZoomLabel();
+    renderInspector();
+    draw();
+    const hint = chestTopItemsHint(chest, 3);
+    showBanner(`Inquadrata Cassa #${chest.num || '?'} (${chest.x}, ${chest.y})${hint ? ` — contiene: ${hint}` : ' (vuota)'}.`, 'success');
   }
 
   function buildSlotButton(slot, index, opts) {
@@ -8456,6 +8593,7 @@
     $('chestSortBtn').disabled = !!primaryChest.readOnly;
     $('chestDepositMatchingBtn').disabled = !!primaryChest.readOnly || !secondary || !!secondary.readOnly;
     $('chestMoveOnMapBtn').disabled = !!primaryChest.isFridge || !state.locations.has(primaryChest.locName);
+    $('chestLocateOnMapBtn').disabled = !state.locations.has(primaryChest.locName);
     $('chestMoveOnMapBtn').title = state.locations.has(primaryChest.locName)
       ? 'Chiudi questa finestra e sposta la cassa in un\'altra casella della mappa senza perdere gli oggetti'
       : `Spostabile sulla mappa solo per le mappe visualizzabili (questa è in ${primaryChest.locLabel})`;
@@ -8910,6 +9048,7 @@
   $('chestSecondarySortBtn').addEventListener('click', () => sortAndStackContainer(state.chestUI.secondaryTarget));
   $('chestDepositMatchingBtn').addEventListener('click', () => depositMatchingInto(state.chestUI.secondaryTarget, state.chestUI.primaryChestId));
   $('chestMoveOnMapBtn').addEventListener('click', () => startMoveChestMode(state.chestUI.primaryChestId));
+  $('chestLocateOnMapBtn').addEventListener('click', () => locateChestOnMap(state.chestUI.primaryChestId));
   $('chestUndoMoveBtn').addEventListener('click', undoLastInvAction);
   $('chestTapMoveBtn').addEventListener('click', () => {
     state.chestUI.quickTapMove = true;
@@ -9388,6 +9527,8 @@
     if (isMobileLayout()) {
       setTool('inspect');
       state.chestUI.quickTapMove = true;
+      updateHeader();
+      requestAnimationFrame(() => fitView(true));
     }
     updateMobileActiveToolPill();
   }
