@@ -1018,6 +1018,243 @@
       .bp-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
+    /* CHEST & ITEM ORGANIZER */
+    .modal-card.modal-xl {
+      max-width: 1080px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .chest-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 2px;
+      border: 2px solid var(--study-rule);
+      background: var(--study-paper-inset);
+    }
+    .chest-dual-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .chest-dual-layout { grid-template-columns: minmax(0, 1fr); }
+      .chest-mid-actions { flex-direction: row !important; justify-content: center; }
+    }
+    .chest-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 9px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      min-width: 0;
+    }
+    .chest-pane-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chest-pane-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .chest-pane-title-row select {
+      min-width: 140px;
+      max-width: 100%;
+      flex: 1;
+      padding: 4px 7px;
+    }
+    .chest-color-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      border: 2px solid rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+    .chest-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 4px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    @media (max-width: 560px) {
+      .chest-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    .chest-mid-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-self: center;
+      padding: 2px 0;
+    }
+    .chest-mid-btn {
+      padding: 6px 9px;
+      min-width: 40px;
+      font-weight: 700;
+      font-size: 16px;
+      justify-content: center;
+    }
+    .bp-slot[draggable="true"] { cursor: grab; }
+    .bp-slot[draggable="true"]:active { cursor: grabbing; }
+    .bp-slot.is-dragging { opacity: 0.45; transform: scale(0.95); }
+    .bp-slot.is-drag-over {
+      border-color: var(--study-accent) !important;
+      background: rgba(23, 111, 180, 0.16) !important;
+      box-shadow: inset 0 0 0 2px var(--study-accent);
+      opacity: 1 !important;
+    }
+    .bp-slot.is-cat-match {
+      box-shadow: inset 0 0 0 2px rgba(34, 197, 94, 0.7);
+    }
+    .chest-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-inset);
+    }
+    .insp-chest-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 9px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-inset);
+    }
+    .insp-chest-preview-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .insp-chest-mini-slot {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 16px;
+    }
+    .org-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 7px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .org-cat-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-body);
+      transition: border-color 0.1s ease, background 0.1s ease;
+    }
+    .org-cat-card:hover {
+      border-color: var(--study-accent);
+      background: var(--study-paper-inset);
+    }
+    .org-cat-card.is-checked {
+      border-color: var(--study-accent);
+      background: rgba(23, 111, 180, 0.13);
+      box-shadow: inset 0 0 0 1px var(--study-accent);
+    }
+    .org-cat-card.is-empty {
+      opacity: 0.6;
+    }
+    .org-cat-card input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      accent-color: var(--study-accent);
+      flex-shrink: 0;
+    }
+    .org-cat-ico {
+      font-size: 21px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .org-cat-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .org-cat-name {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .org-cat-count {
+      font-size: 14px;
+      color: var(--study-muted);
+      font-family: var(--font-mono);
+      line-height: 1.1;
+    }
+    .org-cat-card.is-checked .org-cat-count {
+      color: var(--study-ink);
+      font-weight: 700;
+    }
+    .org-warn-tag {
+      font-size: 11px;
+      color: var(--study-danger);
+      font-weight: 700;
+    }
+    .org-summary-box {
+      padding: 8px 10px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-inset);
+      font-size: 16px;
+    }
+    .org-summary-box.tone-warn {
+      border-color: #d97706;
+      background: rgba(217, 119, 6, 0.14);
+    }
+    .chest-hint-line {
+      font-size: 14px;
+      color: var(--study-muted);
+    }
+    .btn-accent-outline {
+      border-color: var(--study-accent);
+      color: var(--study-accent);
+      font-weight: 700;
+    }
+    .btn-accent-outline:hover {
+      background: rgba(23, 111, 180, 0.12);
+    }
+
     /* WORLD / TIME & WEATHER MODAL */
     .world-grid-3 {
       display: grid;
@@ -1131,6 +1368,12 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10a7 7 0 0 1 14 0v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/><path d="M9 15h6"/></svg>
           <span>Zaino</span>
           <span id="backpackCountBadge" class="pill-badge mono" style="padding:1px 5px; font-size:12px">0/12</span>
+        </button>
+
+        <button id="chestsBtn" type="button" class="btn" title="Apri e organizza tutte le casse del salvataggio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18"/><path d="M10 12v3h4v-3"/></svg>
+          <span>Casse</span>
+          <span id="chestsCountBadge" class="pill-badge mono" style="padding:1px 5px; font-size:12px">0</span>
         </button>
 
         <button id="worldBtn" type="button" class="btn" title="Modifica giorno, stagione, anno, ora, meteo ed eventi">
@@ -1358,6 +1601,16 @@
           </div>
 
           <div id="inspObstacleNote" class="hidden note-box"></div>
+
+          <div id="inspChestCard" class="hidden insp-chest-card">
+            <div class="row-between" style="gap:6px">
+              <strong id="inspChestOccupancy" class="mono" style="font-size:15px">0 / 36 slot</strong>
+              <span id="inspChestTotalItems" class="muted mono" style="font-size:14px">0 oggetti</span>
+            </div>
+            <div id="inspChestPreviewRow" class="insp-chest-preview-row"></div>
+            <button id="inspOpenChestBtn" type="button" class="btn btn-primary">Apri cassa e organizza</button>
+            <button id="inspOrganizeChestBtn" type="button" class="btn btn-accent-outline">✨ Cosa vuoi mettere qui?</button>
+          </div>
 
           <div id="inspSoilControls" class="stack">
             <div id="inspPlotCounters" class="plot-box">
@@ -1591,10 +1844,14 @@
     </div>
 
     <div class="stack" style="gap:6px">
-      <div class="row-between" style="flex-wrap:wrap; gap:4px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
         <span class="section-title">Slot dello zaino</span>
-        <span class="muted" style="font-size:15px">Clicca uno slot per modificarne quantità, qualità, materiale o svuotarlo</span>
+        <div class="row-wrap" style="gap:5px">
+          <button id="bpSortStackBtn" type="button" class="btn" style="padding:3px 9px; min-height:28px" title="Impila oggetti uguali e ordina per categoria">Impila e ordina</button>
+          <button id="bpOpenChestsBtn" type="button" class="btn" style="padding:3px 9px; min-height:28px" title="Apri le casse per spostare facilmente gli oggetti">Apri casse →</button>
+        </div>
       </div>
+      <span class="muted" style="font-size:14px">Trascina gli slot per riordinarli/impilarli · Clicca uno slot per modificarne quantità, qualità, materiale o svuotarlo</span>
       <div id="bpGrid" class="bp-grid"></div>
     </div>
 
@@ -1658,6 +1915,148 @@
 
     <div class="modal-footer">
       <button id="backpackModalClose" type="button" class="btn btn-primary">Fatto</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHEST ORGANIZER MODAL -->
+<div id="chestModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chestModalTitle">
+  <div class="wood-panel modal-card modal-xl custom-scroll">
+    <div class="row-between" style="gap:8px; flex-wrap:wrap">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <h3 id="chestModalTitle">Organizza Casse &amp; Sposta Oggetti</h3>
+        <span id="chestModalBadge" class="pill-badge mono">0 casse</span>
+      </div>
+      <button id="chestModalCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+    </div>
+
+    <div id="chestEmptyState" class="hidden note-box" style="text-align:center; padding:18px">
+      Nessuna cassa trovata nel salvataggio corrente.
+    </div>
+
+    <div id="chestWorkspace" class="stack" style="gap:10px">
+      <div class="chest-toolbar">
+        <div class="row-wrap" style="gap:6px">
+          <button id="chestWhatHereBtn" type="button" class="btn btn-primary" title="Scegli una o più categorie e sposta qui tutto da tutte le casse e dallo zaino">
+            ✨ Cosa vuoi mettere qui?
+          </button>
+          <button id="chestSortBtn" type="button" class="btn" title="Impila oggetti uguali (max 999) e ordina questa cassa per categoria">
+            Impila &amp; Ordina
+          </button>
+          <button id="chestDepositMatchingBtn" type="button" class="btn" title="Sposta in questa cassa gli oggetti già presenti che si trovano nel pannello a destra">
+            Deposita simili
+          </button>
+        </div>
+        <div class="row-wrap" style="gap:6px">
+          <button id="chestUndoMoveBtn" type="button" class="btn" disabled title="Annulla l'ultimo spostamento o riorganizzazione">
+            ↩ Annulla spostamento
+          </button>
+        </div>
+      </div>
+
+      <div class="chest-dual-layout">
+        <!-- LEFT PANE: ACTIVE CHEST -->
+        <section class="chest-pane" aria-label="Cassa attiva">
+          <div class="chest-pane-head">
+            <div class="chest-pane-title-row">
+              <span id="chestPrimarySwatch" class="chest-color-swatch hidden" title="Colore cassa"></span>
+              <select id="chestPrimarySelect" aria-label="Scegli cassa"></select>
+            </div>
+            <span id="chestPrimarySummary" class="muted mono" style="font-size:14px">0 / 36 slot</span>
+          </div>
+          <div class="row-between" style="gap:6px; flex-wrap:wrap">
+            <input id="chestFilterInput" type="search" placeholder="Filtra oggetti in questa cassa..." style="flex:1; min-width:140px; padding:4px 8px; font-size:15px" />
+            <span id="chestPrimaryReadonlyNote" class="hidden pill-badge" style="color:var(--study-danger)">Sola lettura</span>
+          </div>
+          <div id="chestPrimaryGrid" class="chest-grid custom-scroll"></div>
+        </section>
+
+        <!-- MIDDLE: QUICK TRANSFER -->
+        <div class="chest-mid-actions">
+          <button id="chestMoveRightBtn" type="button" class="btn chest-mid-btn" title="Sposta l'oggetto selezionato dalla cassa al pannello a destra" disabled>→</button>
+          <button id="chestMoveLeftBtn" type="button" class="btn chest-mid-btn" title="Sposta l'oggetto selezionato dal pannello a destra dentro questa cassa" disabled>←</button>
+        </div>
+
+        <!-- RIGHT PANE: BACKPACK OR OTHER CHEST -->
+        <section class="chest-pane" aria-label="Zaino o altra cassa">
+          <div class="chest-pane-head">
+            <div class="chest-pane-title-row">
+              <span id="chestSecondarySwatch" class="chest-color-swatch hidden" title="Colore cassa"></span>
+              <select id="chestSecondarySelect" aria-label="Origine o destinazione"></select>
+            </div>
+            <span id="chestSecondarySummary" class="muted mono" style="font-size:14px">0 / 12 slot</span>
+          </div>
+          <div class="row-between" style="gap:6px; flex-wrap:wrap">
+            <input id="chestSecondaryFilterInput" type="search" placeholder="Filtra oggetti qui..." style="flex:1; min-width:140px; padding:4px 8px; font-size:15px" />
+            <button id="chestSecondarySortBtn" type="button" class="btn" style="padding:3px 8px; min-height:28px; font-size:14px" title="Impila e ordina anche il pannello a destra">Ordina</button>
+          </div>
+          <div id="chestSecondaryGrid" class="chest-grid custom-scroll"></div>
+        </section>
+      </div>
+
+      <div id="chestSelectedBar" class="chest-action-bar">
+        <div id="chestSelectedInfo" style="font-size:16px; flex:1; min-width:200px">
+          Clicca un oggetto per selezionarlo, <strong>doppio clic</strong> (o <strong>Shift+clic</strong>) per spostarlo subito dall'altro lato, oppure <strong>trascina</strong> gli slot per spostarli, impilarli o scambiarli.
+        </div>
+        <div id="chestSelectedActions" class="row-wrap" style="gap:6px"></div>
+      </div>
+
+      <div class="chest-hint-line">
+        Suggerimento: usa <strong>✨ Cosa vuoi mettere qui?</strong> per scegliere categorie (es. <em>Minerali &amp; Gemme</em>, <em>Artefatti</em>, <em>Frutta</em>, <em>Semi</em>…) e raccogliere tutto in un clic dallo zaino e da tutte le altre casse del salvataggio (incluse casa, capanni e serra).
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="chestModalClose" type="button" class="btn btn-primary">Fatto</button>
+    </div>
+  </div>
+</div>
+
+<!-- "COSA VUOI METTERE QUI?" CATEGORY ORGANIZER MODAL -->
+<div id="chestOrganizeModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chestOrgTitle">
+  <div class="wood-panel modal-card modal-wide custom-scroll">
+    <div class="row-between" style="gap:8px">
+      <h3 id="chestOrgTitle">Cosa vuoi mettere qui?</h3>
+      <button id="chestOrgCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+    </div>
+
+    <div class="chest-toolbar" style="padding:7px 10px">
+      <div style="font-size:16px">
+        Destinazione: <strong id="chestOrgTargetName">Cassa</strong>
+        <span id="chestOrgTargetFree" class="muted mono" style="margin-left:6px"></span>
+      </div>
+      <div class="row-wrap" style="gap:5px">
+        <button id="chestOrgClearBtn" type="button" class="btn" style="padding:3px 8px; min-height:28px">Deseleziona tutto</button>
+      </div>
+    </div>
+
+    <div class="row-wrap" style="gap:14px; font-size:16px">
+      <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer">
+        <input id="chestOrgFromChests" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--study-accent)" />
+        <span>Prendi da <strong>tutte le altre casse</strong></span>
+      </label>
+      <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer">
+        <input id="chestOrgFromBackpack" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--study-accent)" />
+        <span>Prendi dal <strong>mio zaino</strong></span>
+      </label>
+      <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer">
+        <input id="chestOrgAutoStack" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--study-accent)" />
+        <span>Impila oggetti uguali (max 999)</span>
+      </label>
+    </div>
+
+    <div class="stack" style="gap:6px">
+      <span class="section-title">Scegli una o più categorie</span>
+      <div id="chestOrgCatGrid" class="org-cat-grid custom-scroll"></div>
+    </div>
+
+    <div id="chestOrgPreview" class="org-summary-box">
+      Seleziona almeno una categoria qui sopra per vedere quanti oggetti verranno spostati in questa cassa.
+    </div>
+
+    <div class="modal-footer">
+      <button id="chestOrgCancelBtn" type="button" class="btn">Annulla</button>
+      <button id="chestOrgApplyBtn" type="button" class="btn btn-primary" disabled>Sposta tutto qui</button>
     </div>
   </div>
 </div>
@@ -2001,6 +2400,28 @@
     Farm: 'Fattoria',
     Greenhouse: 'Serra',
     IslandWest: 'Isola di Zenzero',
+    FarmHouse: 'Casa',
+    Cellar: 'Cantina',
+    Shed: 'Capanno',
+    'Big Shed': 'Capanno grande',
+    Barn: 'Stalla',
+    'Big Barn': 'Stalla grande',
+    'Deluxe Barn': 'Stalla deluxe',
+    Coop: 'Pollaio',
+    'Big Coop': 'Pollaio grande',
+    'Deluxe Coop': 'Pollaio deluxe',
+    'Slime Hutch': 'Melmificio',
+    Town: 'Città',
+    Beach: 'Spiaggia',
+    Forest: 'Foresta',
+    Mountain: 'Montagna',
+    Mine: 'Miniera',
+    IslandFarmHouse: 'Casa Isola',
+    IslandEast: 'Isola Est',
+    IslandNorth: 'Isola Nord',
+    IslandSouth: 'Isola Sud',
+    Desert: 'Deserto',
+    Sewer: 'Fogne',
   };
 
   const SEASON_GROUND = {
@@ -2087,6 +2508,21 @@
       addQuality: 0,
       touched: false,
     },
+    chests: [],
+    chestMap: new Map(),
+    chestUI: {
+      primaryChestId: null,
+      secondaryTarget: 'backpack', // 'backpack' | chestId
+      selectedPane: null, // 'primary' | 'secondary' | null
+      selectedSlot: -1,
+      primaryFilter: '',
+      secondaryFilter: '',
+      orgSelectedCats: new Set(),
+      orgFromChests: true,
+      orgFromBackpack: true,
+      orgAutoStack: true,
+    },
+    lastInvSnapshot: null,
     world: {
       timeOfDay: 600,
       weatherToday: 'Sun',
@@ -2168,8 +2604,9 @@
     obstaclesMap.set('15,15', { kind: 'sprinkler', label: 'Irrigatore d\'iridio', spriteSheet: 'objects', spriteIndex: 645 });
     obstaclesMap.set('10,12', { kind: 'scarecrow', label: 'Spaventapasseri', spriteSheet: 'craftables', spriteIndex: 8 });
     obstaclesMap.set('19,14', { kind: 'scarecrow', label: 'Spaventapasseri', spriteSheet: 'craftables', spriteIndex: 8 });
-    obstaclesMap.set('4,14',  { kind: 'chest', label: 'Cassa', spriteSheet: 'craftables', spriteIndex: 130 });
-    obstaclesMap.set('4,15',  { kind: 'chest', label: 'Cassa', spriteSheet: 'craftables', spriteIndex: 130 });
+    obstaclesMap.set('4,13',  { kind: 'chest', label: 'Cassa grande', spriteSheet: 'craftables', spriteIndex: 304, chestId: 'demo:Farm:4,13' });
+    obstaclesMap.set('4,14',  { kind: 'chest', label: 'Cassa', spriteSheet: 'craftables', spriteIndex: 130, chestId: 'demo:Farm:4,14' });
+    obstaclesMap.set('4,15',  { kind: 'chest', label: 'Cassa', spriteSheet: 'craftables', spriteIndex: 130, chestId: 'demo:Farm:4,15' });
     obstaclesMap.set('14,19', { kind: 'machine', label: 'Barile (Keg)', spriteSheet: 'craftables', spriteIndex: 12 });
     obstaclesMap.set('15,19', { kind: 'machine', label: 'Barattolo conserve', spriteSheet: 'craftables', spriteIndex: 15 });
 
@@ -2285,6 +2722,7 @@
     state.currentLocation = 'Farm';
     state.selectedTile = null;
     buildDemoBackpack();
+    buildDemoChests();
     state.world = {
       timeOfDay: 600,
       weatherToday: 'Sun',
@@ -2301,6 +2739,7 @@
     renderInspector();
     renderCropList();
     renderBackpackBadge();
+    renderChestsBadge();
     draw();
   }
 
@@ -2374,8 +2813,20 @@
     const rawIdx = getChildText(objEl, 'parentSheetIndex', '').trim();
     const numIdx = rawIdx !== '' && /^\d+$/.test(rawIdx) ? parseInt(rawIdx, 10) : null;
 
-    if (xsi === 'Chest' || name === 'chest') {
-      return { kind: 'chest', label: 'Cassa', spriteSheet: 'craftables', spriteIndex: numIdx != null ? numIdx : 130 };
+    if (xsi === 'Chest' || name === 'chest' || name === 'stone chest' || name === 'big chest' || name === 'big stone chest' || name === 'junimo chest') {
+      const mapped = BIG_CRAFTABLE_INDEX[name];
+      const chestLabelMap = {
+        'stone chest': 'Cassa di pietra',
+        'big chest': 'Cassa grande',
+        'big stone chest': 'Cassa grande di pietra',
+        'junimo chest': 'Cassa Junimo',
+      };
+      return {
+        kind: 'chest',
+        label: chestLabelMap[name] || 'Cassa',
+        spriteSheet: 'craftables',
+        spriteIndex: mapped != null ? mapped : (numIdx != null ? numIdx : 130),
+      };
     }
     if (bigCraft) {
       const mapped = BIG_CRAFTABLE_INDEX[name];
@@ -2600,6 +3051,7 @@
     state.dirtyCount = 0;
     state.selectedTile = null;
     parsePlayerBackpack(playerEl);
+    parseAllChests(root, locations);
     parseWorldState(root);
 
     syncLocationDropdown();
@@ -2610,8 +3062,9 @@
     renderInspector();
     renderCropList();
     renderBackpackBadge();
+    renderChestsBadge();
     draw();
-    showBanner(`Caricato "${farmName}" (${fileName}) — ${locations.get(state.currentLocation).dirtMap.size} zolle e ${locations.get(state.currentLocation).buildings.length} edifici in ${LOCATION_LABELS[state.currentLocation] || state.currentLocation}.`, 'success');
+    showBanner(`Caricato "${farmName}" (${fileName}) — ${locations.get(state.currentLocation).dirtMap.size} zolle, ${locations.get(state.currentLocation).buildings.length} edifici e ${state.chests.length} casse.`, 'success');
   }
 
   /* =========================================================
@@ -2800,6 +3253,7 @@
     if (state.backpack && state.backpack.touched) {
       syncBackpackToXml(doc);
     }
+    syncChestsToXml(doc);
     if (state.world && state.world.touched) {
       syncWorldStateToXml(doc);
     }
@@ -3713,6 +4167,16 @@
 
   canvas.addEventListener('pointerup', finishPointer);
   canvas.addEventListener('pointercancel', finishPointer);
+  canvas.addEventListener('dblclick', e => {
+    const { sx, sy } = getCanvasCoords(e);
+    const tile = screenToTile(sx, sy);
+    const loc = currentLoc();
+    if (!loc || !tile) return;
+    const obs = loc.obstaclesMap.get(makeTileKey(tile.x, tile.y));
+    if (obs && obs.kind === 'chest' && obs.chestId && state.chestMap.has(obs.chestId)) {
+      openChestModal(obs.chestId);
+    }
+  });
   canvas.addEventListener('pointerleave', () => {
     state.hoverTile = null;
     if (!state.pointer.down) draw();
@@ -3879,6 +4343,7 @@
     const bld = loc.buildings.find(b => tile.x >= b.x && tile.x < b.x + b.w && tile.y >= b.y && tile.y < b.y + b.h);
 
     const obsNote = $('inspObstacleNote');
+    const chestCard = $('inspChestCard');
     const soilBox = $('inspSoilControls');
     const createDirtBtn = $('inspCreateDirtBtn');
 
@@ -3895,6 +4360,7 @@
       }
       obsNote.textContent = `Occupata da: ${bld.label}`;
       obsNote.classList.remove('hidden');
+      chestCard.classList.add('hidden');
       soilBox.classList.add('hidden');
       createDirtBtn.classList.add('hidden');
       return;
@@ -3907,16 +4373,58 @@
       if (obsPreview) {
         visualSlot.innerHTML = obsPreview;
         visualTitle.textContent = obs.label;
-        visualSub.textContent = 'Oggetto sulla mappa';
+        visualSub.textContent = obs.kind === 'chest' ? 'Cassa di stoccaggio' : 'Oggetto sulla mappa';
         visualCard.classList.remove('hidden');
       } else {
         visualCard.classList.add('hidden');
       }
       obsNote.textContent = `Sopra c'è: ${obs.label}`;
       obsNote.classList.remove('hidden');
+
+      const linkedChest = (obs.kind === 'chest' && obs.chestId) ? state.chestMap.get(obs.chestId) : null;
+      if (linkedChest) {
+        $('inspTypeBadge').textContent = linkedChest.label;
+        const used = linkedChest.slots.slice(0, linkedChest.capacity).filter(Boolean).length;
+        const totalQty = linkedChest.slots.reduce((sum, s) => sum + (s ? (s.stack || 1) : 0), 0);
+        $('inspChestOccupancy').textContent = `${used} / ${linkedChest.capacity} slot`;
+        $('inspChestTotalItems').textContent = `${totalQty} oggetti`;
+        const prevRow = $('inspChestPreviewRow');
+        prevRow.innerHTML = '';
+        const sample = linkedChest.slots.filter(Boolean).slice(0, 12);
+        if (!sample.length) {
+          prevRow.innerHTML = '<span class="muted" style="font-size:14px">Cassa vuota</span>';
+        } else {
+          for (const it of sample) {
+            const cell = document.createElement('span');
+            cell.className = 'insp-chest-mini-slot';
+            cell.title = `${it.label}${it.canStack && it.stack > 1 ? ` (x${it.stack})` : ''}`;
+            cell.innerHTML = renderItemSpriteOrIcon(it, 20);
+            prevRow.appendChild(cell);
+          }
+          if (used > sample.length) {
+            const more = document.createElement('span');
+            more.className = 'insp-chest-mini-slot muted mono';
+            more.style.fontSize = '12px';
+            more.textContent = `+${used - sample.length}`;
+            prevRow.appendChild(more);
+          }
+        }
+        $('inspOpenChestBtn').onclick = () => openChestModal(linkedChest.id);
+        $('inspOrganizeChestBtn').onclick = () => {
+          openChestModal(linkedChest.id);
+          if (!linkedChest.readOnly) openChestOrganizeModal(linkedChest.id);
+        };
+        $('inspOrganizeChestBtn').disabled = !!linkedChest.readOnly;
+        chestCard.classList.remove('hidden');
+        soilBox.classList.add('hidden');
+        createDirtBtn.classList.add('hidden');
+        return;
+      }
+      chestCard.classList.add('hidden');
     } else {
       obsNote.classList.add('hidden');
       visualCard.classList.add('hidden');
+      chestCard.classList.add('hidden');
     }
 
     if (!dirt) {
@@ -4897,6 +5405,10 @@
       spriteSheet: objDef.spriteSheet || null,
       spriteIndex: objDef.spriteIndex ?? null,
       bigCraftable: !!objDef.bigCraftable,
+      category: objDef.category ?? (objDef.bigCraftable ? -9 : 0),
+      typeField: objDef.type || (objDef.bigCraftable ? 'Crafting' : 'Basic'),
+      isRecipe: false,
+      preserveKey: '',
       upgradeable: false,
       upgradeLevel: -1,
       canStack: true,
@@ -4924,6 +5436,17 @@
     if (stone) slots[6] = makeObjectSlotData(stone, 120, 0);
     if (strawSeed) slots[7] = makeObjectSlotData(strawSeed, 40, 0);
     if (espresso) slots[8] = makeObjectSlotData(espresso, 10, 0);
+    // Oggetti misti demo per provare subito "Cosa vuoi mettere qui?" e spostamenti
+    const bpExtras = [
+      { cat: 'resources', itemId: '72', label: 'Diamante', xmlName: 'Diamond', category: -2, type: 'Minerals', price: 750, spriteSheet: 'objects', spriteIndex: 72, qty: 3 },
+      { cat: 'resources', itemId: '66', label: 'Ametista', xmlName: 'Amethyst', category: -2, type: 'Minerals', price: 100, spriteSheet: 'objects', spriteIndex: 66, qty: 5 },
+      { cat: 'artifacts', itemId: '107', label: 'Uovo di dinosauro', xmlName: 'Dinosaur Egg', category: 0, type: 'Arch', price: 350, spriteSheet: 'objects', spriteIndex: 107, qty: 1 },
+      { cat: 'crops', itemId: '613', label: 'Mela', xmlName: 'Apple', category: -79, type: 'Basic', price: 100, canQuality: true, spriteSheet: 'objects', spriteIndex: 613, qty: 8, quality: 2 },
+    ];
+    bpExtras.forEach((def, idx) => {
+      const target = 9 + idx;
+      if (target < slots.length && !slots[target]) slots[target] = makeObjectSlotData(def, def.qty, def.quality || 0);
+    });
     slots.forEach(s => { if (s) { s.modified = false; s.patchOnly = false; } });
     state.backpack = {
       maxItems: 24,
@@ -4955,6 +5478,12 @@
     const typeField = getChildText(itemEl, 'type', '').trim();
     const stackableFlag = getChildText(itemEl, 'stackable', '').trim();
     const psiRaw = getChildText(itemEl, 'parentSheetIndex', '').trim();
+    const isRecipe = getChildText(itemEl, 'isRecipe', 'false') === 'true';
+    const preservedId = getChildText(itemEl, 'preservedParentSheetIndex', '').trim();
+    const preserveType = getChildText(itemEl, 'preserve', '').trim();
+    const preserveKey = (preservedId || preserveType)
+      ? `${preserveType}:${preservedId}`
+      : (xsiType === 'ColoredObject' ? `color:${getChildText(itemEl, 'color', '').replace(/\s+/g, '')}` : '');
 
     // Recognize upgradeable core tools
     if (['Axe', 'Pickaxe', 'Hoe', 'WateringCan', 'Pan'].includes(xsiType)) {
@@ -5081,7 +5610,7 @@
     // Standard Objects & ColoredObjects (stackable in Stardew Valley!)
     const isObjectType = xsiType === 'Object' || xsiType === 'ColoredObject';
     const isRing = xsiType === 'Ring' || typeField === 'Ring';
-    const canStack = isObjectType && !isRing && stackableFlag !== 'false';
+    const canStack = isObjectType && !isRing && !isRecipe && stackableFlag !== 'false';
     const canQuality = canStack && !bigCraftable && (QUALITY_CATEGORIES.has(category) || quality > 0);
 
     const lookupId = rawItemId || psiRaw;
@@ -5109,6 +5638,10 @@
       spriteSheet,
       spriteIndex,
       bigCraftable,
+      category,
+      typeField,
+      isRecipe,
+      preserveKey,
       upgradeable: false,
       upgradeLevel: -1,
       canStack,
@@ -5405,6 +5938,7 @@
         bp.selectedSlot = bp.selectedSlot === i ? -1 : i;
         renderBackpackModal();
       });
+      attachSlotDragEvents(btn, 'bp-modal', i, !!slot);
       grid.appendChild(btn);
     }
 
@@ -5983,6 +6517,1361 @@
     const wLbl = WEATHER_LABELS[state.world.weatherToday] || state.world.weatherToday;
     showBanner(`Aggiornato: ${seasonIt} ${state.saveInfo.day}, Anno ${state.saveInfo.year} · ${formatStardewTime(state.world.timeOfDay)} · ${wLbl}.`, 'success');
   });
+
+  /* =========================================================
+     CASSE, CATEGORIE & ORGANIZZAZIONE OGGETTI (STARDEW 1.6)
+     ========================================================= */
+  const MAX_STACK = 999;
+
+  const ITEM_ORG_CATEGORIES = [
+    { id: 'artifacts',  label: 'Artefatti',            icon: '🏺', order: 1 },
+    { id: 'minerals',   label: 'Minerali & Gemme',     icon: '💎', order: 2 },
+    { id: 'resources',  label: 'Risorse & Metalli',    icon: '🪵', order: 3 },
+    { id: 'fruits',     label: 'Frutta',               icon: '🍎', order: 4 },
+    { id: 'vegetables', label: 'Verdura',              icon: '🥕', order: 5 },
+    { id: 'seeds',      label: 'Semi',                 icon: '🌱', order: 6 },
+    { id: 'fertilizer', label: 'Fertilizzanti',        icon: '🧪', order: 7 },
+    { id: 'flowers',    label: 'Fiori',                icon: '🌸', order: 8 },
+    { id: 'forage',     label: 'Raccolta & Funghi',    icon: '🍄', order: 9 },
+    { id: 'fish',       label: 'Pesce & Pesca',        icon: '🐟', order: 10 },
+    { id: 'animal',     label: 'Prodotti animali',     icon: '🥚', order: 11 },
+    { id: 'artisan',    label: 'Prodotti artigianali', icon: '🍷', order: 12 },
+    { id: 'cooking',    label: 'Cucina & Cibo',        icon: '🍲', order: 13 },
+    { id: 'combat',     label: 'Bottino mostri',       icon: '👾', order: 14 },
+    { id: 'crafting',   label: 'Macchinari & Craft',   icon: '⚙️', order: 15 },
+    { id: 'tools',      label: 'Strumenti & Equip.',   icon: '⛏️', order: 16, warn: 'Include picconi, armi, anelli e abiti' },
+    { id: 'other',      label: 'Altro',                icon: '📦', order: 99 },
+  ];
+  const orgCategoryById = new Map(ITEM_ORG_CATEGORIES.map(c => [c.id, c]));
+
+  const GEODE_IDS = new Set(['535', '536', '537', '749']);
+  const MINERAL_EXTRA_IDS = new Set(['74', '72', '60', '62', '64', '66', '68', '70', '80', '82', '84', '86']);
+
+  function getItemOrgCategory(slot) {
+    if (!slot) return 'other';
+    if (slot.kind === 'tool') return 'tools';
+    const xsi = slot.xsiType || '';
+    const cat = Number.isFinite(Number(slot.category)) ? Number(slot.category) : (slot.objDef ? Number(slot.objDef.category) : 0);
+    const t = String(slot.typeField || (slot.objDef && slot.objDef.type) || '').trim();
+    const id = String(slot.itemId || '').trim();
+
+    if (['MeleeWeapon', 'Ring', 'Boots', 'Hat', 'Clothing', 'Axe', 'Pickaxe', 'Hoe', 'WateringCan', 'FishingRod', 'Pan', 'MilkPail', 'Shears', 'Wand'].includes(xsi)) {
+      return 'tools';
+    }
+    if ([-99, -98, -97, -96, -95, -100].includes(cat) || t === 'Ring') return 'tools';
+    if (t === 'Arch') return 'artifacts';
+    if (slot.bigCraftable || cat === -9 || cat === -8) return 'crafting';
+    if (cat === -2 || cat === -12 || t === 'Minerals' || GEODE_IDS.has(id) || MINERAL_EXTRA_IDS.has(id)) return 'minerals';
+    if (cat === -15 || cat === -16) return 'resources';
+    if (cat === -79) return 'fruits';
+    if (cat === -75) return 'vegetables';
+    if (cat === -74 || t === 'Seeds') return 'seeds';
+    if (cat === -19) return 'fertilizer';
+    if (cat === -80) return 'flowers';
+    if (cat === -81 || cat === -23) return 'forage';
+    if (cat === -4 || cat === -20 || cat === -21 || cat === -22 || t === 'Fish') return 'fish';
+    if (cat === -5 || cat === -6 || cat === -14 || cat === -17 || cat === -18) return 'animal';
+    if (cat === -26 || cat === -27) return 'artisan';
+    if (cat === -7 || cat === -25 || t === 'Cooking') return 'cooking';
+    if (cat === -28) return 'combat';
+    return 'other';
+  }
+
+  function parsePlayerChoiceColor(objEl) {
+    const colEl = getDirectChild(objEl, 'playerChoiceColor');
+    if (!colEl) return '';
+    const r = parseInt(getChildText(colEl, 'R', '0'), 10) || 0;
+    const g = parseInt(getChildText(colEl, 'G', '0'), 10) || 0;
+    const b = parseInt(getChildText(colEl, 'B', '0'), 10) || 0;
+    const a = parseInt(getChildText(colEl, 'A', '255'), 10);
+    // Colore default nero trasparente o bianco non personalizzato
+    if (a === 0 || (r === 0 && g === 0 && b === 0)) return '';
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  function parseAllChests(root, farmLocationsMap) {
+    const chests = [];
+    const chestMap = new Map();
+    const visitedLocs = new Set();
+
+    function scanLocationNode(locEl, fallbackLabel) {
+      if (!locEl || visitedLocs.has(locEl)) return;
+      visitedLocs.add(locEl);
+
+      const locName = getChildText(locEl, 'name', '') || getXsiType(locEl) || fallbackLabel || 'Luogo';
+      const locLabel = LOCATION_LABELS[locName] || fallbackLabel || locName;
+      const objectsEl = getDirectChild(locEl, 'objects');
+      const mapLoc = farmLocationsMap ? farmLocationsMap.get(locName) : null;
+
+      if (objectsEl) {
+        for (let j = 0; j < objectsEl.children.length; j++) {
+          const itemEl = objectsEl.children[j];
+          const keyEl = getDirectChild(itemEl, 'key');
+          const vecEl = getDirectChild(keyEl, 'Vector2');
+          const valEl = getDirectChild(itemEl, 'value');
+          const objEl = getDirectChild(valEl, 'Object');
+          if (!vecEl || !objEl || getXsiType(objEl) !== 'Chest') continue;
+
+          const playerChest = getChildText(objEl, 'playerChest', 'false') === 'true';
+          if (!playerChest) continue;
+
+          const specialType = getChildText(objEl, 'specialChestType', '').trim();
+          if (specialType === 'MiniShippingBin' || specialType === 'AutoGrabber' || specialType === 'Enricher') continue;
+
+          const x = Math.round(parseFloat(getChildText(vecEl, 'X', '0')));
+          const y = Math.round(parseFloat(getChildText(vecEl, 'Y', '0')));
+          const rawName = getChildText(objEl, 'name', '') || getChildText(objEl, 'Name', 'Chest');
+          const nameLower = rawName.toLowerCase();
+          const itemId = getChildText(objEl, 'itemId', '').trim();
+          const isBig = nameLower === 'big chest' || nameLower === 'big stone chest' || itemId === 'BigChest' || itemId === 'BigStoneChest';
+          const isStone = nameLower === 'stone chest' || nameLower === 'big stone chest' || itemId === '232' || itemId === 'BigStoneChest';
+          const isJunimo = specialType === 'JunimoChest' || nameLower === 'junimo chest' || itemId === '256';
+          const isFridge = getChildText(objEl, 'fridge', 'false') === 'true';
+          const globalInvId = getChildText(objEl, 'globalInventoryId', '').trim();
+          const readOnly = isJunimo || isFridge || !!globalInvId;
+
+          const capacity = isBig ? 70 : (isJunimo ? 9 : 36);
+          let label = 'Cassa';
+          if (isFridge) label = 'Frigo';
+          else if (isJunimo) label = 'Cassa Junimo';
+          else if (isBig && isStone) label = 'Cassa grande di pietra';
+          else if (isBig) label = 'Cassa grande';
+          else if (isStone) label = 'Cassa di pietra';
+
+          const itemsEl = getDirectChild(objEl, 'items');
+          const slots = [];
+          if (itemsEl) {
+            for (let k = 0; k < itemsEl.children.length; k++) {
+              const ch = itemsEl.children[k];
+              if (ch.localName !== 'Item') continue;
+              slots.push(classifyExistingItemNode(ch));
+            }
+          }
+          while (slots.length < capacity) slots.push(null);
+
+          const chestId = `${locName}:${x},${y}:${chests.length}`;
+          const chest = {
+            id: chestId,
+            locName,
+            locLabel,
+            x,
+            y,
+            label,
+            capacity: Math.max(capacity, slots.length),
+            slots,
+            colorCss: parsePlayerChoiceColor(objEl),
+            isBig,
+            isStone,
+            isFridge,
+            isJunimo,
+            readOnly,
+            readOnlyReason: isJunimo || globalInvId ? 'Inventario globale (protetto)' : (isFridge ? 'Frigo (protetto)' : ''),
+            node: objEl,
+            touched: false,
+          };
+          chests.push(chest);
+          chestMap.set(chestId, chest);
+
+          if (mapLoc) {
+            const obs = mapLoc.obstaclesMap.get(makeTileKey(x, y));
+            if (obs && obs.kind === 'chest') {
+              obs.chestId = chestId;
+              obs.label = label;
+            }
+          }
+        }
+      }
+
+      const buildingsEl = getDirectChild(locEl, 'buildings');
+      if (buildingsEl) {
+        for (let bIdx = 0; bIdx < buildingsEl.children.length; bIdx++) {
+          const b = buildingsEl.children[bIdx];
+          const indoorsEl = getDirectChild(b, 'indoors');
+          if (!indoorsEl) continue;
+          const bType = getChildText(b, 'buildingType', 'Edificio');
+          const def = BUILDING_DEFS[bType];
+          const bName = def ? def.label : (LOCATION_LABELS[bType] || bType);
+          const tx = getChildText(b, 'tileX', '');
+          const ty = getChildText(b, 'tileY', '');
+          scanLocationNode(indoorsEl, tx && ty ? `${bName} (${tx},${ty})` : bName);
+        }
+      }
+    }
+
+    const locationsEl = getDirectChild(root, 'locations');
+    if (locationsEl) {
+      for (let i = 0; i < locationsEl.children.length; i++) {
+        const locEl = locationsEl.children[i];
+        if (locEl.localName === 'GameLocation') {
+          scanLocationNode(locEl, '');
+        }
+      }
+    }
+
+    state.chests = chests;
+    state.chestMap = chestMap;
+    state.lastInvSnapshot = null;
+    if (state.chestUI) {
+      state.chestUI.primaryChestId = chests.length ? chests[0].id : null;
+      state.chestUI.secondaryTarget = 'backpack';
+      state.chestUI.selectedPane = null;
+      state.chestUI.selectedSlot = -1;
+    }
+  }
+
+  function syncChestsToXml(doc) {
+    if (!state.chests || !state.chests.length) return;
+    for (const chest of state.chests) {
+      if (!chest.touched || chest.readOnly || !chest.node) continue;
+
+      let itemsEl = getDirectChild(chest.node, 'items');
+      if (!itemsEl) {
+        itemsEl = doc.createElement('items');
+        chest.node.appendChild(itemsEl);
+      }
+
+      const newNodes = [];
+      for (let i = 0; i < chest.slots.length; i++) {
+        const slot = chest.slots[i];
+        if (!slot) continue; // Nelle casse di Stardew Valley i vuoti finali/intermedi si possono compattare
+        if (slot.existingNode && !slot.modified) {
+          newNodes.push(slot.existingNode);
+        } else if (slot.existingNode && slot.patchOnly) {
+          setOrCreateChildText(doc, slot.existingNode, 'stack', String(slot.stack));
+          setOrCreateChildText(doc, slot.existingNode, 'Stack', String(slot.stack));
+          if (slot.canQuality) {
+            setOrCreateChildText(doc, slot.existingNode, 'quality', String(slot.quality || 0));
+          }
+          slot.modified = false;
+          slot.patchOnly = false;
+          newNodes.push(slot.existingNode);
+        } else if (slot.kind === 'tool') {
+          const toolEl = createToolItemElement(doc, slot);
+          slot.existingNode = toolEl;
+          slot.modified = false;
+          slot.patchOnly = false;
+          newNodes.push(toolEl);
+        } else {
+          const objEl = createObjectItemElement(doc, slot);
+          slot.existingNode = objEl;
+          slot.modified = false;
+          slot.patchOnly = false;
+          newNodes.push(objEl);
+        }
+      }
+
+      while (itemsEl.firstChild) itemsEl.removeChild(itemsEl.firstChild);
+      for (const n of newNodes) itemsEl.appendChild(n);
+      chest.touched = false;
+    }
+  }
+
+  function buildDemoChests() {
+    function mk(itemId, label, xmlName, category, type, qty, opts = {}) {
+      const def = {
+        cat: opts.cat || 'resources',
+        itemId: String(itemId),
+        label,
+        xmlName,
+        category,
+        type,
+        price: opts.price ?? 50,
+        edibility: opts.edibility ?? -300,
+        bigCraftable: !!opts.bigCraftable,
+        canQuality: !!opts.canQuality,
+        spriteSheet: opts.spriteSheet || (opts.bigCraftable ? 'craftables' : 'objects'),
+        spriteIndex: opts.spriteIndex ?? (/^\d+$/.test(String(itemId)) ? parseInt(itemId, 10) : null),
+        icon: opts.icon || '📦',
+      };
+      const slot = makeObjectSlotData(def, qty, opts.quality || 0);
+      slot.modified = false;
+      slot.patchOnly = false;
+      return slot;
+    }
+
+    const c1Slots = new Array(70).fill(null);
+    [
+      mk('107', 'Uovo di dinosauro', 'Dinosaur Egg', 0, 'Arch', 1),
+      mk('108', 'Pergamena nanica I', 'Dwarf Scroll I', 0, 'Arch', 2),
+      mk('114', 'Seme antico', 'Ancient Seed', 0, 'Arch', 1),
+      mk('60',  'Smeraldo', 'Emerald', -2, 'Minerals', 4),
+      mk('64',  'Rubino', 'Ruby', -2, 'Minerals', 6),
+      mk('74',  'Frammento prismatico', 'Prismatic Shard', -12, 'Minerals', 2),
+      mk('334', 'Lingotto di rame', 'Copper Bar', -15, 'Basic', 25),
+      mk('336', "Lingotto d'oro", 'Gold Bar', -15, 'Basic', 18),
+      mk('382', 'Carbone', 'Coal', -15, 'Basic', 64),
+      mk('745', 'Semi di fragola', 'Strawberry Seeds', -74, 'Seeds', 30),
+      mk('499', 'Semi antichi', 'Ancient Seeds', -74, 'Seeds', 12),
+      mk('613', 'Mela', 'Apple', -79, 'Basic', 12, { canQuality: true, quality: 2 }),
+      mk('635', 'Arancia', 'Orange', -79, 'Basic', 7, { canQuality: true, quality: 1 }),
+      mk('424', 'Formaggio', 'Cheese', -26, 'Basic', 9, { canQuality: true, quality: 4 }),
+      mk('174', 'Uovo grande', 'Large Egg', -5, 'Basic', 14, { canQuality: true, quality: 2 }),
+    ].forEach((s, idx) => { c1Slots[idx] = s; });
+
+    const c2Slots = new Array(36).fill(null);
+    [
+      mk('113', 'Tamburo di pollo', 'Chicken Statue', 0, 'Arch', 1),
+      mk('121', 'Elmo nanico', 'Dwarvish Helm', 0, 'Arch', 1),
+      mk('103', 'Bambola antica', 'Ancient Doll', 0, 'Arch', 2),
+      mk('70',  'Giada', 'Jade', -2, 'Minerals', 11),
+      mk('62',  'Acquamarina', 'Aquamarine', -2, 'Minerals', 3),
+      mk('80',  'Quarzo', 'Quartz', -12, 'Minerals', 22),
+      mk('749', 'Geode omni', 'Omni Geode', 0, 'Basic', 15),
+      mk('24',  'Pastinaca', 'Parsnip', -75, 'Basic', 20, { canQuality: true, quality: 1 }),
+      mk('254', 'Melone', 'Melon', -79, 'Basic', 9, { canQuality: true, quality: 2 }),
+      mk('276', 'Zucca', 'Pumpkin', -75, 'Basic', 6, { canQuality: true, quality: 4 }),
+      mk('465', 'Crescirapido', 'Speed-Gro', -19, 'Basic', 40),
+      mk('369', 'Fertilizzante qualità', 'Quality Fertilizer', -19, 'Basic', 25),
+      mk('591', 'Tulipano', 'Tulip', -80, 'Basic', 10, { canQuality: true }),
+      mk('422', 'Fungo viola', 'Purple Mushroom', -81, 'Basic', 5, { canQuality: true, quality: 2 }),
+    ].forEach((s, idx) => { c2Slots[idx] = s; });
+
+    const c3Slots = new Array(36).fill(null);
+    [
+      mk('388', 'Legno', 'Wood', -16, 'Basic', 420),
+      mk('709', 'Legno duro', 'Hardwood', -16, 'Basic', 55),
+      mk('390', 'Pietra', 'Stone', -16, 'Basic', 310),
+      mk('335', 'Lingotto di ferro', 'Iron Bar', -15, 'Basic', 14),
+      mk('337', "Lingotto d'iridio", 'Iridium Bar', -15, 'Basic', 8),
+      mk('66',  'Ametista', 'Amethyst', -2, 'Minerals', 4),
+      mk('68',  'Topazio', 'Topaz', -2, 'Minerals', 9),
+      mk('115', 'Scatola di frecce', 'Arrowhead', 0, 'Arch', 1),
+      mk('128', 'Pesce palla', 'Pufferfish', -4, 'Fish', 3, { canQuality: true, quality: 2 }),
+      mk('685', 'Esca', 'Bait', -21, 'Basic', 120),
+      mk('348', 'Vino', 'Wine', -26, 'Basic', 6, { canQuality: true, quality: 4 }),
+      mk('340', 'Miele', 'Honey', -26, 'Basic', 11),
+      mk('766', 'Melma', 'Slime', -28, 'Basic', 95),
+      mk('767', 'Ala di pipistrello', 'Bat Wing', -28, 'Basic', 38),
+      mk('472', 'Semi di pastinaca', 'Parsnip Seeds', -74, 'Seeds', 18),
+      mk('486', 'Semi di stellafrutto', 'Starfruit Seeds', -74, 'Seeds', 10),
+      mk('204', 'Pranzo fortunato', 'Lucky Lunch', -7, 'Cooking', 4),
+      mk('12',  'Barile (Keg)', 'Keg', -9, 'Crafting', 3, { bigCraftable: true }),
+    ].forEach((s, idx) => { c3Slots[idx] = s; });
+
+    const chests = [
+      {
+        id: 'demo:Farm:4,13', locName: 'Farm', locLabel: 'Fattoria', x: 4, y: 13,
+        label: 'Cassa grande', capacity: 70, slots: c1Slots, colorCss: '#2563eb',
+        isBig: true, isStone: false, isFridge: false, isJunimo: false, readOnly: false, readOnlyReason: '', node: null, touched: false,
+      },
+      {
+        id: 'demo:Farm:4,14', locName: 'Farm', locLabel: 'Fattoria', x: 4, y: 14,
+        label: 'Cassa', capacity: 36, slots: c2Slots, colorCss: '#b45309',
+        isBig: false, isStone: false, isFridge: false, isJunimo: false, readOnly: false, readOnlyReason: '', node: null, touched: false,
+      },
+      {
+        id: 'demo:Farm:4,15', locName: 'Farm', locLabel: 'Fattoria', x: 4, y: 15,
+        label: 'Cassa', capacity: 36, slots: c3Slots, colorCss: '#15803d',
+        isBig: false, isStone: false, isFridge: false, isJunimo: false, readOnly: false, readOnlyReason: '', node: null, touched: false,
+      },
+    ];
+    state.chests = chests;
+    state.chestMap = new Map(chests.map(c => [c.id, c]));
+    state.lastInvSnapshot = null;
+    state.chestUI.primaryChestId = chests[0].id;
+    state.chestUI.secondaryTarget = 'backpack';
+    state.chestUI.selectedPane = null;
+    state.chestUI.selectedSlot = -1;
+  }
+
+  function renderChestsBadge() {
+    const b = $('chestsCountBadge');
+    if (b) b.textContent = String(state.chests ? state.chests.length : 0);
+  }
+
+  function getContainerObj(ref) {
+    if (ref === 'backpack') {
+      return { kind: 'backpack', id: 'backpack', label: 'Zaino', max: state.backpack.maxItems, slots: state.backpack.slots, readOnly: false };
+    }
+    const c = state.chestMap.get(ref);
+    if (!c) return null;
+    return { kind: 'chest', id: c.id, label: c.label, max: c.capacity, slots: c.slots, readOnly: !!c.readOnly, chest: c };
+  }
+
+  function markContainerDirty(container) {
+    if (!container) return;
+    if (container.kind === 'backpack') {
+      state.backpack.touched = true;
+    } else if (container.chest) {
+      container.chest.touched = true;
+    }
+    state.dirtyCount += 1;
+    updateStats();
+    renderBackpackBadge();
+    renderChestsBadge();
+  }
+
+  function canMergeSlots(a, b) {
+    if (!a || !b) return false;
+    if (!a.canStack || !b.canStack) return false;
+    if (a.xsiType !== 'Object' || b.xsiType !== 'Object') return false;
+    if (!!a.bigCraftable !== !!b.bigCraftable) return false;
+    if (String(a.itemId) !== String(b.itemId)) return false;
+    if ((a.quality || 0) !== (b.quality || 0)) return false;
+    if ((a.preserveKey || '') !== (b.preserveKey || '')) return false;
+    if (!!a.isRecipe !== !!b.isRecipe) return false;
+    return true;
+  }
+
+  function saveInvSnapshot(label = '') {
+    const cloneSlot = s => s ? { ...s } : null;
+    state.lastInvSnapshot = {
+      label,
+      dirtyCount: state.dirtyCount,
+      backpackTouched: state.backpack.touched,
+      backpackSlots: state.backpack.slots.map(cloneSlot),
+      chests: state.chests.map(c => ({ id: c.id, touched: c.touched, slots: c.slots.map(cloneSlot) })),
+    };
+    const uBtn = $('chestUndoMoveBtn');
+    if (uBtn) uBtn.disabled = false;
+  }
+
+  function undoLastInvAction() {
+    const snap = state.lastInvSnapshot;
+    if (!snap) return;
+    state.backpack.slots = snap.backpackSlots;
+    state.backpack.touched = snap.backpackTouched;
+    for (const sc of snap.chests) {
+      const c = state.chestMap.get(sc.id);
+      if (c) {
+        c.slots = sc.slots;
+        c.touched = sc.touched;
+      }
+    }
+    state.dirtyCount = snap.dirtyCount;
+    state.lastInvSnapshot = null;
+    state.chestUI.selectedPane = null;
+    state.chestUI.selectedSlot = -1;
+    updateStats();
+    renderBackpackBadge();
+    renderChestsBadge();
+    renderChestModal();
+    renderInspector();
+    if (!$('backpackModal').classList.contains('hidden')) renderBackpackModal();
+    showBanner(`Annullato: ${snap.label || 'ultimo spostamento'}.`, 'info');
+  }
+
+  function moveOrSwapSlot(srcRef, srcIdx, dstRef, dstIdx) {
+    if (srcRef === dstRef && srcIdx === dstIdx) return false;
+    const src = getContainerObj(srcRef);
+    const dst = getContainerObj(dstRef);
+    if (!src || !dst || src.readOnly || dst.readOnly) return false;
+    const srcItem = src.slots[srcIdx];
+    if (!srcItem) return false;
+    const dstItem = dst.slots[dstIdx];
+
+    saveInvSnapshot(`spostamento di "${srcItem.label}"`);
+
+    if (!dstItem) {
+      dst.slots[dstIdx] = srcItem;
+      src.slots[srcIdx] = null;
+    } else if (canMergeSlots(srcItem, dstItem) && dstItem.stack < MAX_STACK) {
+      const space = MAX_STACK - dstItem.stack;
+      const moveAmt = Math.min(space, srcItem.stack);
+      dstItem.stack += moveAmt;
+      dstItem.modified = true;
+      if (dstItem.existingNode) dstItem.patchOnly = true;
+      srcItem.stack -= moveAmt;
+      if (srcItem.stack <= 0) {
+        src.slots[srcIdx] = null;
+      } else {
+        srcItem.modified = true;
+        if (srcItem.existingNode) srcItem.patchOnly = true;
+      }
+    } else {
+      // Scambio
+      dst.slots[dstIdx] = srcItem;
+      src.slots[srcIdx] = dstItem;
+    }
+
+    markContainerDirty(src);
+    if (dst.id !== src.id) markContainerDirty(dst);
+    return true;
+  }
+
+  function tryPlaceItemIntoContainer(item, dst, autoStack = true, simulate = false) {
+    // Ritorna { movedQty, newSlotsNeeded, remainingQty }
+    let remaining = item.canStack ? item.stack : 1;
+    let moved = 0;
+    let newSlotsNeeded = 0;
+
+    if (autoStack && item.canStack) {
+      for (let i = 0; i < dst.max; i++) {
+        if (remaining <= 0) break;
+        const existing = dst.slots[i];
+        if (existing && canMergeSlots(item, existing) && existing.stack < MAX_STACK) {
+          const add = Math.min(MAX_STACK - existing.stack, remaining);
+          if (!simulate) {
+            existing.stack += add;
+            existing.modified = true;
+            if (existing.existingNode) existing.patchOnly = true;
+          }
+          remaining -= add;
+          moved += add;
+        }
+      }
+    }
+
+    if (remaining > 0) {
+      for (let i = 0; i < dst.max; i++) {
+        if (dst.slots[i]) continue;
+        newSlotsNeeded = 1;
+        if (!simulate) {
+          if (item.stack !== remaining) {
+            item.stack = remaining;
+            item.modified = true;
+            if (item.existingNode) item.patchOnly = true;
+          }
+          dst.slots[i] = item;
+        }
+        moved += remaining;
+        remaining = 0;
+        break;
+      }
+    }
+
+    return { movedQty: moved, remainingQty: remaining, newSlotsNeeded };
+  }
+
+  function quickTransferSlot(srcRef, srcIdx, dstRef) {
+    const src = getContainerObj(srcRef);
+    const dst = getContainerObj(dstRef);
+    if (!src || !dst || src.readOnly || dst.readOnly || src.id === dst.id) return false;
+    const item = src.slots[srcIdx];
+    if (!item) return false;
+
+    saveInvSnapshot(`spostamento rapido di "${item.label}"`);
+    const res = tryPlaceItemIntoContainer(item, dst, true, false);
+    if (res.movedQty === 0) {
+      state.lastInvSnapshot = null;
+      showBanner(`${dst.label} è piena! Nessuno slot libero.`, 'error');
+      return false;
+    }
+    if (res.remainingQty <= 0) {
+      src.slots[srcIdx] = null;
+    } else {
+      item.stack = res.remainingQty;
+      item.modified = true;
+      if (item.existingNode) item.patchOnly = true;
+    }
+    markContainerDirty(src);
+    markContainerDirty(dst);
+    showBanner(`Spostato "${item.label}"${res.movedQty > 1 ? ` (x${res.movedQty})` : ''} in ${dst.label}.`, 'success');
+    return true;
+  }
+
+  function depositMatchingInto(srcRef, dstRef) {
+    const src = getContainerObj(srcRef);
+    const dst = getContainerObj(dstRef);
+    if (!src || !dst || src.readOnly || dst.readOnly || src.id === dst.id) return;
+
+    const dstKeys = new Set();
+    for (let i = 0; i < dst.max; i++) {
+      const s = dst.slots[i];
+      if (!s) continue;
+      dstKeys.add(`${s.bigCraftable ? 'BC' : 'O'}:${s.itemId}:${s.quality || 0}:${s.preserveKey || ''}`);
+    }
+    if (!dstKeys.size) {
+      showBanner(`La cassa "${dst.label}" è vuota: usa "✨ Cosa vuoi mettere qui?" per riempirla per categoria.`, 'info');
+      return;
+    }
+
+    saveInvSnapshot(`deposita simili in "${dst.label}"`);
+    let movedStacks = 0;
+    let movedItems = 0;
+    let skipped = 0;
+
+    for (let i = 0; i < src.max; i++) {
+      const s = src.slots[i];
+      if (!s || !s.canStack || s.xsiType !== 'Object') continue;
+      const key = `${s.bigCraftable ? 'BC' : 'O'}:${s.itemId}:${s.quality || 0}:${s.preserveKey || ''}`;
+      if (!dstKeys.has(key)) continue;
+
+      const res = tryPlaceItemIntoContainer(s, dst, true, false);
+      if (res.movedQty > 0) {
+        movedItems += res.movedQty;
+        if (res.remainingQty <= 0) {
+          src.slots[i] = null;
+          movedStacks++;
+        } else {
+          s.stack = res.remainingQty;
+          s.modified = true;
+          if (s.existingNode) s.patchOnly = true;
+          skipped++;
+        }
+      } else {
+        skipped++;
+      }
+    }
+
+    if (movedItems === 0) {
+      state.lastInvSnapshot = null;
+      showBanner('Nessun oggetto simile trovato (o cassa piena).', 'info');
+      return;
+    }
+    markContainerDirty(src);
+    markContainerDirty(dst);
+    renderChestModal();
+    renderInspector();
+    showBanner(`Depositati ${movedItems} oggetti (${movedStacks} stack) simili in ${dst.label}${skipped ? ` · ${skipped} rimasti per spazio insufficiente` : ''}.`, 'success');
+  }
+
+  function sortAndStackContainer(ref) {
+    const c = getContainerObj(ref);
+    if (!c || c.readOnly) return;
+
+    saveInvSnapshot(`riordino di "${c.label}"`);
+    const items = [];
+    for (let i = 0; i < c.max; i++) {
+      const s = c.slots[i];
+      if (!s) continue;
+      if (s.canStack && s.xsiType === 'Object') {
+        let rem = s.stack;
+        for (const existing of items) {
+          if (rem <= 0) break;
+          if (canMergeSlots(s, existing) && existing.stack < MAX_STACK) {
+            const add = Math.min(MAX_STACK - existing.stack, rem);
+            existing.stack += add;
+            existing.modified = true;
+            if (existing.existingNode) existing.patchOnly = true;
+            rem -= add;
+          }
+        }
+        if (rem > 0) {
+          if (rem !== s.stack) {
+            s.stack = rem;
+            s.modified = true;
+            if (s.existingNode) s.patchOnly = true;
+          }
+          items.push(s);
+        }
+      } else {
+        items.push(s);
+      }
+    }
+
+    items.sort((a, b) => {
+      const catA = orgCategoryById.get(getItemOrgCategory(a))?.order ?? 99;
+      const catB = orgCategoryById.get(getItemOrgCategory(b))?.order ?? 99;
+      if (catA !== catB) return catA - catB;
+      const nameCmp = (a.label || '').localeCompare(b.label || '', 'it');
+      if (nameCmp !== 0) return nameCmp;
+      return (b.quality || 0) - (a.quality || 0);
+    });
+
+    while (items.length < c.max) items.push(null);
+    for (let i = 0; i < c.max; i++) c.slots[i] = items[i];
+    markContainerDirty(c);
+    renderChestModal();
+    renderInspector();
+    if (!$('backpackModal').classList.contains('hidden')) renderBackpackModal();
+    showBanner(`${c.label}: oggetti impilati e ordinati per categoria.`, 'success');
+  }
+
+  /* ---- DRAG & DROP CONDIVISO ---- */
+  let dragPayload = null; // { sourceKey, index }
+
+  function resolveDragRef(sourceKey) {
+    if (sourceKey === 'bp-modal') return 'backpack';
+    if (sourceKey === 'chest-primary') return state.chestUI.primaryChestId;
+    if (sourceKey === 'chest-secondary') return state.chestUI.secondaryTarget;
+    return null;
+  }
+
+  function attachSlotDragEvents(btn, sourceKey, index, hasItem) {
+    if (hasItem) {
+      btn.setAttribute('draggable', 'true');
+      btn.addEventListener('dragstart', e => {
+        const ref = resolveDragRef(sourceKey);
+        const cont = getContainerObj(ref);
+        if (!cont || cont.readOnly) { e.preventDefault(); return; }
+        dragPayload = { sourceKey, index };
+        btn.classList.add('is-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          try { e.dataTransfer.setData('text/plain', `${sourceKey}:${index}`); } catch (_) {}
+        }
+      });
+      btn.addEventListener('dragend', () => {
+        btn.classList.remove('is-dragging');
+        document.querySelectorAll('.bp-slot.is-drag-over').forEach(el => el.classList.remove('is-drag-over'));
+        dragPayload = null;
+      });
+    }
+
+    btn.addEventListener('dragover', e => {
+      if (!dragPayload) return;
+      const dstRef = resolveDragRef(sourceKey);
+      const dst = getContainerObj(dstRef);
+      if (!dst || dst.readOnly) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      btn.classList.add('is-drag-over');
+    });
+    btn.addEventListener('dragleave', () => btn.classList.remove('is-drag-over'));
+    btn.addEventListener('drop', e => {
+      e.preventDefault();
+      btn.classList.remove('is-drag-over');
+      if (!dragPayload) return;
+      const srcRef = resolveDragRef(dragPayload.sourceKey);
+      const dstRef = resolveDragRef(sourceKey);
+      const srcIdx = dragPayload.index;
+      dragPayload = null;
+      if (!srcRef || !dstRef) return;
+      if (moveOrSwapSlot(srcRef, srcIdx, dstRef, index)) {
+        if (sourceKey === 'bp-modal' && srcRef === 'backpack' && dstRef === 'backpack') {
+          state.backpack.selectedSlot = index;
+          renderBackpackModal();
+        } else {
+          state.chestUI.selectedPane = sourceKey === 'chest-primary' ? 'primary' : 'secondary';
+          state.chestUI.selectedSlot = index;
+          renderChestModal();
+          renderInspector();
+          if (!$('backpackModal').classList.contains('hidden')) renderBackpackModal();
+        }
+      }
+    });
+  }
+
+  /* ---- RENDER MODALE CASSE ---- */
+  function chestOptionLabel(c) {
+    const used = c.slots.slice(0, c.capacity).filter(Boolean).length;
+    const ro = c.readOnly ? ' · protetta' : '';
+    return `${c.label} — ${c.locLabel} (${c.x},${c.y}) [${used}/${c.capacity}]${ro}`;
+  }
+
+  function buildSlotButton(slot, index, opts) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `bp-slot${slot ? '' : ' is-empty'}${opts.isSelected ? ' is-selected' : ''}${opts.highlightMatch ? ' is-cat-match' : ''}`;
+    const qLabel = slot && slot.quality > 0 ? ` · ${QUALITY_LABELS[slot.quality] || ''}` : '';
+    const catMeta = slot ? orgCategoryById.get(getItemOrgCategory(slot)) : null;
+    btn.title = slot
+      ? `Slot ${index + 1}: ${slot.label}${slot.canStack ? ` (x${slot.stack})` : ''}${qLabel}${catMeta ? ` · ${catMeta.label}` : ''}\nDoppio clic o Shift+clic per spostare`
+      : `Slot ${index + 1}: Vuoto`;
+
+    const num = document.createElement('span');
+    num.className = 'bp-slot-num';
+    num.textContent = String(index + 1);
+    btn.appendChild(num);
+
+    if (slot) {
+      if (slot.kind === 'tool' && slot.upgradeLevel >= 0) {
+        const dot = document.createElement('span');
+        dot.className = `bp-tier-dot tier-${Math.min(4, Math.max(0, slot.upgradeLevel))}`;
+        btn.appendChild(dot);
+      }
+      const visualWrap = document.createElement('span');
+      visualWrap.innerHTML = renderItemSpriteOrIcon(slot, 22);
+      btn.appendChild(visualWrap.firstChild);
+
+      const nm = document.createElement('span');
+      nm.className = 'bp-slot-name';
+      nm.textContent = slot.shortLabel || slot.label;
+      btn.appendChild(nm);
+
+      if (slot.quality > 0) {
+        const star = document.createElement('span');
+        star.className = `bp-quality-star bp-q-${slot.quality}`;
+        star.textContent = '★';
+        btn.appendChild(star);
+      }
+      if (slot.canStack && slot.stack > 1) {
+        const st = document.createElement('span');
+        st.className = 'bp-slot-stack';
+        st.textContent = `x${slot.stack}`;
+        btn.appendChild(st);
+      }
+    } else {
+      const emptyLbl = document.createElement('span');
+      emptyLbl.className = 'muted';
+      emptyLbl.style.fontSize = '12px';
+      emptyLbl.textContent = '·';
+      btn.appendChild(emptyLbl);
+    }
+
+    btn.addEventListener('click', ev => {
+      if (ev.shiftKey && slot && opts.otherRef) {
+        quickTransferSlot(opts.ref, index, opts.otherRef);
+        renderChestModal();
+        renderInspector();
+        return;
+      }
+      state.chestUI.selectedPane = opts.pane;
+      state.chestUI.selectedSlot = (state.chestUI.selectedPane === opts.pane && state.chestUI.selectedSlot === index && opts.isSelected) ? -1 : index;
+      renderChestModal();
+    });
+    btn.addEventListener('dblclick', () => {
+      if (slot && opts.otherRef) {
+        quickTransferSlot(opts.ref, index, opts.otherRef);
+        renderChestModal();
+        renderInspector();
+      }
+    });
+
+    if (!opts.readOnly) {
+      attachSlotDragEvents(btn, opts.sourceKey, index, !!slot);
+    }
+    return btn;
+  }
+
+  function renderChestModal() {
+    const chests = state.chests || [];
+    $('chestModalBadge').textContent = `${chests.length} ${chests.length === 1 ? 'cassa' : 'casse'}`;
+    renderChestsBadge();
+
+    if (!chests.length) {
+      $('chestEmptyState').classList.remove('hidden');
+      $('chestWorkspace').classList.add('hidden');
+      return;
+    }
+    $('chestEmptyState').classList.add('hidden');
+    $('chestWorkspace').classList.remove('hidden');
+
+    if (!state.chestUI.primaryChestId || !state.chestMap.has(state.chestUI.primaryChestId)) {
+      state.chestUI.primaryChestId = chests[0].id;
+    }
+    const primaryChest = state.chestMap.get(state.chestUI.primaryChestId);
+
+    if (state.chestUI.secondaryTarget !== 'backpack' && (!state.chestMap.has(state.chestUI.secondaryTarget) || state.chestUI.secondaryTarget === primaryChest.id)) {
+      state.chestUI.secondaryTarget = 'backpack';
+    }
+    const secondary = getContainerObj(state.chestUI.secondaryTarget);
+
+    // Dropdown cassa principale
+    const pSel = $('chestPrimarySelect');
+    pSel.innerHTML = '';
+    for (const c of chests) {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = chestOptionLabel(c);
+      if (c.id === primaryChest.id) opt.selected = true;
+      pSel.appendChild(opt);
+    }
+
+    // Dropdown pannello destro (Zaino o altra cassa)
+    const sSel = $('chestSecondarySelect');
+    sSel.innerHTML = '';
+    const bpOpt = document.createElement('option');
+    bpOpt.value = 'backpack';
+    const bpUsed = state.backpack.slots.slice(0, state.backpack.maxItems).filter(Boolean).length;
+    bpOpt.textContent = `🎒 Zaino (${state.saveInfo.playerName || 'Giocatore'}) [${bpUsed}/${state.backpack.maxItems}]`;
+    if (state.chestUI.secondaryTarget === 'backpack') bpOpt.selected = true;
+    sSel.appendChild(bpOpt);
+    for (const c of chests) {
+      if (c.id === primaryChest.id) continue;
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = `📦 ${chestOptionLabel(c)}`;
+      if (c.id === state.chestUI.secondaryTarget) opt.selected = true;
+      sSel.appendChild(opt);
+    }
+
+    // Color swatches & summaries
+    const pSw = $('chestPrimarySwatch');
+    if (primaryChest.colorCss) {
+      pSw.style.background = primaryChest.colorCss;
+      pSw.classList.remove('hidden');
+    } else {
+      pSw.classList.add('hidden');
+    }
+    const sSw = $('chestSecondarySwatch');
+    if (secondary && secondary.chest && secondary.chest.colorCss) {
+      sSw.style.background = secondary.chest.colorCss;
+      sSw.classList.remove('hidden');
+    } else {
+      sSw.classList.add('hidden');
+    }
+
+    const pUsed = primaryChest.slots.slice(0, primaryChest.capacity).filter(Boolean).length;
+    const sUsed = secondary ? secondary.slots.slice(0, secondary.max).filter(Boolean).length : 0;
+    $('chestPrimarySummary').textContent = `${pUsed} / ${primaryChest.capacity} slot`;
+    $('chestSecondarySummary').textContent = secondary ? `${sUsed} / ${secondary.max} slot` : '0 / 0';
+
+    const roNote = $('chestPrimaryReadonlyNote');
+    if (primaryChest.readOnly) {
+      roNote.textContent = primaryChest.readOnlyReason || 'Sola lettura';
+      roNote.classList.remove('hidden');
+    } else {
+      roNote.classList.add('hidden');
+    }
+
+    $('chestWhatHereBtn').disabled = !!primaryChest.readOnly;
+    $('chestSortBtn').disabled = !!primaryChest.readOnly;
+    $('chestDepositMatchingBtn').disabled = !!primaryChest.readOnly || !secondary || !!secondary.readOnly;
+    $('chestSecondarySortBtn').disabled = !secondary || !!secondary.readOnly;
+    $('chestUndoMoveBtn').disabled = !state.lastInvSnapshot;
+
+    // Filtri
+    const pFilter = (state.chestUI.primaryFilter || '').trim().toLowerCase();
+    const sFilter = (state.chestUI.secondaryFilter || '').trim().toLowerCase();
+
+    const pGrid = $('chestPrimaryGrid');
+    pGrid.innerHTML = '';
+    for (let i = 0; i < primaryChest.capacity; i++) {
+      const slot = primaryChest.slots[i] || null;
+      const matches = !!(pFilter && slot && ((slot.label || '').toLowerCase().includes(pFilter) || String(slot.itemId || '').toLowerCase().includes(pFilter) || (orgCategoryById.get(getItemOrgCategory(slot))?.label || '').toLowerCase().includes(pFilter)));
+      const btn = buildSlotButton(slot, i, {
+        pane: 'primary',
+        sourceKey: 'chest-primary',
+        ref: primaryChest.id,
+        otherRef: secondary ? secondary.id : null,
+        readOnly: !!primaryChest.readOnly,
+        isSelected: state.chestUI.selectedPane === 'primary' && state.chestUI.selectedSlot === i,
+        highlightMatch: matches,
+      });
+      if (pFilter && slot && !matches) btn.style.opacity = '0.32';
+      pGrid.appendChild(btn);
+    }
+
+    const sGrid = $('chestSecondaryGrid');
+    sGrid.innerHTML = '';
+    if (secondary) {
+      for (let i = 0; i < secondary.max; i++) {
+        const slot = secondary.slots[i] || null;
+        const matches = !!(sFilter && slot && ((slot.label || '').toLowerCase().includes(sFilter) || String(slot.itemId || '').toLowerCase().includes(sFilter) || (orgCategoryById.get(getItemOrgCategory(slot))?.label || '').toLowerCase().includes(sFilter)));
+        const btn = buildSlotButton(slot, i, {
+          pane: 'secondary',
+          sourceKey: 'chest-secondary',
+          ref: secondary.id,
+          otherRef: primaryChest.id,
+          readOnly: !!secondary.readOnly,
+          isSelected: state.chestUI.selectedPane === 'secondary' && state.chestUI.selectedSlot === i,
+          highlightMatch: matches,
+        });
+        if (sFilter && slot && !matches) btn.style.opacity = '0.32';
+        sGrid.appendChild(btn);
+      }
+    }
+
+    // Selected slot bar & mid arrows
+    const selPane = state.chestUI.selectedPane;
+    const selIdx = state.chestUI.selectedSlot;
+    const selCont = selPane === 'primary' ? getContainerObj(primaryChest.id) : (selPane === 'secondary' ? secondary : null);
+    const selItem = (selCont && selIdx >= 0 && selIdx < selCont.max) ? selCont.slots[selIdx] : null;
+
+    $('chestMoveRightBtn').disabled = !(selPane === 'primary' && selItem && !primaryChest.readOnly && secondary && !secondary.readOnly);
+    $('chestMoveLeftBtn').disabled = !(selPane === 'secondary' && selItem && secondary && !secondary.readOnly && !primaryChest.readOnly);
+
+    const infoEl = $('chestSelectedInfo');
+    const actEl = $('chestSelectedActions');
+    actEl.innerHTML = '';
+    if (!selItem || !selCont) {
+      infoEl.innerHTML = 'Clicca un oggetto per selezionarlo, <strong>doppio clic</strong> (o <strong>Shift+clic</strong>) per spostarlo subito dall\'altro lato, oppure <strong>trascina</strong> gli slot per spostarli, impilarli o scambiarli.';
+    } else {
+      const catMeta = orgCategoryById.get(getItemOrgCategory(selItem));
+      infoEl.innerHTML = `<strong>${selItem.label}</strong> <span class="muted mono" style="font-size:14px">[${selCont.label} · slot ${selIdx + 1}]</span> ${catMeta ? `<span class="pill-badge" style="margin-left:4px">${catMeta.icon} ${catMeta.label}</span>` : ''}`;
+
+      const otherRef = selPane === 'primary' ? (secondary ? secondary.id : null) : primaryChest.id;
+      const otherObj = otherRef ? getContainerObj(otherRef) : null;
+      if (otherObj && !selCont.readOnly && !otherObj.readOnly) {
+        const mvBtn = document.createElement('button');
+        mvBtn.type = 'button';
+        mvBtn.className = 'btn btn-primary';
+        mvBtn.style.padding = '3px 9px';
+        mvBtn.style.minHeight = '29px';
+        mvBtn.textContent = selPane === 'primary' ? `Sposta in ${otherObj.label} →` : `← Sposta in ${otherObj.label}`;
+        mvBtn.addEventListener('click', () => {
+          quickTransferSlot(selCont.id, selIdx, otherObj.id);
+          renderChestModal();
+          renderInspector();
+        });
+        actEl.appendChild(mvBtn);
+      }
+
+      if (selItem.canStack && !selCont.readOnly) {
+        const qWrap = document.createElement('div');
+        qWrap.className = 'bp-qty-inline';
+        const qLbl = document.createElement('span');
+        qLbl.className = 'muted';
+        qLbl.style.fontSize = '15px';
+        qLbl.textContent = 'Qtà:';
+        qWrap.appendChild(qLbl);
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = '1';
+        inp.max = '9999';
+        inp.value = String(selItem.stack);
+        inp.addEventListener('change', () => {
+          const v = Math.max(1, Math.min(9999, parseInt(inp.value, 10) || 1));
+          if (v !== selItem.stack) {
+            saveInvSnapshot(`quantità di "${selItem.label}"`);
+            selItem.stack = v;
+            selItem.modified = true;
+            if (selItem.existingNode) selItem.patchOnly = true;
+            markContainerDirty(selCont);
+            renderChestModal();
+          }
+        });
+        qWrap.appendChild(inp);
+        actEl.appendChild(qWrap);
+      }
+
+      if (selItem.canQuality && !selCont.readOnly) {
+        const qSel = document.createElement('select');
+        qSel.style.width = 'auto';
+        qSel.style.padding = '3px 6px';
+        [0, 1, 2, 4].forEach(qv => {
+          const opt = document.createElement('option');
+          opt.value = String(qv);
+          opt.textContent = qv === 0 ? 'Normale' : `★ ${QUALITY_LABELS[qv]}`;
+          if (qv === (selItem.quality || 0)) opt.selected = true;
+          qSel.appendChild(opt);
+        });
+        qSel.addEventListener('change', () => {
+          saveInvSnapshot(`qualità di "${selItem.label}"`);
+          selItem.quality = parseInt(qSel.value, 10) || 0;
+          selItem.modified = true;
+          if (selItem.existingNode) selItem.patchOnly = true;
+          markContainerDirty(selCont);
+          renderChestModal();
+        });
+        actEl.appendChild(qSel);
+      }
+
+      if (!selCont.readOnly) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger';
+        delBtn.style.padding = '3px 9px';
+        delBtn.style.minHeight = '29px';
+        delBtn.textContent = 'Elimina';
+        delBtn.addEventListener('click', () => {
+          saveInvSnapshot(`rimozione di "${selItem.label}"`);
+          selCont.slots[selIdx] = null;
+          markContainerDirty(selCont);
+          state.chestUI.selectedSlot = -1;
+          renderChestModal();
+          renderInspector();
+        });
+        actEl.appendChild(delBtn);
+      }
+    }
+  }
+
+  function openChestModal(chestId = null) {
+    if (chestId && state.chestMap.has(chestId)) {
+      state.chestUI.primaryChestId = chestId;
+    } else if (!state.chestUI.primaryChestId && state.chests.length) {
+      state.chestUI.primaryChestId = state.chests[0].id;
+    }
+    state.chestUI.selectedPane = null;
+    state.chestUI.selectedSlot = -1;
+    renderChestModal();
+    $('chestModal').classList.remove('hidden');
+  }
+
+  /* ---- "COSA VUOI METTERE QUI?" ---- */
+  function collectSourceContainers(targetChest, fromChests, fromBackpack) {
+    const list = [];
+    if (fromBackpack) {
+      list.push(getContainerObj('backpack'));
+    }
+    if (fromChests) {
+      for (const c of state.chests) {
+        if (c.id === targetChest.id || c.readOnly) continue;
+        list.push(getContainerObj(c.id));
+      }
+    }
+    return list.filter(Boolean);
+  }
+
+  function computeCategoryCounts(targetChest, fromChests, fromBackpack) {
+    const counts = new Map();
+    for (const cat of ITEM_ORG_CATEGORIES) counts.set(cat.id, { stacks: 0, items: 0, sources: new Set() });
+    const sources = collectSourceContainers(targetChest, fromChests, fromBackpack);
+    for (const src of sources) {
+      for (let i = 0; i < src.max; i++) {
+        const s = src.slots[i];
+        if (!s) continue;
+        const cid = getItemOrgCategory(s);
+        const rec = counts.get(cid) || counts.get('other');
+        rec.stacks += 1;
+        rec.items += s.canStack ? (s.stack || 1) : 1;
+        rec.sources.add(src.id);
+      }
+    }
+    return counts;
+  }
+
+  function simulateCategoryGather(targetChest, selectedCats, fromChests, fromBackpack, autoStack) {
+    const simSlots = targetChest.slots.slice(0, targetChest.capacity).map(s => s ? { ...s } : null);
+    const simDst = { max: targetChest.capacity, slots: simSlots };
+    const sources = collectSourceContainers(targetChest, fromChests, fromBackpack);
+
+    let totalCandidateStacks = 0;
+    let totalCandidateItems = 0;
+    let movedItems = 0;
+    let leftoverItems = 0;
+    let sourceCount = 0;
+
+    for (const src of sources) {
+      let touchedThisSource = false;
+      for (let i = 0; i < src.max; i++) {
+        const s = src.slots[i];
+        if (!s) continue;
+        if (!selectedCats.has(getItemOrgCategory(s))) continue;
+        touchedThisSource = true;
+        totalCandidateStacks++;
+        const qty = s.canStack ? (s.stack || 1) : 1;
+        totalCandidateItems += qty;
+        const res = tryPlaceItemIntoContainer({ ...s }, simDst, autoStack, false);
+        movedItems += res.movedQty;
+        leftoverItems += res.remainingQty;
+      }
+      if (touchedThisSource) sourceCount++;
+    }
+
+    return { totalCandidateStacks, totalCandidateItems, movedItems, leftoverItems, sourceCount };
+  }
+
+  function renderChestOrganizeModal() {
+    const target = state.chestMap.get(state.chestUI.primaryChestId);
+    if (!target) return;
+    const freeSlots = target.slots.slice(0, target.capacity).filter(s => !s).length;
+    $('chestOrgTargetName').textContent = `${target.label} — ${target.locLabel} (${target.x},${target.y})`;
+    $('chestOrgTargetFree').textContent = `· ${freeSlots} slot liberi su ${target.capacity}`;
+
+    $('chestOrgFromChests').checked = !!state.chestUI.orgFromChests;
+    $('chestOrgFromBackpack').checked = !!state.chestUI.orgFromBackpack;
+    $('chestOrgAutoStack').checked = !!state.chestUI.orgAutoStack;
+
+    const counts = computeCategoryCounts(target, state.chestUI.orgFromChests, state.chestUI.orgFromBackpack);
+    const grid = $('chestOrgCatGrid');
+    grid.innerHTML = '';
+
+    for (const cat of ITEM_ORG_CATEGORIES) {
+      const rec = counts.get(cat.id) || { stacks: 0, items: 0 };
+      const checked = state.chestUI.orgSelectedCats.has(cat.id);
+      const card = document.createElement('label');
+      card.className = `org-cat-card${checked ? ' is-checked' : ''}${rec.stacks === 0 ? ' is-empty' : ''}`;
+      card.innerHTML = `
+        <input type="checkbox" ${checked ? 'checked' : ''} />
+        <span class="org-cat-ico">${cat.icon}</span>
+        <span class="org-cat-info">
+          <span class="org-cat-name">${cat.label}</span>
+          <span class="org-cat-count">${rec.stacks > 0 ? `${rec.stacks} stack · ${rec.items} ogg.` : 'Nessuno fuori da qui'}</span>
+          ${cat.warn ? `<span class="org-warn-tag">⚠ ${cat.warn}</span>` : ''}
+        </span>
+      `;
+      const cb = card.querySelector('input');
+      cb.addEventListener('change', () => {
+        if (cb.checked) state.chestUI.orgSelectedCats.add(cat.id);
+        else state.chestUI.orgSelectedCats.delete(cat.id);
+        renderChestOrganizeModal();
+      });
+      grid.appendChild(card);
+    }
+
+    const preview = $('chestOrgPreview');
+    const applyBtn = $('chestOrgApplyBtn');
+    const sel = state.chestUI.orgSelectedCats;
+    if (!sel.size) {
+      preview.className = 'org-summary-box';
+      preview.textContent = 'Seleziona almeno una categoria qui sopra per vedere quanti oggetti verranno spostati in questa cassa.';
+      applyBtn.disabled = true;
+      return;
+    }
+
+    if (!state.chestUI.orgFromChests && !state.chestUI.orgFromBackpack) {
+      preview.className = 'org-summary-box tone-warn';
+      preview.textContent = 'Seleziona almeno una provenienza ("tutte le altre casse" o "mio zaino").';
+      applyBtn.disabled = true;
+      return;
+    }
+
+    const sim = simulateCategoryGather(target, sel, state.chestUI.orgFromChests, state.chestUI.orgFromBackpack, state.chestUI.orgAutoStack);
+    const chosenLabels = Array.from(sel).map(id => orgCategoryById.get(id)?.label || id).join(', ');
+    if (sim.totalCandidateItems === 0) {
+      preview.className = 'org-summary-box';
+      preview.innerHTML = `Nessun oggetto trovato per <strong>${chosenLabels}</strong> nelle origini selezionate.`;
+      applyBtn.disabled = true;
+      return;
+    }
+
+    if (sim.leftoverItems > 0) {
+      preview.className = 'org-summary-box tone-warn';
+      preview.innerHTML = `Categorie: <strong>${chosenLabels}</strong>.<br/>Verranno spostati <strong>${sim.movedItems} oggetti</strong> da ${sim.sourceCount} ${sim.sourceCount === 1 ? 'contenitore' : 'contenitori'}. <strong>Attenzione:</strong> ${sim.leftoverItems} oggetti resteranno dove sono perché la cassa è piena.`;
+    } else {
+      preview.className = 'org-summary-box';
+      preview.innerHTML = `Categorie: <strong>${chosenLabels}</strong>.<br/>Pronti da spostare: <strong>${sim.movedItems} oggetti</strong> (${sim.totalCandidateStacks} stack) da ${sim.sourceCount} ${sim.sourceCount === 1 ? 'contenitore' : 'contenitori'} — entreranno tutti qui!`;
+    }
+    applyBtn.disabled = sim.movedItems === 0;
+  }
+
+  function openChestOrganizeModal(chestId = null) {
+    if (chestId && state.chestMap.has(chestId)) {
+      state.chestUI.primaryChestId = chestId;
+    }
+    const target = state.chestMap.get(state.chestUI.primaryChestId);
+    if (!target || target.readOnly) {
+      showBanner('Questa cassa è protetta (sola lettura) e non può essere riorganizzata.', 'error');
+      return;
+    }
+    renderChestOrganizeModal();
+    $('chestOrganizeModal').classList.remove('hidden');
+  }
+
+  function executeCategoryGather() {
+    const target = state.chestMap.get(state.chestUI.primaryChestId);
+    const sel = state.chestUI.orgSelectedCats;
+    if (!target || target.readOnly || !sel.size) return;
+
+    const sources = collectSourceContainers(target, state.chestUI.orgFromChests, state.chestUI.orgFromBackpack);
+    if (!sources.length) return;
+
+    const chosenLabels = Array.from(sel).map(id => orgCategoryById.get(id)?.label || id).join(', ');
+    saveInvSnapshot(`raccolta "${chosenLabels}" in ${target.label}`);
+
+    const dst = getContainerObj(target.id);
+    let movedItems = 0;
+    let movedStacks = 0;
+    let leftoverItems = 0;
+    let affectedSources = 0;
+
+    for (const src of sources) {
+      let srcDirty = false;
+      for (let i = 0; i < src.max; i++) {
+        const s = src.slots[i];
+        if (!s) continue;
+        if (!sel.has(getItemOrgCategory(s))) continue;
+
+        const res = tryPlaceItemIntoContainer(s, dst, state.chestUI.orgAutoStack, false);
+        if (res.movedQty > 0) {
+          srcDirty = true;
+          movedItems += res.movedQty;
+          if (res.remainingQty <= 0) {
+            src.slots[i] = null;
+            movedStacks++;
+          } else {
+            s.stack = res.remainingQty;
+            s.modified = true;
+            if (s.existingNode) s.patchOnly = true;
+          }
+        }
+        leftoverItems += res.remainingQty;
+      }
+      if (srcDirty) {
+        markContainerDirty(src);
+        affectedSources++;
+      }
+    }
+
+    if (movedItems > 0) {
+      markContainerDirty(dst);
+      if (state.chestUI.orgAutoStack) {
+        // Piccola compattazione/ordinamento della cassa di destinazione senza aggiungere un altro snapshot
+        const sortedItems = [];
+        for (let i = 0; i < dst.max; i++) {
+          if (dst.slots[i]) sortedItems.push(dst.slots[i]);
+        }
+        sortedItems.sort((a, b) => {
+          const catA = orgCategoryById.get(getItemOrgCategory(a))?.order ?? 99;
+          const catB = orgCategoryById.get(getItemOrgCategory(b))?.order ?? 99;
+          if (catA !== catB) return catA - catB;
+          return (a.label || '').localeCompare(b.label || '', 'it');
+        });
+        while (sortedItems.length < dst.max) sortedItems.push(null);
+        for (let i = 0; i < dst.max; i++) dst.slots[i] = sortedItems[i];
+      }
+    } else {
+      state.lastInvSnapshot = null;
+    }
+
+    $('chestOrganizeModal').classList.add('hidden');
+    state.chestUI.selectedPane = null;
+    state.chestUI.selectedSlot = -1;
+    renderChestModal();
+    renderInspector();
+    if (!$('backpackModal').classList.contains('hidden')) renderBackpackModal();
+
+    if (movedItems > 0) {
+      const extra = leftoverItems > 0 ? ` (${leftoverItems} rimasti perché la cassa è piena)` : '';
+      showBanner(`Spostati ${movedItems} oggetti (${movedStacks} stack) di [${chosenLabels}] da ${affectedSources} ${affectedSources === 1 ? 'contenitore' : 'contenitori'} in ${target.label}${extra}.`, 'success');
+    } else {
+      showBanner('Nessun oggetto spostato (cassa piena o nessun oggetto corrispondente).', 'info');
+    }
+  }
+
+  // Event listeners casse & zaino extra
+  $('chestsBtn').addEventListener('click', () => openChestModal());
+  $('chestModalClose').addEventListener('click', () => $('chestModal').classList.add('hidden'));
+  $('chestModalCloseTop').addEventListener('click', () => $('chestModal').classList.add('hidden'));
+  $('chestModal').addEventListener('click', e => {
+    if (e.target === $('chestModal')) $('chestModal').classList.add('hidden');
+  });
+
+  $('chestPrimarySelect').addEventListener('change', e => {
+    state.chestUI.primaryChestId = e.target.value;
+    state.chestUI.selectedPane = null;
+    state.chestUI.selectedSlot = -1;
+    renderChestModal();
+  });
+  $('chestSecondarySelect').addEventListener('change', e => {
+    state.chestUI.secondaryTarget = e.target.value;
+    state.chestUI.selectedPane = null;
+    state.chestUI.selectedSlot = -1;
+    renderChestModal();
+  });
+  $('chestFilterInput').addEventListener('input', e => {
+    state.chestUI.primaryFilter = e.target.value;
+    renderChestModal();
+  });
+  $('chestSecondaryFilterInput').addEventListener('input', e => {
+    state.chestUI.secondaryFilter = e.target.value;
+    renderChestModal();
+  });
+  $('chestMoveRightBtn').addEventListener('click', () => {
+    if (state.chestUI.selectedPane === 'primary' && state.chestUI.selectedSlot >= 0) {
+      quickTransferSlot(state.chestUI.primaryChestId, state.chestUI.selectedSlot, state.chestUI.secondaryTarget);
+      state.chestUI.selectedSlot = -1;
+      renderChestModal();
+      renderInspector();
+    }
+  });
+  $('chestMoveLeftBtn').addEventListener('click', () => {
+    if (state.chestUI.selectedPane === 'secondary' && state.chestUI.selectedSlot >= 0) {
+      quickTransferSlot(state.chestUI.secondaryTarget, state.chestUI.selectedSlot, state.chestUI.primaryChestId);
+      state.chestUI.selectedSlot = -1;
+      renderChestModal();
+      renderInspector();
+    }
+  });
+  $('chestWhatHereBtn').addEventListener('click', () => openChestOrganizeModal());
+  $('chestSortBtn').addEventListener('click', () => sortAndStackContainer(state.chestUI.primaryChestId));
+  $('chestSecondarySortBtn').addEventListener('click', () => sortAndStackContainer(state.chestUI.secondaryTarget));
+  $('chestDepositMatchingBtn').addEventListener('click', () => depositMatchingInto(state.chestUI.secondaryTarget, state.chestUI.primaryChestId));
+  $('chestUndoMoveBtn').addEventListener('click', undoLastInvAction);
+
+  $('bpSortStackBtn').addEventListener('click', () => sortAndStackContainer('backpack'));
+  $('bpOpenChestsBtn').addEventListener('click', () => {
+    $('backpackModal').classList.add('hidden');
+    openChestModal();
+  });
+
+  // Event listeners "Cosa vuoi mettere qui?"
+  $('chestOrgCloseTop').addEventListener('click', () => $('chestOrganizeModal').classList.add('hidden'));
+  $('chestOrgCancelBtn').addEventListener('click', () => $('chestOrganizeModal').classList.add('hidden'));
+  $('chestOrganizeModal').addEventListener('click', e => {
+    if (e.target === $('chestOrganizeModal')) $('chestOrganizeModal').classList.add('hidden');
+  });
+  $('chestOrgClearBtn').addEventListener('click', () => {
+    state.chestUI.orgSelectedCats.clear();
+    renderChestOrganizeModal();
+  });
+  $('chestOrgFromChests').addEventListener('change', e => {
+    state.chestUI.orgFromChests = e.target.checked;
+    renderChestOrganizeModal();
+  });
+  $('chestOrgFromBackpack').addEventListener('change', e => {
+    state.chestUI.orgFromBackpack = e.target.checked;
+    renderChestOrganizeModal();
+  });
+  $('chestOrgAutoStack').addEventListener('change', e => {
+    state.chestUI.orgAutoStack = e.target.checked;
+    renderChestOrganizeModal();
+  });
+  $('chestOrgApplyBtn').addEventListener('click', executeCategoryGather);
 
   // Init
   preloadCoreAssets();
