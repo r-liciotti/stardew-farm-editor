@@ -24,6 +24,7 @@ class PairingReceiver : BroadcastReceiver() {
         val code = results.getCharSequence(PairingService.KEY_PAIRING_CODE)?.toString()?.trim() ?: return
         val host = intent.getStringExtra(PairingService.EXTRA_HOST) ?: "127.0.0.1"
         val port = intent.getIntExtra(PairingService.EXTRA_PORT, -1)
+        AppLogger.log("PAIR_RCV", "Codice ricevuto da notifica per $host:$port (lunghezza=${code.length})")
         if (port <= 0) return
 
         val pendingResult = goAsync()
@@ -52,12 +53,18 @@ class PairingReceiver : BroadcastReceiver() {
 
                 try {
                     NotificationManagerCompat.from(context).notify(RESULT_NOTIF_ID, notif)
-                } catch (_: SecurityException) {
+                } catch (se: SecurityException) {
+                    AppLogger.logError("PAIR_RCV", "Permesso notifiche mancante", se)
                 }
 
-                context.startService(
-                    Intent(context, PairingService::class.java).setAction(PairingService.ACTION_STOP)
-                )
+                // IMPORTANTE: usa stopService (MAI startService dal background su Android 12+!)
+                try {
+                    context.applicationContext.stopService(Intent(context.applicationContext, PairingService::class.java))
+                } catch (e: Exception) {
+                    AppLogger.logError("PAIR_RCV", "stopService errore", e)
+                }
+            } catch (t: Throwable) {
+                AppLogger.logError("PAIR_RCV", "Errore inatteso nel pairing da notifica", t)
             } finally {
                 pendingResult.finish()
             }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.2.4)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.2.5)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1413,7 +1413,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1>Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.2.4</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.2.5</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -2166,6 +2166,10 @@
       ⚠️ <strong>Stardew Valley sembra ancora aperto in background.</strong> Chiudi completamente il gioco dalle app recenti prima di sovrascrivere un salvataggio!
     </div>
 
+    <div id="androidCrashBanner" class="hidden error-box">
+      💥 <strong>L'app ha registrato un crash nella sessione precedente.</strong> Premi <strong>📋 Copia log</strong> qui sotto e incollali in chat per risolverlo subito!
+    </div>
+
     <div id="androidErrorBox" class="hidden error-box"></div>
 
     <div id="androidSetupGuide" class="note-box" style="font-size:15px">
@@ -2179,12 +2183,32 @@
     </div>
 
     <details id="androidManualPairDetails">
-      <summary style="cursor:pointer; font-size:15px; font-weight:700; color:var(--study-muted)">Abbinamento manuale (se la notifica non appare)</summary>
-      <div class="android-manual-pair" style="margin-top:6px">
-        <input id="androidPairPortInput" type="number" placeholder="Porta (es. 38421)" />
-        <input id="androidPairCodeInput" type="text" maxlength="8" placeholder="Codice 6 cifre" />
-        <button id="androidManualPairBtn" type="button" class="btn btn-primary">Abbina ora</button>
-        <button id="androidOpenDevBtn" type="button" class="btn">Apri Debug wireless</button>
+      <summary style="cursor:pointer; font-size:15px; font-weight:700; color:var(--study-muted)">Abbinamento &amp; Connessione manuale (se mDNS / notifica non funziona)</summary>
+      <div class="stack" style="gap:6px; margin-top:6px">
+        <div class="android-manual-pair">
+          <span class="muted" style="font-size:14px; font-weight:700; width:100%">1) Abbinamento manuale (porta + codice da «Abbina con codice»):</span>
+          <input id="androidPairPortInput" type="number" placeholder="Porta abbin." />
+          <input id="androidPairCodeInput" type="text" maxlength="8" placeholder="Codice 6 cifre" />
+          <button id="androidManualPairBtn" type="button" class="btn btn-primary">Abbina</button>
+          <button id="androidOpenDevBtn" type="button" class="btn">Apri Debug wireless</button>
+        </div>
+        <div class="android-manual-pair">
+          <span class="muted" style="font-size:14px; font-weight:700; width:100%">2) Connessione diretta con porta (da «Indirizzo IP e porta» in Debug wireless):</span>
+          <input id="androidConnectPortInput" type="number" placeholder="Porta (es. 37421)" />
+          <button id="androidManualConnectBtn" type="button" class="btn btn-primary">Connetti porta</button>
+        </div>
+      </div>
+    </details>
+
+    <details id="androidLogsDetails">
+      <summary style="cursor:pointer; font-size:15px; font-weight:700; color:var(--study-muted)">📋 Log &amp; Diagnostica (per segnalare errori o crash)</summary>
+      <div class="stack" style="gap:6px; margin-top:6px">
+        <div class="row-wrap" style="gap:6px">
+          <button id="androidCopyLogsBtn" type="button" class="btn btn-primary" style="padding:3px 10px">📋 Copia log</button>
+          <button id="androidRefreshLogsBtn" type="button" class="btn" style="padding:3px 10px">↻ Aggiorna log</button>
+          <button id="androidClearLogsBtn" type="button" class="btn btn-danger" style="padding:3px 10px">Pulisci</button>
+        </div>
+        <pre id="androidLogsPre" class="custom-scroll" style="margin:0; padding:8px; max-height:200px; overflow:auto; font-size:12px; line-height:1.25; white-space:pre-wrap; word-break:break-all; background:var(--study-paper-inset); border:2px solid var(--study-rule); border-radius:2px; font-family:var(--font-mono)"></pre>
       </div>
     </details>
 
@@ -2245,7 +2269,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.2.4';
+  const APP_VERSION = 'v2.2.5';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -8356,18 +8380,21 @@
 
     autoBadge.classList.toggle('hidden', !st.hasSecureSettings);
     warnGame.classList.toggle('hidden', !st.gameRunning);
+    $('androidCrashBanner').classList.toggle('hidden', !st.hasLastCrash);
     guide.classList.toggle('hidden', !!st.connected);
     const diagEl = $('androidDiagLine');
     if (diagEl) {
       const parts = [
         `ADB: ${st.adbConnected ? 'ON' : 'OFF'}`,
         `Wi-Fi: ${st.wifiConnected ? 'ON' : 'OFF'}`,
-        `Debug wireless: ${st.wirelessDebuggingOn ? 'ON' : 'OFF'}`,
+        `IP: ${st.localIp || '?'}`,
+        `SDK: ${st.androidSdk || '?'}`,
       ];
       if (st.saveRoot) parts.push(`Cartella: ${st.saveRoot}`);
       diagEl.textContent = parts.join(' · ');
     }
     if (st.lastError && !st.connected) showAndroidError(st.lastError);
+    refreshAndroidLogsBox();
 
     const listEl = $('androidSavesList');
     const saves = state.androidSaves || [];
@@ -8442,6 +8469,16 @@
     }
   }
 
+  function refreshAndroidLogsBox() {
+    if (!hasAndroidBridge()) return;
+    const pre = $('androidLogsPre');
+    if (!pre) return;
+    try {
+      pre.textContent = window.StardewAndroid.getLogs() || '(Nessun log)';
+      pre.scrollTop = pre.scrollHeight;
+    } catch (_) {}
+  }
+
   function startAndroidChunkedOverwrite() {
     if (!hasAndroidBridge() || !state.androidFolderName || !lastExport.xml) return;
     clearExportError();
@@ -8482,6 +8519,7 @@
       $('androidConnectBtn').disabled = false;
       $('androidConnectBtn').textContent = '⚡ Avvia e trova salvataggi';
       $('androidManualPairBtn').disabled = false;
+      $('androidManualConnectBtn').disabled = false;
       if (payload.ok) {
         showAndroidError('');
         showBanner('Accesso ai salvataggi Android connesso!', 'success');
@@ -8612,6 +8650,30 @@
       window.StardewAndroid.pairManualAsync(port, code);
     });
     $('androidOpenDevBtn').addEventListener('click', () => window.StardewAndroid.openWirelessSettings());
+    $('androidManualConnectBtn').addEventListener('click', () => {
+      const port = parseInt($('androidConnectPortInput').value, 10);
+      if (!port || port < 1024 || port > 65535) {
+        showAndroidError('Inserisci la porta (5 cifre) mostrata sotto «Indirizzo IP e porta» nella schermata Debug wireless.');
+        return;
+      }
+      showAndroidError('');
+      $('androidManualConnectBtn').disabled = true;
+      window.StardewAndroid.connectManualAsync(port);
+    });
+    $('androidCopyLogsBtn').addEventListener('click', () => {
+      refreshAndroidLogsBox();
+      if (window.StardewAndroid.copyLogsToClipboard()) {
+        showBanner('Log copiati negli appunti! Incollali in chat per la diagnosi.', 'success');
+      }
+    });
+    $('androidRefreshLogsBtn').addEventListener('click', refreshAndroidLogsBox);
+    $('androidClearLogsBtn').addEventListener('click', () => {
+      window.StardewAndroid.clearLogs();
+      refreshAndroidLogsBox();
+    });
+    $('androidLogsDetails').addEventListener('toggle', e => {
+      if (e.target.open) refreshAndroidLogsBox();
+    });
     $('androidManualPickerBtn').addEventListener('click', () => {
       $('androidSavesModal').classList.add('hidden');
       $('fileInput').click();

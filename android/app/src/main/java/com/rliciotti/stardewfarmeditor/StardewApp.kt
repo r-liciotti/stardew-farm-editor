@@ -13,6 +13,8 @@ class StardewApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppLogger.init(this)
+        AppLogger.installCrashHandler()
         createNotificationChannels()
     }
 

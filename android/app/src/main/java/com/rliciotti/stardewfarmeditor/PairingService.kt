@@ -29,13 +29,20 @@ class PairingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            AppLogger.log("PAIR_SVC", "Ricevuto ACTION_STOP")
             stopDiscovery()
             stopSelf()
             return START_NOT_STICKY
         }
 
-        startForegroundShort(buildSearchingNotification())
-        startDiscovery()
+        try {
+            AppLogger.log("PAIR_SVC", "Avvio PairingService in foreground")
+            startForegroundShort(buildSearchingNotification())
+            startDiscovery()
+        } catch (t: Throwable) {
+            AppLogger.logError("PAIR_SVC", "Errore avvio PairingService", t)
+            stopSelf()
+        }
         return START_NOT_STICKY
     }
 
@@ -50,13 +57,19 @@ class PairingService : Service() {
 
     private fun startDiscovery() {
         stopDiscovery()
-        pairingMdns = AdbMdns(this, AdbMdns.SERVICE_TYPE_TLS_PAIRING) { hostAddress, port ->
-            if (hostAddress != null && port > 0) {
-                val host = hostAddress.hostAddress ?: "127.0.0.1"
-                showCodeInputNotification(host, port)
+        try {
+            pairingMdns = AdbMdns(this, AdbMdns.SERVICE_TYPE_TLS_PAIRING) { hostAddress, port ->
+                AppLogger.log("PAIR_SVC", "mDNS pairing trovato: host=${hostAddress?.hostAddress}, port=$port")
+                if (hostAddress != null && port > 0) {
+                    val host = hostAddress.hostAddress ?: "127.0.0.1"
+                    showCodeInputNotification(host, port)
+                }
             }
+            pairingMdns?.start()
+            AppLogger.log("PAIR_SVC", "mDNS discovery avviata per _adb-tls-pairing._tcp")
+        } catch (t: Throwable) {
+            AppLogger.logError("PAIR_SVC", "Errore avvio mDNS pairing", t)
         }
-        pairingMdns?.start()
     }
 
     private fun stopDiscovery() {
@@ -84,46 +97,48 @@ class PairingService : Service() {
     }
 
     private fun showCodeInputNotification(host: String, port: Int) {
-        val remoteInput = RemoteInput.Builder(KEY_PAIRING_CODE)
-            .setLabel("Codice a 6 cifre")
-            .build()
-
-        val replyIntent = Intent(this, PairingReceiver::class.java).apply {
-            action = PairingReceiver.ACTION_SUBMIT_CODE
-            putExtra(EXTRA_HOST, host)
-            putExtra(EXTRA_PORT, port)
-        }
-        val mutableFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            PendingIntent.FLAG_MUTABLE
-        } else {
-            0
-        }
-        val replyPi = PendingIntent.getBroadcast(
-            this, 2, replyIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or mutableFlag
-        )
-
-        val action = NotificationCompat.Action.Builder(0, "Inserisci codice", replyPi)
-            .addRemoteInput(remoteInput)
-            .setAllowGeneratedReplies(false)
-            .build()
-
-        val notif = NotificationCompat.Builder(this, StardewApp.PAIRING_CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_app_mark)
-            .setContentTitle("Servizio di abbinamento trovato! (porta $port)")
-            .setContentText("Tocca «Inserisci codice» e digita le 6 cifre mostrate a schermo")
-            .setOngoing(true)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .addAction(action)
-            .build()
-
         try {
+            val remoteInput = RemoteInput.Builder(KEY_PAIRING_CODE)
+                .setLabel("Codice a 6 cifre")
+                .build()
+
+            val replyIntent = Intent(this, PairingReceiver::class.java).apply {
+                action = PairingReceiver.ACTION_SUBMIT_CODE
+                putExtra(EXTRA_HOST, host)
+                putExtra(EXTRA_PORT, port)
+            }
+            val mutableFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PendingIntent.FLAG_MUTABLE
+            } else {
+                0
+            }
+            val replyPi = PendingIntent.getBroadcast(
+                this, 2, replyIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or mutableFlag
+            )
+
+            val action = NotificationCompat.Action.Builder(0, "Inserisci codice", replyPi)
+                .addRemoteInput(remoteInput)
+                .setAllowGeneratedReplies(false)
+                .build()
+
+            val notif = NotificationCompat.Builder(this, StardewApp.PAIRING_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_app_mark)
+                .setContentTitle("Servizio di abbinamento trovato! (porta $port)")
+                .setContentText("Tocca «Inserisci codice» e digita le 6 cifre mostrate a schermo")
+                .setOngoing(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .addAction(action)
+                .build()
+
             NotificationManagerCompat.from(this).notify(NOTIF_ID, notif)
-        } catch (_: SecurityException) {
+        } catch (t: Throwable) {
+            AppLogger.logError("PAIR_SVC", "Errore notifica inserimento codice", t)
         }
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
+        AppLogger.log("PAIR_SVC", "shortService timeout raggiunto, arresto servizio")
         stopDiscovery()
         stopSelf()
     }

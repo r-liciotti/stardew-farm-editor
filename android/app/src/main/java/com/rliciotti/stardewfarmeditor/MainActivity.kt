@@ -2,6 +2,9 @@ package com.rliciotti.stardewfarmeditor
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -249,9 +252,46 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun stopPairing() {
             try {
-                startService(Intent(applicationContext, PairingService::class.java).setAction(PairingService.ACTION_STOP))
+                applicationContext.stopService(Intent(applicationContext, PairingService::class.java))
             } catch (_: Exception) {
             }
+        }
+
+        @JavascriptInterface
+        fun connectManualAsync(port: Int) {
+            ioScope.launch {
+                val res = AdbSaveRepository.connectManual(applicationContext, port)
+                emitToWeb("connectResult", res)
+                if (res.optBoolean("ok", false)) {
+                    val listRes = AdbSaveRepository.listSaves(applicationContext)
+                    emitToWeb("savesList", listRes)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getLogs(): String {
+            return AppLogger.getLogsText()
+        }
+
+        @JavascriptInterface
+        fun copyLogsToClipboard(): Boolean {
+            return try {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("StardewFarmEditor Logs", AppLogger.getLogsText()))
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "Log copiati negli appunti!", Toast.LENGTH_SHORT).show()
+                }
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun clearLogs() {
+            AppLogger.clear()
+            emitToWeb("status", AdbSaveRepository.buildStatusJson(applicationContext))
         }
 
         @JavascriptInterface

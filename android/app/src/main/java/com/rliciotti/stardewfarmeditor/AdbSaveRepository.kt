@@ -150,6 +150,26 @@ object AdbSaveRepository {
             put("gameRunning", gameRunning)
             put("saveRoot", activeSaveRoot ?: directRoot?.absolutePath ?: SAVE_ROOT_CANDIDATES.first())
             put("lastError", lastError)
+            put("hasLastCrash", AppLogger.hasCrashFlag())
+            put("localIp", getLocalWifiIpv4() ?: "127.0.0.1")
+        }
+    }
+
+    private fun getLocalWifiIpv4(): String? {
+        return try {
+            val ifaces = java.net.NetworkInterface.getNetworkInterfaces() ?: return null
+            for (iface in java.util.Collections.list(ifaces)) {
+                if (!iface.isUp || iface.isLoopback) continue
+                for (addr in java.util.Collections.list(iface.inetAddresses)) {
+                    if (addr is java.net.Inet4Address && !addr.isLoopbackAddress) {
+                        val ip = addr.hostAddress
+                        if (!ip.isNullOrBlank()) return ip
+                    }
+                }
+            }
+            null
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -159,33 +179,114 @@ object AdbSaveRepository {
 
     fun pairAndConnect(context: Context, host: String, port: Int, code: String): JSONObject {
         lastError = ""
+        val cleanCode = code.trim().replace(" ", "")
+        AppLogger.log("ADB", "pairAndConnect avviato: host=$host port=$port codeLen=${cleanCode.length}")
         return try {
             val mgr = AdbConnectionManager.getInstance(context)
-            val cleanCode = code.trim().replace(" ", "")
-            val ok = mgr.pair(host, port, cleanCode)
-            if (!ok) {
-                lastError = "Abbinamento rifiutato. Controlla il codice a 6 cifre e riprova."
-                return JSONObject().put("ok", false).put("error", lastError)
+            var pairedOk = false
+            var lastPairEx: Throwable? = null
+
+            val hostsToTry = linkedSetOf(host, "127.0.0.1")
+            getLocalWifiIpv4()?.let { hostsToTry.add(it) }
+
+            for (h in hostsToTry) {
+                try {
+                    AppLogger.log("ADB", "Tentativo pair($h, $port, ***)...")
+                    if (mgr.pair(h, port, cleanCode)) {
+                        pairedOk = true
+                        AppLogger.log("ADB", "pair() riuscito su $h:$port!")
+                        break
+                    }
+                } catch (t: Throwable) {
+                    lastPairEx = t
+                    AppLogger.logError("ADB", "pair($h, $port) fallito", t)
+                }
             }
+
+            if (!pairedOk) {
+                val detail = lastPairEx?.let { "${it.javaClass.simpleName}: ${it.message}" } ?: "rifiutato"
+                lastError = "Abbinamento non riuscito ($detail). Controlla porta e codice a 6 cifre."
+                notifyStatus(context)
+                return JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
+            }
+
             setPaired(context, true)
             Thread.sleep(600)
             val conn = connectAdb(context)
             notifyStatus(context)
             conn
-        } catch (e: Exception) {
-            lastError = "Errore abbinamento: ${e.message ?: e.javaClass.simpleName}"
+        } catch (t: Throwable) {
+            AppLogger.logError("ADB", "Errore grave pairAndConnect", t)
+            lastError = "Errore abbinamento: ${t.javaClass.simpleName}: ${t.message}"
             notifyStatus(context)
-            JSONObject().put("ok", false).put("error", lastError)
+            JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
+        }
+    }
+
+    fun connectManual(context: Context, port: Int): JSONObject {
+        lastError = ""
+        AppLogger.log("ADB", "connectManual avviato su porta $port")
+        return try {
+            val mgr = AdbConnectionManager.getInstance(context)
+            if (mgr.isConnected) {
+                try { mgr.disconnect() } catch (_: Exception) {}
+            }
+            val hostsToTry = linkedSetOf("127.0.0.1")
+            getLocalWifiIpv4()?.let { hostsToTry.add(it) }
+
+            var connected = false
+            var lastEx: Throwable? = null
+            for (h in hostsToTry) {
+                try {
+                    AppLogger.log("ADB", "Tentativo connect($h, $port)...")
+                    if (mgr.connect(h, port) && mgr.isConnected) {
+                        connected = true
+                        AppLogger.log("ADB", "connect($h, $port) RIUSCITO!")
+                        break
+                    }
+                } catch (t: Throwable) {
+                    lastEx = t
+                    AppLogger.logError("ADB", "connect($h, $port) fallito", t)
+                }
+            }
+
+            if (!connected || !mgr.isConnected) {
+                val detail = lastEx?.let { "${it.javaClass.simpleName}: ${it.message}" } ?: "timeout o non autorizzato"
+                lastError = "Connessione manuale porta $port fallita ($detail). Verifica che la porta sia quella di «Indirizzo IP e porta» in Debug wireless e che il telefono sia abbinato."
+                notifyStatus(context)
+                return JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
+            }
+
+            setPaired(context, true)
+            if (!hasSecureSettingsPermission(context)) {
+                try {
+                    runShell(context, "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS")
+                    AppLogger.log("ADB", "WRITE_SECURE_SETTINGS concesso: ${hasSecureSettingsPermission(context)}")
+                } catch (e: Exception) {
+                    AppLogger.logError("ADB", "pm grant WRITE_SECURE_SETTINGS fallito", e)
+                }
+            }
+            activeSaveRoot = detectAdbSaveRoot(context)
+            AppLogger.log("ADB", "Cartella salvataggi rilevata: $activeSaveRoot")
+            notifyStatus(context)
+            JSONObject().put("ok", true).put("mode", "adb").put("status", buildStatusJson(context))
+        } catch (t: Throwable) {
+            AppLogger.logError("ADB", "Errore grave connectManual", t)
+            lastError = "Errore connessione manuale: ${t.javaClass.simpleName}: ${t.message}"
+            notifyStatus(context)
+            JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
         }
     }
 
     fun connectAdb(context: Context): JSONObject {
         lastError = ""
+        AppLogger.log("ADB", "connectAdb avviato (SDK=${Build.VERSION.SDK_INT}, wifi=${isWifiConnected(context)}, paired=${isPaired(context)}, adbWifiFlag=${isWirelessDebuggingEnabled(context)}, secureSettings=${hasSecureSettingsPermission(context)})")
         // Su Android <= 10 (API < 30) usa accesso diretto se ci sono già salvataggi veri leggibili
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             val direct = findDirectReadableRoot()
             if (direct != null) {
                 activeSaveRoot = direct.absolutePath
+                AppLogger.log("ADB", "Accesso diretto attivo: $activeSaveRoot")
                 notifyStatus(context)
                 return JSONObject().put("ok", true).put("mode", "direct").put("status", buildStatusJson(context))
             }
@@ -196,29 +297,37 @@ object AdbSaveRepository {
             if (!mgr.isConnected) {
                 if (!isWifiConnected(context)) {
                     lastError = "Attiva il Wi-Fi (anche un hotspot senza internet) per usare il Debug wireless."
+                    AppLogger.log("ADB", "Bloccato: Wi-Fi non connesso")
                     notifyStatus(context)
                     return JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
                 }
                 // Se abbiamo già WRITE_SECURE_SETTINGS, accende da solo il Debug wireless!
-                tryAutoEnableWirelessDebugging(context)
+                val autoToggled = tryAutoEnableWirelessDebugging(context)
+                AppLogger.log("ADB", "tryAutoEnableWirelessDebugging=$autoToggled")
 
                 var connected = false
+                var errTls: Throwable? = null
+                var errAuto: Throwable? = null
                 try {
-                    connected = mgr.connectTls(context, 5500)
-                } catch (_: Exception) {
-                    // fallback ad autoConnect (copre sia TLS sia TCP 5555)
+                    AppLogger.log("ADB", "Tentativo connectTls(6000ms)...")
+                    connected = mgr.connectTls(context, 6000)
+                    AppLogger.log("ADB", "connectTls risultato=$connected isConnected=${mgr.isConnected}")
+                } catch (t: Throwable) {
+                    errTls = t
+                    AppLogger.logError("ADB", "connectTls fallito", t)
                 }
-                if (!connected) {
+                if (!connected || !mgr.isConnected) {
                     try {
-                        connected = mgr.autoConnect(context, 4000)
-                    } catch (e: Exception) {
-                        lastError = buildFriendlyConnectError(context, e)
-                        notifyStatus(context)
-                        return JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
+                        AppLogger.log("ADB", "Tentativo autoConnect(4500ms)...")
+                        connected = mgr.autoConnect(context, 4500)
+                        AppLogger.log("ADB", "autoConnect risultato=$connected isConnected=${mgr.isConnected}")
+                    } catch (t: Throwable) {
+                        errAuto = t
+                        AppLogger.logError("ADB", "autoConnect fallito", t)
                     }
                 }
                 if (!connected || !mgr.isConnected) {
-                    lastError = buildFriendlyConnectError(context, null)
+                    lastError = buildFriendlyConnectError(context, errTls ?: errAuto)
                     notifyStatus(context)
                     return JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
                 }
@@ -227,31 +336,36 @@ object AdbSaveRepository {
             setPaired(context, true)
             // Auto-grant WRITE_SECURE_SETTINGS così ai prossimi avvii (anche dopo riavvio!) si riaccende da solo
             if (!hasSecureSettingsPermission(context)) {
-                runShell(context, "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS")
+                try {
+                    runShell(context, "pm grant ${context.packageName} android.permission.WRITE_SECURE_SETTINGS")
+                    AppLogger.log("ADB", "WRITE_SECURE_SETTINGS concesso: ${hasSecureSettingsPermission(context)}")
+                } catch (e: Exception) {
+                    AppLogger.logError("ADB", "pm grant fallito", e)
+                }
             }
             activeSaveRoot = detectAdbSaveRoot(context)
+            AppLogger.log("ADB", "Connesso! Cartella salvataggi: $activeSaveRoot")
             notifyStatus(context)
             JSONObject().put("ok", true).put("mode", "adb").put("status", buildStatusJson(context))
-        } catch (e: Exception) {
-            lastError = buildFriendlyConnectError(context, e)
+        } catch (t: Throwable) {
+            AppLogger.logError("ADB", "Errore grave connectAdb", t)
+            lastError = buildFriendlyConnectError(context, t)
             notifyStatus(context)
             JSONObject().put("ok", false).put("error", lastError).put("status", buildStatusJson(context))
         }
     }
 
-    private fun buildFriendlyConnectError(context: Context, e: Exception?): String {
-        val msg = e?.message ?: ""
+    private fun buildFriendlyConnectError(context: Context, e: Throwable?): String {
+        val raw = e?.let { "${it.javaClass.simpleName}: ${it.message}" } ?: "nessuna risposta"
         return when {
             !isWifiConnected(context) ->
                 "Collega il telefono a una rete Wi-Fi e riprova."
-            !isPaired(context) ->
-                "Primo avvio: premi «Configura accesso automatico» per abbinare il Debug wireless (una sola volta)."
-            !isWirelessDebuggingEnabled(context) ->
-                "Debug wireless spento: attivalo nelle Opzioni sviluppatore (spunta «Consenti sempre su questa rete») e premi Riprova."
-            msg.contains("Timed out", ignoreCase = true) ->
-                "Debug wireless non trovato. Assicurati che sia attivo nelle Opzioni sviluppatore e riprova."
+            raw.contains("PairingRequired", ignoreCase = true) || raw.contains("AuthenticationFailed", ignoreCase = true) ->
+                "Telefono non ancora abbinato con questa app ($raw). Fai prima l'abbinamento con il codice a 6 cifre."
+            raw.contains("Timed out", ignoreCase = true) ->
+                "Scoperta automatica mDNS scaduta ($raw). Se Debug wireless è già acceso, inserisci la porta di «Indirizzo IP e porta» nella sezione Connessione manuale qui sotto!"
             else ->
-                "Impossibile connettersi al Debug wireless${if (msg.isNotBlank()) " ($msg)" else ""}. Verifica che sia attivo o rifai l'abbinamento."
+                "Connessione Debug wireless fallita ($raw). Prova «Connessione manuale con porta» qui sotto oppure copia i log."
         }
     }
 
