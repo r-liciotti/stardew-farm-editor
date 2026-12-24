@@ -2,8 +2,8 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.2.6)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.3.0)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1399,6 +1399,369 @@
       #canvasWrap { height: 55vh; min-height: 340px; }
       .legend-pill { display: none; }
     }
+
+    /* =========================================================
+       MOBILE / APK TOUCH-FIRST UI (NATIVE APP LAYOUT)
+       ========================================================= */
+    .mobile-only { display: none !important; }
+    .mobile-sheet-head { display: none; }
+    #mobileSheetBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 8, 4, 0.55);
+      z-index: 60;
+      backdrop-filter: blur(1px);
+    }
+    #mobileBottomNav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 55;
+      display: none;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+      background: var(--study-wood);
+      border-top: 3px solid var(--study-wood-dark);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.38);
+    }
+    .mnav-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 50px;
+      padding: 4px 2px;
+      border: 2px solid transparent;
+      border-radius: 3px;
+      background: transparent;
+      color: #f8e4bc;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .mnav-btn .mnav-ico { font-size: 20px; line-height: 1; }
+    .mnav-btn.is-active {
+      background: var(--study-paper);
+      color: var(--study-ink);
+      border-color: var(--study-wood-dark);
+      box-shadow: inset 0 2px rgba(255, 255, 255, 0.45);
+    }
+    .mnav-badge {
+      position: absolute;
+      top: 2px;
+      right: 6px;
+      padding: 0 4px;
+      min-width: 16px;
+      border-radius: 8px;
+      background: var(--study-gold);
+      color: #311304;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 15px;
+      text-align: center;
+      border: 1px solid #311304;
+    }
+    .mobile-float-tool {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 12;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      min-height: 38px;
+      border: 2px solid var(--study-wood-dark);
+      border-radius: 4px;
+      background: rgba(255, 242, 211, 0.95);
+      color: #311304;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+    html[data-theme="dark"] .mobile-float-tool {
+      background: rgba(45, 33, 24, 0.95);
+      color: #f6e7c8;
+      border-color: var(--study-rule);
+    }
+    .mobile-move-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 2px solid #16a34a;
+      border-radius: 4px;
+      background: rgba(22, 42, 28, 0.94);
+      color: #f0fdf4;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .mobile-map-fab {
+      position: absolute;
+      right: 10px;
+      bottom: 46px;
+      z-index: 12;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mobile-fab-btn {
+      width: 42px;
+      height: 42px;
+      border: 2px solid var(--study-wood-dark);
+      border-radius: 4px;
+      background: rgba(255, 242, 211, 0.94);
+      color: #311304;
+      font-size: 20px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+    html[data-theme="dark"] .mobile-fab-btn {
+      background: rgba(45, 33, 24, 0.94);
+      color: #f6e7c8;
+      border-color: var(--study-rule);
+    }
+    .mobile-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mobile-menu-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 11px 12px;
+      border: 2px solid var(--study-rule);
+      border-radius: 3px;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      text-align: left;
+      cursor: pointer;
+      min-height: 74px;
+      font-family: var(--font-body);
+    }
+    .mobile-menu-card.is-primary {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      background: var(--study-wood);
+      border-color: var(--study-wood-dark);
+      color: #fff8e8;
+    }
+    .mobile-menu-card.is-primary .mm-sub { color: #f6dcb0; }
+    .mm-ico { font-size: 24px; line-height: 1; }
+    .mm-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; line-height: 1.15; }
+    .mm-sub { font-size: 15px; color: var(--study-muted); line-height: 1.15; }
+    .chest-tapmode-bar {
+      display: inline-flex;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .chest-tapmode-btn {
+      padding: 4px 10px;
+      border: 0;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 32px;
+    }
+    .chest-tapmode-btn + .chest-tapmode-btn { border-left: 2px solid var(--study-rule); }
+    .chest-tapmode-btn[aria-pressed="true"] {
+      background: var(--study-action);
+      color: #fff8e8;
+    }
+
+    @media (max-width: 960px) {
+      html, body { height: 100dvh; overflow: hidden; }
+      .app {
+        height: 100dvh;
+        padding: 0;
+        gap: 0;
+        overflow: hidden;
+      }
+      .mobile-only { display: inline-flex !important; }
+      #mobileBottomNav { display: grid; }
+      .mobile-float-tool { display: inline-flex; }
+      .mobile-map-fab { display: flex; }
+
+      header.site-header {
+        position: relative;
+        top: 0;
+        margin: 0;
+        padding: 6px 8px;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        border-top: 0;
+        z-index: 40;
+      }
+      .header-inner {
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      .brand { gap: 7px; flex: 1; min-width: 0; }
+      .brand-logo { width: 32px; height: 32px; }
+      .brand h1 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .brand p { font-size: 14px; max-width: 100%; }
+      #appVersionBadge { display: none; }
+
+      /* Nascondi pulsanti desktop ridondanti: ora stanno nella bottom bar & menu */
+      #androidSavesBtn, #loadBtn, #linkFileBtn, #backpackBtn, #chestsBtn, #worldBtn, #demoBtn, #themeToggleBtn {
+        display: none !important;
+      }
+      .header-actions {
+        flex-wrap: nowrap;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .location-picker { padding: 0 3px; min-height: 34px; }
+      .location-picker img { display: none; }
+      .location-picker select { font-size: 15px; padding: 2px; max-width: 96px; min-height: 30px; }
+      #undoBtn, #redoBtn { padding: 4px 7px; min-height: 34px; }
+      #exportBtn { padding: 4px 10px; min-height: 34px; font-size: 13px; }
+      #exportBtn svg { display: none; }
+
+      #banner {
+        position: fixed;
+        top: 56px;
+        left: 8px;
+        right: 8px;
+        width: auto;
+        z-index: 50;
+        font-size: 15px;
+        padding: 6px 9px;
+      }
+
+      main {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        gap: 0;
+        overflow: hidden;
+      }
+      #dropZone {
+        flex: 1;
+        min-height: 0;
+        border-radius: 0;
+        border: 0;
+        box-shadow: none;
+      }
+      .map-toolbar, .map-footer, footer.site-footer { display: none !important; }
+      #canvasWrap {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+        padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+      }
+      #hoverPill {
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+        left: 8px;
+        right: 60px;
+        max-width: none;
+        font-size: 14px;
+        padding: 3px 8px;
+      }
+      .mobile-map-fab {
+        bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+      }
+
+      /* Trasforma i pannelli laterali in Bottom Sheet scorrevoli! */
+      aside.left-panel,
+      aside.right-panel {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 65;
+        max-height: 82dvh;
+        overflow-y: auto;
+        border-radius: 12px 12px 0 0;
+        padding: 0 12px calc(18px + env(safe-area-inset-bottom, 0px));
+        transform: translateY(105%);
+        transition: transform 0.2s ease-out;
+        pointer-events: none;
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.55);
+      }
+      aside.left-panel.is-sheet-open,
+      aside.right-panel.is-sheet-open {
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .mobile-sheet-head {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 0 8px;
+        margin-bottom: 6px;
+        background: var(--study-paper);
+        border-bottom: 2px solid var(--study-rule);
+      }
+      .mobile-sheet-title {
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--study-ink);
+      }
+      .tool-btn { min-height: 44px; font-size: 16px; padding: 7px 9px; }
+      .crop-item { min-height: 46px; padding: 6px 8px; }
+      #cropList { max-height: 36dvh; }
+
+      /* Modali full-screen comode al tocco su telefono */
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal-card,
+      .modal-card.modal-wide,
+      .modal-card.modal-xl {
+        width: 100%;
+        max-width: 100%;
+        max-height: 94dvh;
+        border-radius: 12px 12px 0 0;
+        padding: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+      }
+      .bp-grid,
+      .chest-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        gap: 5px;
+      }
+      .chest-grid { max-height: 240px; }
+      .bp-slot { min-height: 52px; }
+      .chest-mid-actions { display: none; }
+      .chest-pane { padding: 7px; }
+      .org-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 46dvh; }
+      .org-cat-card { padding: 9px 8px; min-height: 58px; }
+      .android-save-card { padding: 10px; }
+      .android-save-card .btn { min-height: 40px; }
+      .btn { min-height: 38px; }
+    }
   </style>
 </head>
 <body>
@@ -1413,7 +1776,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1>Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.2.6</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.3.0</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -1492,7 +1855,11 @@
   <main>
 
     <!-- LEFT: TOOLS + SEED PALETTE -->
-    <aside class="wood-panel left-panel stack">
+    <aside id="leftSheetPanel" class="wood-panel left-panel stack">
+      <div class="mobile-sheet-head">
+        <span class="mobile-sheet-title">🌱 Strumenti &amp; Semi</span>
+        <button type="button" class="btn mobile-sheet-close" style="padding:2px 11px; min-height:34px">✕</button>
+      </div>
       <div class="stack">
         <div class="row-between">
           <h2 class="section-title">Strumenti</h2>
@@ -1631,6 +1998,18 @@
 
       <div id="canvasWrap">
         <canvas id="farmCanvas" class="px"></canvas>
+        <button id="mobileActiveToolPill" type="button" class="mobile-float-tool" title="Tocca per cambiare strumento o seme">
+          <span id="mobileActiveToolText">🔍 Seleziona</span>
+        </button>
+        <div id="mobileMoveChestBar" class="mobile-move-bar hidden">
+          <span id="mobileMoveChestText" style="flex:1; min-width:0">📍 Tocca una casella libera per spostare la cassa</span>
+          <button id="mobileCancelMoveChestBtn" type="button" class="btn btn-danger" style="padding:3px 10px; min-height:34px; background:#fff2d3">✕ Annulla</button>
+        </div>
+        <div id="mobileMapFab" class="mobile-map-fab">
+          <button id="mobileZoomInBtn" type="button" class="mobile-fab-btn" aria-label="Zoom avanti">+</button>
+          <button id="mobileZoomOutBtn" type="button" class="mobile-fab-btn" aria-label="Zoom indietro">−</button>
+          <button id="mobileFitBtn" type="button" class="mobile-fab-btn" aria-label="Centra mappa">⌖</button>
+        </div>
         <div id="spriteStatus" class="loading-badge hidden">Caricamento sprite...</div>
         <div id="hoverPill" class="canvas-pill">Passa il mouse o tocca una casella per ispezionarla</div>
         <div class="canvas-pill legend-pill">
@@ -1654,7 +2033,11 @@
     </section>
 
     <!-- RIGHT: INSPECTOR -->
-    <aside class="wood-panel right-panel stack">
+    <aside id="rightSheetPanel" class="wood-panel right-panel stack">
+      <div class="mobile-sheet-head">
+        <span class="mobile-sheet-title">🔍 Dettaglio Casella &amp; Statistiche</span>
+        <button type="button" class="btn mobile-sheet-close" style="padding:2px 11px; min-height:34px">✕</button>
+      </div>
       <div class="stack">
         <h2 class="section-title">Dettaglio casella</h2>
         <div id="inspectorEmpty">
@@ -1777,6 +2160,106 @@
     Stile UI ispirato a <a href="https://github.com/colecrouter/stardew-save-editor" target="_blank" rel="noopener">colecrouter/stardew-save-editor</a> (MIT) ·
     Asset di gioco © ConcernedApe (uso fan / fair use non commerciale).
   </footer>
+</div>
+
+<!-- MOBILE SHEET BACKDROP & BOTTOM NAVIGATION BAR -->
+<div id="mobileSheetBackdrop" class="hidden"></div>
+<nav id="mobileBottomNav" aria-label="Navigazione mobile">
+  <button type="button" class="mnav-btn is-active" data-mnav="map">
+    <span class="mnav-ico">🗺️</span>
+    <span>Mappa</span>
+  </button>
+  <button type="button" class="mnav-btn" data-mnav="tools">
+    <span class="mnav-ico">🌱</span>
+    <span>Strumenti</span>
+  </button>
+  <button type="button" class="mnav-btn" data-mnav="backpack">
+    <span class="mnav-ico">🎒</span>
+    <span>Zaino</span>
+    <span id="mnavBackpackBadge" class="mnav-badge">0</span>
+  </button>
+  <button type="button" class="mnav-btn" data-mnav="chests">
+    <span class="mnav-ico">📦</span>
+    <span>Casse</span>
+    <span id="mnavChestsBadge" class="mnav-badge">0</span>
+  </button>
+  <button type="button" class="mnav-btn" data-mnav="more">
+    <span class="mnav-ico">⚙️</span>
+    <span>Menu</span>
+  </button>
+</nav>
+
+<!-- MOBILE HUB MENU MODAL -->
+<div id="mobileMoreModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mobileMoreTitle">
+  <div class="wood-panel modal-card custom-scroll">
+    <div class="row-between" style="gap:8px">
+      <h3 id="mobileMoreTitle">⚙️ Menu &amp; Strumenti Rapidi</h3>
+      <button id="mobileMoreCloseTop" type="button" class="btn" style="padding:2px 10px; min-height:34px">✕</button>
+    </div>
+
+    <div class="mobile-menu-grid">
+      <button id="mmAndroidSavesBtn" type="button" class="mobile-menu-card is-primary hidden">
+        <span class="mm-ico">📱</span>
+        <span>
+          <div class="mm-title">Salvataggi Android (Automatico)</div>
+          <div id="mmAndroidSub" class="mm-sub">Trova, carica, sovrascrivi e ripristina backup</div>
+        </span>
+      </button>
+
+      <button id="mmWorldBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">☀️</span>
+        <span class="mm-title">Giorno &amp; Meteo</span>
+        <span class="mm-sub">Data, eventi, ora, fortuna</span>
+      </button>
+
+      <button id="mmInspectorBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">📊</span>
+        <span class="mm-title">Dettaglio &amp; Colture</span>
+        <span class="mm-sub">Scheda casella e riepilogo</span>
+      </button>
+
+      <button id="mmBulkGrowBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">★</span>
+        <span class="mm-title">Matura tutte</span>
+        <span class="mm-sub">Tutte le piante pronte ora</span>
+      </button>
+
+      <button id="mmBulkWaterBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">💧</span>
+        <span class="mm-title">Annaffia tutte</span>
+        <span class="mm-sub">Bagna ogni zolla in mappa</span>
+      </button>
+
+      <button id="mmBulkDryBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">🏜️</span>
+        <span class="mm-title">Asciuga tutte</span>
+        <span class="mm-sub">Asciuga tutte le zolle</span>
+      </button>
+
+      <button id="mmThemeBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">🌙</span>
+        <span class="mm-title">Cambia tema</span>
+        <span class="mm-sub">Chiaro / Scuro</span>
+      </button>
+
+      <button id="mmManualLoadBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">📁</span>
+        <span class="mm-title">Carica file manuale</span>
+        <span class="mm-sub">Scegli XML dal telefono</span>
+      </button>
+
+      <button id="mmDemoBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">🏡</span>
+        <span class="mm-title">Fattoria Demo</span>
+        <span class="mm-sub">Prova senza toccare i salvataggi</span>
+      </button>
+    </div>
+
+    <div class="row-between muted" style="font-size:14px; padding-top:4px">
+      <span>Stardew Farm Editor</span>
+      <span class="mono">v2.3.0</span>
+    </div>
+  </div>
 </div>
 
 <!-- WORLD: DATE, TIME, WEATHER & EVENTS MODAL -->
@@ -2027,8 +2510,12 @@
           </button>
         </div>
         <div class="row-wrap" style="gap:6px">
+          <div class="chest-tapmode-bar" role="group" aria-label="Modalità tocco">
+            <button id="chestTapMoveBtn" type="button" class="chest-tapmode-btn" aria-pressed="false" title="Tocca qualsiasi oggetto per spostarlo subito dall'altro lato">⚡ 1 tocco sposta</button>
+            <button id="chestTapEditBtn" type="button" class="chest-tapmode-btn" aria-pressed="true" title="Tocca un oggetto per modificarne quantità, qualità o eliminarlo">✏️ Modifica</button>
+          </div>
           <button id="chestUndoMoveBtn" type="button" class="btn" disabled title="Annulla l'ultimo spostamento o riorganizzazione">
-            ↩ Annulla spostamento
+            ↩ Annulla
           </button>
         </div>
       </div>
@@ -2269,7 +2756,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.2.6';
+  const APP_VERSION = 'v2.3.0';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -2698,6 +3185,7 @@
       selectedSlot: -1,
       primaryFilter: '',
       secondaryFilter: '',
+      quickTapMove: false,
       orgSelectedCats: new Set(),
       orgFromChests: true,
       orgFromBackpack: true,
@@ -4295,9 +4783,50 @@
 
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
+  const activePointers = new Map();
+  let pinchState = null;
+
+  function startPinchFromActivePointers() {
+    const pts = Array.from(activePointers.values());
+    if (pts.length < 2) return;
+    const [p1, p2] = pts;
+    const dist = Math.max(10, Math.hypot(p2.sx - p1.sx, p2.sy - p1.sy));
+    const midX = (p1.sx + p2.sx) / 2;
+    const midY = (p1.sy + p2.sy) / 2;
+    // Se stavamo iniziando un singolo tocco accidentale prima del secondo dito, annulla la modifica parziale
+    if (state.pointer.down && state.pointer.mode === 'brush' && state.pointer.batch.length > 0) {
+      const loc = currentLoc();
+      for (let i = state.pointer.batch.length - 1; i >= 0; i--) {
+        const op = state.pointer.batch[i];
+        applyOpImmediate(loc, op.x, op.y, op.before);
+      }
+      state.pointer.batch = [];
+    }
+    state.pointer.down = false;
+    state.pointer.mode = 'pinch';
+    state.pointer.dragChestId = null;
+    canvas.style.cursor = '';
+    pinchState = {
+      startDist: dist,
+      startTileSize: state.camera.tileSize,
+      startMidX: midX,
+      startMidY: midY,
+      worldMidX: (midX - state.camera.x) / state.camera.tileSize,
+      worldMidY: (midY - state.camera.y) / state.camera.tileSize,
+    };
+  }
+
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId);
     const { sx, sy } = getCanvasCoords(e);
+    activePointers.set(e.pointerId, { sx, sy });
+
+    if (activePointers.size >= 2) {
+      startPinchFromActivePointers();
+      draw();
+      return;
+    }
+
     const tile = screenToTile(sx, sy);
     const isPan = e.button === 1 || e.button === 2 || state.tool === 'pan';
 
@@ -4308,6 +4837,7 @@
     state.pointer.currentTile = tile;
     state.pointer.lastTile = null;
     state.pointer.batch = [];
+    state.pointer.moved = false;
 
     if (isPan) {
       state.pointer.mode = 'pan';
@@ -4370,6 +4900,25 @@
 
   canvas.addEventListener('pointermove', e => {
     const { sx, sy } = getCanvasCoords(e);
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { sx, sy });
+    }
+
+    if (pinchState && activePointers.size >= 2) {
+      const pts = Array.from(activePointers.values());
+      const [p1, p2] = pts;
+      const dist = Math.max(10, Math.hypot(p2.sx - p1.sx, p2.sy - p1.sy));
+      const midX = (p1.sx + p2.sx) / 2;
+      const midY = (p1.sy + p2.sy) / 2;
+      const newTs = Math.max(10, Math.min(72, pinchState.startTileSize * (dist / pinchState.startDist)));
+      state.camera.tileSize = newTs;
+      state.camera.x = midX - pinchState.worldMidX * newTs;
+      state.camera.y = midY - pinchState.worldMidY * newTs;
+      updateZoomLabel();
+      draw();
+      return;
+    }
+
     const tile = screenToTile(sx, sy);
     state.hoverTile = tile;
     updateHoverPill(tile);
@@ -4377,6 +4926,9 @@
     if (!state.pointer.down) {
       draw();
       return;
+    }
+    if (state.pointer.startScreen && Math.hypot(sx - state.pointer.startScreen.sx, sy - state.pointer.startScreen.sy) > 8) {
+      state.pointer.moved = true;
     }
 
     if (state.pointer.mode === 'pan') {
@@ -4388,7 +4940,7 @@
     if (state.pointer.mode === 'maybeDragChest') {
       const dx = sx - state.pointer.startScreen.sx;
       const dy = sy - state.pointer.startScreen.sy;
-      if (Math.hypot(dx, dy) > 6) {
+      if (Math.hypot(dx, dy) > 10) {
         state.pointer.mode = 'dragChest';
         canvas.style.cursor = 'grabbing';
         updateHoverPill(tile);
@@ -4425,7 +4977,18 @@
     }
   });
 
-  function finishPointer() {
+  function finishPointer(e) {
+    if (e && activePointers.has(e.pointerId)) {
+      activePointers.delete(e.pointerId);
+    }
+    if (pinchState) {
+      if (activePointers.size < 2) {
+        pinchState = null;
+        state.pointer.mode = null;
+        state.pointer.down = false;
+      }
+      return;
+    }
     if (!state.pointer.down) return;
     if (state.pointer.mode === 'rect' && state.pointer.startTile && state.pointer.currentTile) {
       const loc = currentLoc();
@@ -4458,6 +5021,14 @@
       const mc = state.chestMap.get(mcId);
       if (mc && tile && (tile.x !== mc.x || tile.y !== mc.y)) {
         moveChestOnMap(mcId, tile.x, tile.y);
+      }
+    } else if ((state.pointer.mode === 'inspect' || state.pointer.mode === 'maybeDragChest') && !state.pointer.moved && isMobileLayout() && state.selectedTile) {
+      const loc = currentLoc();
+      const key = makeTileKey(state.selectedTile.x, state.selectedTile.y);
+      const obs = loc.obstaclesMap.get(key);
+      const dirt = loc.dirtMap.get(key);
+      if ((obs && obs.kind === 'chest' && obs.chestId) || dirt) {
+        openMobileSheet('right');
       }
     }
     state.pointer.dragChestId = null;
@@ -4603,6 +5174,7 @@
         setTool('plant');
         renderCropList();
         updateStats();
+        if (isMobileLayout()) closeMobileSheets();
       });
       list.appendChild(btn);
     }
@@ -4711,8 +5283,12 @@
             prevRow.appendChild(more);
           }
         }
-        $('inspOpenChestBtn').onclick = () => openChestModal(linkedChest.id);
+        $('inspOpenChestBtn').onclick = () => {
+          closeMobileSheets();
+          openChestModal(linkedChest.id);
+        };
         $('inspOrganizeChestBtn').onclick = () => {
+          closeMobileSheets();
           openChestModal(linkedChest.id);
           if (!linkedChest.readOnly) openChestOrganizeModal(linkedChest.id);
         };
@@ -4936,6 +5512,7 @@
     });
     canvas.classList.toggle('mode-pan', tool === 'pan');
     canvas.classList.toggle('mode-inspect', tool === 'inspect');
+    updateMobileActiveToolPill();
   }
 
   function mutateSelectedTile(fn) {
@@ -4954,7 +5531,10 @@
      COLLEGAMENTO EVENTI
      ========================================================= */
   document.querySelectorAll('[data-tool]').forEach(btn => {
-    btn.addEventListener('click', () => setTool(btn.dataset.tool));
+    btn.addEventListener('click', () => {
+      setTool(btn.dataset.tool);
+      if (isMobileLayout() && btn.dataset.tool !== 'plant') closeMobileSheets();
+    });
   });
 
   $('shapeBrushBtn').addEventListener('click', () => {
@@ -6178,6 +6758,8 @@
     const used = bp.slots.slice(0, bp.maxItems).filter(Boolean).length;
     const badge = $('backpackCountBadge');
     if (badge) badge.textContent = `${used}/${bp.maxItems}`;
+    const mb = $('mnavBackpackBadge');
+    if (mb) mb.textContent = String(used);
   }
 
   function renderBackpackModal() {
@@ -7213,8 +7795,11 @@
   }
 
   function renderChestsBadge() {
+    const count = String(state.chests ? state.chests.length : 0);
     const b = $('chestsCountBadge');
-    if (b) b.textContent = String(state.chests ? state.chests.length : 0);
+    if (b) b.textContent = count;
+    const mb = $('mnavChestsBadge');
+    if (mb) mb.textContent = count;
   }
 
   function getContainerObj(ref) {
@@ -7663,6 +8248,7 @@
       return;
     }
     $('chestModal').classList.add('hidden');
+    closeMobileSheets();
     if (state.currentLocation !== chest.locName) {
       state.currentLocation = chest.locName;
       syncLocationDropdown();
@@ -7670,6 +8256,11 @@
     state.movingChest = { chestId: chest.id, fromX: chest.x, fromY: chest.y };
     state.selectedTile = { x: chest.x, y: chest.y };
     canvas.style.cursor = 'crosshair';
+    const mBar = $('mobileMoveChestBar');
+    if (mBar) {
+      $('mobileMoveChestText').textContent = `📍 Tocca una casella libera per spostare "${chest.label}"`;
+      mBar.classList.remove('hidden');
+    }
     // Centra la vista sulla cassa se fuori dallo schermo
     const wrap = $('canvasWrap');
     const vw = wrap.clientWidth, vh = wrap.clientHeight;
@@ -7690,6 +8281,8 @@
   function cancelMoveChestMode(redraw = true) {
     state.movingChest = null;
     canvas.style.cursor = '';
+    const mBar = $('mobileMoveChestBar');
+    if (mBar) mBar.classList.add('hidden');
     if (redraw) {
       renderInspector();
       draw();
@@ -7754,7 +8347,7 @@
     }
 
     btn.addEventListener('click', ev => {
-      if (ev.shiftKey && slot && opts.otherRef) {
+      if ((ev.shiftKey || state.chestUI.quickTapMove) && slot && opts.otherRef) {
         quickTransferSlot(opts.ref, index, opts.otherRef);
         renderChestModal();
         renderInspector();
@@ -7868,6 +8461,12 @@
       : `Spostabile sulla mappa solo per le mappe visualizzabili (questa è in ${primaryChest.locLabel})`;
     $('chestSecondarySortBtn').disabled = !secondary || !!secondary.readOnly;
     $('chestUndoMoveBtn').disabled = !state.lastInvSnapshot;
+    const tapMoveBtn = $('chestTapMoveBtn');
+    const tapEditBtn = $('chestTapEditBtn');
+    if (tapMoveBtn && tapEditBtn) {
+      tapMoveBtn.setAttribute('aria-pressed', state.chestUI.quickTapMove ? 'true' : 'false');
+      tapEditBtn.setAttribute('aria-pressed', state.chestUI.quickTapMove ? 'false' : 'true');
+    }
 
     // Filtri
     const pFilter = (state.chestUI.primaryFilter || '').trim().toLowerCase();
@@ -7924,7 +8523,9 @@
     const actEl = $('chestSelectedActions');
     actEl.innerHTML = '';
     if (!selItem || !selCont) {
-      infoEl.innerHTML = 'Clicca un oggetto per selezionarlo, <strong>doppio clic</strong> (o <strong>Shift+clic</strong>) per spostarlo subito dall\'altro lato, oppure <strong>trascina</strong> gli slot per spostarli, impilarli o scambiarli.';
+      infoEl.innerHTML = state.chestUI.quickTapMove
+        ? '<strong>Modalità 1 tocco attiva:</strong> tocca qualsiasi oggetto per spostarlo subito dall\'altro lato (oppure passa a <strong>✏️ Modifica</strong> per cambiare quantità/qualità).'
+        : 'Clicca un oggetto per selezionarlo, <strong>doppio clic</strong> (o <strong>Shift+clic</strong>) per spostarlo subito dall\'altro lato, oppure <strong>trascina</strong> gli slot per spostarli, impilarli o scambiarli.';
     } else {
       const catMeta = orgCategoryById.get(getItemOrgCategory(selItem));
       infoEl.innerHTML = `<strong>${selItem.label}</strong> <span class="muted mono" style="font-size:14px">[${selCont.label} · slot ${selIdx + 1}]</span> ${catMeta ? `<span class="pill-badge" style="margin-left:4px">${catMeta.icon} ${catMeta.label}</span>` : ''}`;
@@ -8310,6 +8911,15 @@
   $('chestDepositMatchingBtn').addEventListener('click', () => depositMatchingInto(state.chestUI.secondaryTarget, state.chestUI.primaryChestId));
   $('chestMoveOnMapBtn').addEventListener('click', () => startMoveChestMode(state.chestUI.primaryChestId));
   $('chestUndoMoveBtn').addEventListener('click', undoLastInvAction);
+  $('chestTapMoveBtn').addEventListener('click', () => {
+    state.chestUI.quickTapMove = true;
+    state.chestUI.selectedSlot = -1;
+    renderChestModal();
+  });
+  $('chestTapEditBtn').addEventListener('click', () => {
+    state.chestUI.quickTapMove = false;
+    renderChestModal();
+  });
 
   $('bpSortStackBtn').addEventListener('click', () => sortAndStackContainer('backpack'));
   $('bpOpenChestsBtn').addEventListener('click', () => {
@@ -8590,13 +9200,20 @@
   };
 
   window.__stardewHandleBack = function () {
-    const modals = ['chestOrganizeModal', 'chestModal', 'backpackModal', 'worldModal', 'exportModal', 'androidSavesModal'];
+    const modals = ['chestOrganizeModal', 'chestModal', 'backpackModal', 'worldModal', 'exportModal', 'androidSavesModal', 'mobileMoreModal'];
     for (const id of modals) {
       const el = $(id);
       if (el && !el.classList.contains('hidden')) {
         el.classList.add('hidden');
+        setMobileNavActive('map');
         return true;
       }
+    }
+    const leftSheet = $('leftSheetPanel');
+    const rightSheet = $('rightSheetPanel');
+    if ((leftSheet && leftSheet.classList.contains('is-sheet-open')) || (rightSheet && rightSheet.classList.contains('is-sheet-open'))) {
+      closeMobileSheets();
+      return true;
     }
     if (state.movingChest) {
       cancelMoveChestMode();
@@ -8604,6 +9221,176 @@
     }
     return false;
   };
+
+  /* =========================================================
+     MOBILE / APK TOUCH-FIRST UI CONTROLLER
+     ========================================================= */
+  function isMobileLayout() {
+    return window.innerWidth <= 960 || hasAndroidBridge();
+  }
+
+  function setMobileNavActive(tab) {
+    document.querySelectorAll('[data-mnav]').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.mnav === tab);
+    });
+  }
+
+  function openMobileSheet(which) {
+    const left = $('leftSheetPanel');
+    const right = $('rightSheetPanel');
+    const backdrop = $('mobileSheetBackdrop');
+    if (!left || !right || !backdrop) return;
+    left.classList.toggle('is-sheet-open', which === 'left');
+    right.classList.toggle('is-sheet-open', which === 'right');
+    backdrop.classList.remove('hidden');
+    setMobileNavActive(which === 'left' ? 'tools' : 'map');
+  }
+
+  function closeMobileSheets() {
+    const left = $('leftSheetPanel');
+    const right = $('rightSheetPanel');
+    const backdrop = $('mobileSheetBackdrop');
+    if (left) left.classList.remove('is-sheet-open');
+    if (right) right.classList.remove('is-sheet-open');
+    if (backdrop) backdrop.classList.add('hidden');
+    setMobileNavActive('map');
+  }
+
+  const MOBILE_TOOL_LABELS = {
+    inspect: '🔍 Seleziona',
+    pan: '✋ Sposta mappa',
+    plant: '🌱 Pianta',
+    grow: '★ Matura',
+    water: '💧 Annaffia',
+    dry: '🏜️ Asciuga',
+    resetSeed: '↺ Riporta a seme',
+    till: '⛏️ Zappa',
+    clearCrop: '✂️ Togli pianta',
+    clearDirt: '🗑️ Togli zolla',
+  };
+
+  function updateMobileActiveToolPill() {
+    const txt = $('mobileActiveToolText');
+    if (!txt) return;
+    if (state.tool === 'plant') {
+      const meta = cropBySeed.get(state.selectedSeedId);
+      txt.textContent = meta ? `🌱 ${meta.name}` : '🌱 Pianta seme';
+    } else {
+      txt.textContent = MOBILE_TOOL_LABELS[state.tool] || state.tool;
+    }
+  }
+
+  function initMobileUI() {
+    $('mobileSheetBackdrop').addEventListener('click', closeMobileSheets);
+    document.querySelectorAll('.mobile-sheet-close').forEach(btn => {
+      btn.addEventListener('click', closeMobileSheets);
+    });
+    $('mobileActiveToolPill').addEventListener('click', () => openMobileSheet('left'));
+    $('mobileCancelMoveChestBtn').addEventListener('click', () => {
+      cancelMoveChestMode();
+      showBanner('Spostamento cassa annullato.', 'info');
+    });
+    $('mobileZoomInBtn').addEventListener('click', () => $('zoomInBtn').click());
+    $('mobileZoomOutBtn').addEventListener('click', () => $('zoomOutBtn').click());
+    $('mobileFitBtn').addEventListener('click', () => fitView(true));
+
+    document.querySelectorAll('[data-mnav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.mnav;
+        closeMobileSheets();
+        $('mobileMoreModal').classList.add('hidden');
+        if (tab === 'map') {
+          setMobileNavActive('map');
+        } else if (tab === 'tools') {
+          openMobileSheet('left');
+        } else if (tab === 'backpack') {
+          setMobileNavActive('backpack');
+          renderBackpackModal();
+          $('backpackModal').classList.remove('hidden');
+        } else if (tab === 'chests') {
+          setMobileNavActive('chests');
+          openChestModal();
+        } else if (tab === 'more') {
+          setMobileNavActive('more');
+          const mmAnd = $('mmAndroidSavesBtn');
+          if (mmAnd) {
+            mmAnd.classList.toggle('hidden', !hasAndroidBridge());
+            const st = state.androidStatus;
+            if (st && $('mmAndroidSub')) {
+              $('mmAndroidSub').textContent = st.connected
+                ? `Connesso · ${(state.androidSaves || []).length} fattorie trovate`
+                : 'Tocca per collegare, caricare o ripristinare backup';
+            }
+          }
+          $('mobileMoreModal').classList.remove('hidden');
+        }
+      });
+    });
+
+    $('mobileMoreCloseTop').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      setMobileNavActive('map');
+    });
+    $('mobileMoreModal').addEventListener('click', e => {
+      if (e.target === $('mobileMoreModal')) {
+        $('mobileMoreModal').classList.add('hidden');
+        setMobileNavActive('map');
+      }
+    });
+
+    $('mmAndroidSavesBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      $('androidSavesBtn').click();
+    });
+    $('mmWorldBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      $('worldBtn').click();
+    });
+    $('mmInspectorBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      openMobileSheet('right');
+    });
+    $('mmBulkGrowBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      applyBulk('grow');
+      setMobileNavActive('map');
+    });
+    $('mmBulkWaterBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      applyBulk('water');
+      setMobileNavActive('map');
+    });
+    $('mmBulkDryBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      applyBulk('dry');
+      setMobileNavActive('map');
+    });
+    $('mmThemeBtn').addEventListener('click', () => {
+      $('themeToggleBtn').click();
+    });
+    $('mmManualLoadBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      $('fileInput').click();
+    });
+    $('mmDemoBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      $('demoBtn').click();
+      setMobileNavActive('map');
+    });
+
+    // Quando si chiude Zaino/Casse/Mondo/Salvataggi torna attivo Mappa nella bottom nav
+    ['backpackModalClose', 'backpackModalCloseTop', 'chestModalClose', 'chestModalCloseTop', 'worldModalClose', 'worldModalCloseTop', 'androidSavesClose', 'androidSavesCloseTop'].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener('click', () => setMobileNavActive('map'));
+    });
+
+    // Su telefono / APK: parti in modalità sicura "Seleziona" e attiva "1 tocco sposta" nelle casse!
+    if (isMobileLayout()) {
+      setTool('inspect');
+      state.chestUI.quickTapMove = true;
+    }
+    updateMobileActiveToolPill();
+  }
 
   function initAndroidIntegration() {
     if (!hasAndroidBridge()) return;
@@ -8698,6 +9485,7 @@
   populateInspectorSeedSelect();
   renderCropList();
   buildDemoFarm();
+  initMobileUI();
   initAndroidIntegration();
 })();
 </script>
