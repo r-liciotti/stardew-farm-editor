@@ -1610,6 +1610,7 @@
             <div id="inspChestPreviewRow" class="insp-chest-preview-row"></div>
             <button id="inspOpenChestBtn" type="button" class="btn btn-primary">Apri cassa e organizza</button>
             <button id="inspOrganizeChestBtn" type="button" class="btn btn-accent-outline">✨ Cosa vuoi mettere qui?</button>
+            <button id="inspMoveChestBtn" type="button" class="btn" title="Sposta questa cassa in un'altra casella della mappa mantenendo tutti gli oggetti dentro">📍 Sposta cassa sulla mappa</button>
           </div>
 
           <div id="inspSoilControls" class="stack">
@@ -1945,6 +1946,9 @@
           </button>
           <button id="chestDepositMatchingBtn" type="button" class="btn" title="Sposta in questa cassa gli oggetti già presenti che si trovano nel pannello a destra">
             Deposita simili
+          </button>
+          <button id="chestMoveOnMapBtn" type="button" class="btn" title="Chiudi questa finestra e sposta la cassa in un'altra casella della mappa senza perdere gli oggetti">
+            📍 Sposta sulla mappa
           </button>
         </div>
         <div class="row-wrap" style="gap:6px">
@@ -2523,6 +2527,7 @@
       orgAutoStack: true,
     },
     lastInvSnapshot: null,
+    movingChest: null,
     world: {
       timeOfDay: 600,
       weatherToday: 'Sun',
@@ -3459,6 +3464,10 @@
     if (!batch) return;
     for (let i = batch.length - 1; i >= 0; i--) {
       const op = batch[i];
+      if (op.kind === 'moveChest') {
+        applyChestPosition(op.chestId, op.beforeX, op.beforeY, false);
+        continue;
+      }
       state.touchedLocations.add(op.loc);
       const loc = state.locations.get(op.loc);
       if (loc) applyOpImmediate(loc, op.x, op.y, op.before);
@@ -3476,6 +3485,10 @@
     const batch = state.redoStack.pop();
     if (!batch) return;
     for (const op of batch) {
+      if (op.kind === 'moveChest') {
+        applyChestPosition(op.chestId, op.afterX, op.afterY, false);
+        continue;
+      }
       state.touchedLocations.add(op.loc);
       const loc = state.locations.get(op.loc);
       if (loc) applyOpImmediate(loc, op.x, op.y, op.after);
@@ -3986,8 +3999,42 @@
       ctx.strokeRect(ox + x * ts + 1.5, oy + y * ts + 1.5, ts - 3, ts - 3);
     }
 
-    // 8. Anteprima Area / Hover
-    if (state.pointer.down && state.pointer.mode === 'rect' && state.pointer.startTile && state.pointer.currentTile) {
+    // 8. Anteprima Spostamento Cassa / Area / Hover
+    const activeMoveChestId = (state.movingChest && state.movingChest.chestId)
+      || (state.pointer.down && state.pointer.mode === 'dragChest' ? state.pointer.dragChestId : null);
+    if (activeMoveChestId && state.hoverTile) {
+      const mc = state.chestMap.get(activeMoveChestId);
+      const hx = state.hoverTile.x;
+      const hy = state.hoverTile.y;
+      if (mc && hx >= 0 && hy >= 0 && hx < loc.width && hy < loc.height) {
+        const sameTile = (hx === mc.x && hy === mc.y);
+        const check = canPlaceChestAt(loc, hx, hy, mc.id);
+        const px = ox + hx * ts;
+        const py = oy + hy * ts;
+        const origObs = loc.obstaclesMap.get(makeTileKey(mc.x, mc.y));
+        ctx.fillStyle = (check.ok || sameTile) ? 'rgba(34, 197, 94, 0.28)' : 'rgba(220, 38, 38, 0.34)';
+        ctx.strokeStyle = (check.ok || sameTile) ? '#16a34a' : '#dc2626';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(px, py, ts, ts);
+        ctx.strokeRect(px + 1, py + 1, ts - 2, ts - 2);
+        if (origObs) {
+          ctx.save();
+          ctx.globalAlpha = 0.72;
+          drawObjectSprite(origObs, px, py, ts);
+          ctx.restore();
+        }
+        if (!check.ok && !sameTile) {
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(px + 5, py + 5);
+          ctx.lineTo(px + ts - 5, py + ts - 5);
+          ctx.moveTo(px + ts - 5, py + 5);
+          ctx.lineTo(px + 5, py + ts - 5);
+          ctx.stroke();
+        }
+      }
+    } else if (state.pointer.down && state.pointer.mode === 'rect' && state.pointer.startTile && state.pointer.currentTile) {
       const x1 = Math.min(state.pointer.startTile.x, state.pointer.currentTile.x);
       const y1 = Math.min(state.pointer.startTile.y, state.pointer.currentTile.y);
       const x2 = Math.max(state.pointer.startTile.x, state.pointer.currentTile.x);
@@ -4016,6 +4063,21 @@
   function updateHoverPill(tile) {
     const pill = $('hoverPill');
     const loc = currentLoc();
+    const activeMoveChestId = (state.movingChest && state.movingChest.chestId)
+      || (state.pointer.down && state.pointer.mode === 'dragChest' ? state.pointer.dragChestId : null);
+    if (activeMoveChestId) {
+      const mc = state.chestMap.get(activeMoveChestId);
+      if (mc && tile && tile.x >= 0 && tile.y >= 0 && tile.x < loc.width && tile.y < loc.height) {
+        const check = canPlaceChestAt(loc, tile.x, tile.y, mc.id);
+        const sameTile = tile.x === mc.x && tile.y === mc.y;
+        pill.textContent = sameTile
+          ? `(${tile.x}, ${tile.y}) · Posizione attuale di ${mc.label} (Esc per annullare)`
+          : (check.ok
+            ? `(${tile.x}, ${tile.y}) · Casella libera! Clicca o rilascia per spostare ${mc.label}`
+            : `(${tile.x}, ${tile.y}) · Bloccata: ${check.reason}`);
+        return;
+      }
+    }
     if (!tile || tile.x < 0 || tile.y < 0 || tile.x >= loc.width || tile.y >= loc.height) {
       pill.textContent = 'Passa il mouse o tocca una casella per ispezionarla';
       return;
@@ -4066,9 +4128,38 @@
       state.pointer.mode = 'pan';
       return;
     }
+    if (state.movingChest) {
+      const loc = currentLoc();
+      const mc = state.chestMap.get(state.movingChest.chestId);
+      if (!mc || mc.locName !== loc.name) {
+        cancelMoveChestMode();
+        state.pointer.down = false;
+        return;
+      }
+      state.pointer.mode = 'placeChest';
+      if (tile.x === mc.x && tile.y === mc.y) {
+        cancelMoveChestMode();
+        showBanner('Spostamento cassa annullato.', 'info');
+      } else {
+        const moved = moveChestOnMap(mc.id, tile.x, tile.y);
+        if (moved) cancelMoveChestMode(false);
+      }
+      state.pointer.down = false;
+      state.pointer.mode = null;
+      draw();
+      return;
+    }
     if (state.tool === 'inspect') {
-      state.pointer.mode = 'inspect';
+      const loc = currentLoc();
+      const obs = loc.obstaclesMap.get(makeTileKey(tile.x, tile.y));
+      const chest = (obs && obs.kind === 'chest' && obs.chestId) ? state.chestMap.get(obs.chestId) : null;
       state.selectedTile = tile;
+      if (chest && !chest.isFridge) {
+        state.pointer.mode = 'maybeDragChest';
+        state.pointer.dragChestId = chest.id;
+      } else {
+        state.pointer.mode = 'inspect';
+      }
       renderInspector();
       draw();
       return;
@@ -4106,6 +4197,23 @@
     if (state.pointer.mode === 'pan') {
       state.camera.x = state.pointer.startCam.x + (sx - state.pointer.startScreen.sx);
       state.camera.y = state.pointer.startCam.y + (sy - state.pointer.startScreen.sy);
+      draw();
+      return;
+    }
+    if (state.pointer.mode === 'maybeDragChest') {
+      const dx = sx - state.pointer.startScreen.sx;
+      const dy = sy - state.pointer.startScreen.sy;
+      if (Math.hypot(dx, dy) > 6) {
+        state.pointer.mode = 'dragChest';
+        canvas.style.cursor = 'grabbing';
+        updateHoverPill(tile);
+      }
+      draw();
+      return;
+    }
+    if (state.pointer.mode === 'dragChest') {
+      state.pointer.currentTile = tile;
+      updateHoverPill(tile);
       draw();
       return;
     }
@@ -4158,7 +4266,16 @@
       }
     } else if (state.pointer.mode === 'brush') {
       commitBatch(state.pointer.batch);
+    } else if (state.pointer.mode === 'dragChest') {
+      canvas.style.cursor = '';
+      const mcId = state.pointer.dragChestId;
+      const tile = state.pointer.currentTile || state.hoverTile;
+      const mc = state.chestMap.get(mcId);
+      if (mc && tile && (tile.x !== mc.x || tile.y !== mc.y)) {
+        moveChestOnMap(mcId, tile.x, tile.y);
+      }
     }
+    state.pointer.dragChestId = null;
     state.pointer.down = false;
     state.pointer.mode = null;
     state.pointer.batch = [];
@@ -4415,6 +4532,17 @@
           if (!linkedChest.readOnly) openChestOrganizeModal(linkedChest.id);
         };
         $('inspOrganizeChestBtn').disabled = !!linkedChest.readOnly;
+        const moveBtn = $('inspMoveChestBtn');
+        const isMovingThis = !!(state.movingChest && state.movingChest.chestId === linkedChest.id);
+        moveBtn.textContent = isMovingThis ? '✕ Annulla spostamento cassa' : '📍 Sposta cassa sulla mappa';
+        moveBtn.disabled = !!linkedChest.isFridge;
+        moveBtn.onclick = () => {
+          if (state.movingChest && state.movingChest.chestId === linkedChest.id) {
+            cancelMoveChestMode();
+          } else {
+            startMoveChestMode(linkedChest.id);
+          }
+        };
         chestCard.classList.remove('hidden');
         soilBox.classList.add('hidden');
         createDirtBtn.classList.add('hidden');
@@ -4669,6 +4797,7 @@
   });
 
   $('locationSelect').addEventListener('change', e => {
+    if (state.movingChest) cancelMoveChestMode(false);
     state.currentLocation = e.target.value;
     state.selectedTile = null;
     fitView(true);
@@ -4921,6 +5050,12 @@
   // Keyboard shortcuts
   window.addEventListener('keydown', e => {
     if (e.target && ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'Escape' && state.movingChest) {
+      e.preventDefault();
+      cancelMoveChestMode();
+      showBanner('Spostamento cassa annullato.', 'info');
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
       if (e.shiftKey) doRedo(); else doUndo();
@@ -6667,6 +6802,9 @@
             readOnly,
             readOnlyReason: isJunimo || globalInvId ? 'Inventario globale (protetto)' : (isFridge ? 'Frigo (protetto)' : ''),
             node: objEl,
+            keyVecNode: vecEl,
+            itemNode: itemEl,
+            posTouched: false,
             touched: false,
           };
           chests.push(chest);
@@ -6722,6 +6860,19 @@
   function syncChestsToXml(doc) {
     if (!state.chests || !state.chests.length) return;
     for (const chest of state.chests) {
+      if (chest.posTouched && !chest.isFridge && chest.node && chest.keyVecNode) {
+        setOrCreateChildText(doc, chest.keyVecNode, 'X', String(chest.x));
+        setOrCreateChildText(doc, chest.keyVecNode, 'Y', String(chest.y));
+        let tileLoc = getDirectChild(chest.node, 'tileLocation');
+        if (!tileLoc) {
+          tileLoc = doc.createElement('tileLocation');
+          chest.node.appendChild(tileLoc);
+        }
+        setOrCreateChildText(doc, tileLoc, 'X', String(chest.x));
+        setOrCreateChildText(doc, tileLoc, 'Y', String(chest.y));
+        chest.posTouched = false;
+      }
+
       if (!chest.touched || chest.readOnly || !chest.node) continue;
 
       let itemsEl = getDirectChild(chest.node, 'items');
@@ -7233,6 +7384,131 @@
     });
   }
 
+  /* ---- SPOSTAMENTO CASSA SULLA MAPPA (Senza perdere oggetti!) ---- */
+  function canPlaceChestAt(loc, x, y, movingChestId) {
+    if (!loc || x < 0 || y < 0 || x >= loc.width || y >= loc.height) {
+      return { ok: false, reason: 'Fuori dai limiti della mappa' };
+    }
+    const bld = loc.buildings.find(b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h);
+    if (bld) return { ok: false, reason: `Occupata da ${bld.label}` };
+    if (loc.dirtMap.has(makeTileKey(x, y))) {
+      return { ok: false, reason: 'Zolla coltivata' };
+    }
+    const obs = loc.obstaclesMap.get(makeTileKey(x, y));
+    if (obs) {
+      if (obs.kind === 'chest' && obs.chestId === movingChestId) return { ok: true, reason: '' };
+      if (obs.kind === 'floor') return { ok: true, reason: '' };
+      return { ok: false, reason: `Occupata da ${obs.label}` };
+    }
+    return { ok: true, reason: '' };
+  }
+
+  function applyChestPosition(chestId, newX, newY, recordUndo = true) {
+    const chest = state.chestMap.get(chestId);
+    if (!chest) return false;
+    const loc = state.locations.get(chest.locName);
+    if (!loc) return false;
+    const oldX = chest.x;
+    const oldY = chest.y;
+    if (oldX === newX && oldY === newY) return false;
+
+    const oldKey = makeTileKey(oldX, oldY);
+    const newKey = makeTileKey(newX, newY);
+    const oldObs = loc.obstaclesMap.get(oldKey);
+    const destObs = loc.obstaclesMap.get(newKey);
+
+    const chestObs = oldObs && oldObs.kind === 'chest'
+      ? { ...oldObs }
+      : { kind: 'chest', label: chest.label, spriteSheet: 'craftables', spriteIndex: chest.isBig ? (chest.isStone ? 328 : 304) : (chest.isStone ? 232 : (chest.isJunimo ? 256 : 130)), chestId: chest.id };
+
+    // Ripristina eventuale pavimentazione sotto la vecchia posizione
+    const restoredFloor = oldObs && oldObs.underFloor ? oldObs.underFloor : null;
+    if (restoredFloor) loc.obstaclesMap.set(oldKey, restoredFloor);
+    else loc.obstaclesMap.delete(oldKey);
+
+    // Salva eventuale pavimentazione sotto la nuova posizione
+    if (destObs && destObs.kind === 'floor') chestObs.underFloor = destObs;
+    else delete chestObs.underFloor;
+
+    loc.obstaclesMap.set(newKey, chestObs);
+    chest.x = newX;
+    chest.y = newY;
+    chest.posTouched = true;
+    state.selectedTile = { x: newX, y: newY };
+
+    if (recordUndo) {
+      state.undoStack.push([{ kind: 'moveChest', chestId, loc: chest.locName, beforeX: oldX, beforeY: oldY, afterX: newX, afterY: newY }]);
+      if (state.undoStack.length > 100) state.undoStack.shift();
+      state.redoStack = [];
+      state.dirtyCount += 1;
+      updateUndoRedo();
+      updateStats();
+    }
+    return true;
+  }
+
+  function moveChestOnMap(chestId, newX, newY) {
+    const chest = state.chestMap.get(chestId);
+    if (!chest || chest.isFridge) return false;
+    const loc = state.locations.get(chest.locName);
+    if (!loc) return false;
+    const check = canPlaceChestAt(loc, newX, newY, chestId);
+    if (!check.ok) {
+      showBanner(`Impossibile spostare "${chest.label}" lì: ${check.reason}.`, 'error');
+      return false;
+    }
+    const oldX = chest.x, oldY = chest.y;
+    if (oldX === newX && oldY === newY) return false;
+    applyChestPosition(chestId, newX, newY, true);
+    renderInspector();
+    renderChestsBadge();
+    draw();
+    const itemCount = chest.slots.filter(Boolean).length;
+    showBanner(`${chest.label} spostata da (${oldX}, ${oldY}) a (${newX}, ${newY}) — tutti i ${itemCount} slot all'interno sono al sicuro! (Ctrl+Z per annullare)`, 'success');
+    return true;
+  }
+
+  function startMoveChestMode(chestId) {
+    const chest = state.chestMap.get(chestId);
+    if (!chest || chest.isFridge) return;
+    if (!state.locations.has(chest.locName)) {
+      showBanner(`"${chest.label}" si trova in ${chest.locLabel} (mappa interna non visualizzabile).`, 'error');
+      return;
+    }
+    $('chestModal').classList.add('hidden');
+    if (state.currentLocation !== chest.locName) {
+      state.currentLocation = chest.locName;
+      syncLocationDropdown();
+    }
+    state.movingChest = { chestId: chest.id, fromX: chest.x, fromY: chest.y };
+    state.selectedTile = { x: chest.x, y: chest.y };
+    canvas.style.cursor = 'crosshair';
+    // Centra la vista sulla cassa se fuori dallo schermo
+    const wrap = $('canvasWrap');
+    const vw = wrap.clientWidth, vh = wrap.clientHeight;
+    const ts = Math.max(state.camera.tileSize, 26);
+    state.camera.tileSize = ts;
+    const sx = state.camera.x + (chest.x + 0.5) * ts;
+    const sy = state.camera.y + (chest.y + 0.5) * ts;
+    if (sx < 40 || sx > vw - 40 || sy < 40 || sy > vh - 40) {
+      state.camera.x = Math.round(vw / 2 - (chest.x + 0.5) * ts);
+      state.camera.y = Math.round(vh / 2 - (chest.y + 0.5) * ts);
+      updateZoomLabel();
+    }
+    renderInspector();
+    draw();
+    showBanner(`Modalità sposta cassa: clicca una casella libera per spostare "${chest.label}" (Esc o clic sulla cassa stessa per annullare).`, 'info');
+  }
+
+  function cancelMoveChestMode(redraw = true) {
+    state.movingChest = null;
+    canvas.style.cursor = '';
+    if (redraw) {
+      renderInspector();
+      draw();
+    }
+  }
+
   /* ---- RENDER MODALE CASSE ---- */
   function chestOptionLabel(c) {
     const used = c.slots.slice(0, c.capacity).filter(Boolean).length;
@@ -7399,6 +7675,10 @@
     $('chestWhatHereBtn').disabled = !!primaryChest.readOnly;
     $('chestSortBtn').disabled = !!primaryChest.readOnly;
     $('chestDepositMatchingBtn').disabled = !!primaryChest.readOnly || !secondary || !!secondary.readOnly;
+    $('chestMoveOnMapBtn').disabled = !!primaryChest.isFridge || !state.locations.has(primaryChest.locName);
+    $('chestMoveOnMapBtn').title = state.locations.has(primaryChest.locName)
+      ? 'Chiudi questa finestra e sposta la cassa in un\'altra casella della mappa senza perdere gli oggetti'
+      : `Spostabile sulla mappa solo per le mappe visualizzabili (questa è in ${primaryChest.locLabel})`;
     $('chestSecondarySortBtn').disabled = !secondary || !!secondary.readOnly;
     $('chestUndoMoveBtn').disabled = !state.lastInvSnapshot;
 
@@ -7841,6 +8121,7 @@
   $('chestSortBtn').addEventListener('click', () => sortAndStackContainer(state.chestUI.primaryChestId));
   $('chestSecondarySortBtn').addEventListener('click', () => sortAndStackContainer(state.chestUI.secondaryTarget));
   $('chestDepositMatchingBtn').addEventListener('click', () => depositMatchingInto(state.chestUI.secondaryTarget, state.chestUI.primaryChestId));
+  $('chestMoveOnMapBtn').addEventListener('click', () => startMoveChestMode(state.chestUI.primaryChestId));
   $('chestUndoMoveBtn').addEventListener('click', undoLastInvAction);
 
   $('bpSortStackBtn').addEventListener('click', () => sortAndStackContainer('backpack'));
