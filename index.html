@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.4.0)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.5.0)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1300,6 +1300,20 @@
     .android-save-card:hover {
       border-color: var(--study-accent);
     }
+    .android-save-card.is-emergency {
+      border-color: #c77d19;
+      background: #fff6dc;
+    }
+    .pill-emergency {
+      background: #f59e0b !important;
+      color: #2b180e !important;
+      border-color: #a16207 !important;
+      font-weight: 700;
+    }
+    .pill-morning {
+      background: var(--study-paper-inset) !important;
+      color: var(--study-muted) !important;
+    }
     .android-save-title {
       font-family: var(--font-display);
       font-weight: 700;
@@ -1782,7 +1796,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1 id="brandTitle">Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.4.0</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.5.0</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -2264,7 +2278,7 @@
 
     <div class="row-between muted" style="font-size:14px; padding-top:4px">
       <span>Stardew Farm Editor</span>
-      <span class="mono">v2.4.0</span>
+      <span class="mono">v2.5.0</span>
     </div>
   </div>
 </div>
@@ -2766,7 +2780,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.4.0';
+  const APP_VERSION = 'v2.5.0';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -3246,6 +3260,8 @@
     fileName: 'FattoriaDemo_123456789',
     fileHandle: null,
     androidFolderName: null,
+    androidSavePath: null,
+    androidSaveIsEmergency: false,
     androidStatus: null,
     androidSaves: [],
     androidBackups: [],
@@ -3353,6 +3369,8 @@
     state.fileName = 'FattoriaDemo_123456789';
     state.fileHandle = null;
     state.androidFolderName = null;
+    state.androidSavePath = null;
+    state.androidSaveIsEmergency = false;
     state.xmlDoc = null;
     state.saveInfo = { farmName: 'Fattoria Demo', playerName: 'Contadino', season: 'spring', day: 12, year: 1, houseUpgradeLevel: 1 };
     state.undoStack = [];
@@ -4079,7 +4097,17 @@
       if (androidOwBtn) {
         androidOwBtn.classList.toggle('hidden', !canAndroidOverwrite);
         androidOwBtn.disabled = false;
-        androidOwBtn.textContent = '💾 Sovrascrivi salvataggio nel gioco (con backup automatico)';
+        androidOwBtn.textContent = state.androidSaveIsEmergency
+          ? '⚡ Sovrascrivi partita in corso (con backup automatico)'
+          : '💾 Sovrascrivi salvataggio nel gioco (con backup automatico)';
+      }
+      if (canAndroidOverwrite) {
+        const hasEmerg = (state.androidSaves || []).some(s => s.isEmergency);
+        if (state.androidSaveIsEmergency) {
+          $('exportSummary').textContent += ' · Destinazione: ⚡ partita in corso (ripristino al riavvio).';
+        } else if (hasEmerg) {
+          $('exportSummary').textContent += ' · Nota: sul telefono esiste anche una partita "In corso" (se vuoi continuare da dove avevi interrotto, carica quella).';
+        }
       }
       owBtn.classList.toggle('hidden', !canOverwrite);
       sfBtn.classList.toggle('hidden', !canSameFolder);
@@ -5878,10 +5906,14 @@
       try {
         state.fileHandle = fileHandle;
         state.androidFolderName = null;
+        state.androidSavePath = null;
+        state.androidSaveIsEmergency = false;
         parseSaveFile(String(reader.result || ''), file.name);
       } catch (err) {
         state.fileHandle = null;
         state.androidFolderName = null;
+        state.androidSavePath = null;
+        state.androidSaveIsEmergency = false;
         showBanner(err.message || 'Errore nella lettura del file di salvataggio.', 'error');
       }
     };
@@ -9382,7 +9414,10 @@
 
     const listEl = $('androidSavesList');
     const saves = state.androidSaves || [];
-    $('androidSavesCount').textContent = `${saves.length} ${saves.length === 1 ? 'fattoria' : 'fattorie'}`;
+    const emergCount = saves.filter(s => s.isEmergency).length;
+    $('androidSavesCount').textContent = emergCount > 0
+      ? `${saves.length} salvataggi (${emergCount} in corso)`
+      : `${saves.length} ${saves.length === 1 ? 'fattoria' : 'fattorie'}`;
     listEl.innerHTML = '';
 
     if (!st.connected) {
@@ -9392,16 +9427,32 @@
     } else {
       for (const s of saves) {
         const card = document.createElement('div');
-        card.className = 'android-save-card';
+        card.className = 'android-save-card' + (s.isEmergency ? ' is-emergency' : '');
         const mb = ((s.sizeBytes || 0) / 1024 / 1024).toFixed(2);
         const seasonIt = SEASON_LABELS[(s.season || '').toLowerCase()] || s.season || '';
-        const datePart = (seasonIt && s.day && s.year) ? `${seasonIt} ${s.day}, Anno ${s.year}` : s.folderName;
+        const datePart = (seasonIt && s.day && s.year) ? `${seasonIt} ${s.day}, Anno ${s.year}` : (s.relPath || s.folderName);
+        const timePart = (s.timeOfDay && s.timeOfDay >= 600 && (s.isEmergency || s.timeOfDay > 600))
+          ? ` · ore ${formatStardewTime(s.timeOfDay)}`
+          : '';
         const playerPart = s.playerName ? ` · ${s.playerName}` : '';
         const goldPart = (typeof s.money === 'number' && s.money >= 0) ? ` · ${s.money.toLocaleString('it-IT')}g` : '';
+        const modPart = s.lastModifiedMs
+          ? ` · ${new Date(s.lastModifiedMs).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`
+          : '';
+        const isOpen = (state.androidSavePath && s.fullPath && state.androidSavePath === s.fullPath)
+          || (!state.androidSavePath && state.androidFolderName === s.folderName && !s.isEmergency);
+        const kindBadge = s.isEmergency
+          ? '<span class="pill-badge pill-emergency">⚡ In corso</span>'
+          : '<span class="pill-badge pill-morning">🌅 Mattino</span>';
+        const openBadge = isOpen ? ' <span class="pill-badge">Aperto</span>' : '';
+        const extraHint = s.isEmergency
+          ? `<div class="android-save-sub" style="font-size:13px;opacity:0.85">Partita interrotta (${s.relPath || s.fileName}) · agg. ${s.lastModifiedMs ? new Date(s.lastModifiedMs).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</div>`
+          : '';
         card.innerHTML = `
           <div style="min-width:0; flex:1">
-            <div class="android-save-title">${s.farmName || s.folderName}${state.androidFolderName === s.folderName ? ' <span class="pill-badge">Aperto</span>' : ''}</div>
-            <div class="android-save-sub">${datePart}${playerPart}${goldPart} · ${mb} MB</div>
+            <div class="android-save-title">${s.farmName || s.folderName} ${kindBadge}${openBadge}</div>
+            <div class="android-save-sub">${datePart}${timePart}${playerPart}${goldPart} · ${mb} MB${s.isEmergency ? '' : modPart}</div>
+            ${extraHint}
           </div>
         `;
         const loadBtn = document.createElement('button');
@@ -9412,7 +9463,7 @@
           loadBtn.disabled = true;
           loadBtn.textContent = 'Carico...';
           showAndroidError('');
-          window.StardewAndroid.loadSaveAsync(s.folderName);
+          window.StardewAndroid.loadSaveAsync(s.folderName, s.fullPath || '');
         });
         card.appendChild(loadBtn);
         listEl.appendChild(card);
@@ -9430,9 +9481,10 @@
       row.style.padding = '7px 10px';
       const dt = b.lastModifiedMs ? new Date(b.lastModifiedMs).toLocaleString('it-IT') : '';
       const mb = ((b.sizeBytes || 0) / 1024 / 1024).toFixed(2);
+      const bBadge = b.isEmergency ? ' <span class="pill-badge pill-emergency">⚡ In corso</span>' : '';
       row.innerHTML = `
         <div style="min-width:0; flex:1">
-          <div class="android-save-title" style="font-size:14px">${b.folderName}</div>
+          <div class="android-save-title" style="font-size:14px">${b.folderName}${bBadge}</div>
           <div class="android-save-sub" style="font-size:14px">${dt} · ${mb} MB</div>
         </div>
       `;
@@ -9446,7 +9498,7 @@
         if (!confirm(`Ripristinare il backup di "${b.folderName}" del ${dt} sovrascrivendo il file attuale nel gioco?`)) return;
         restBtn.disabled = true;
         restBtn.textContent = 'Ripristino...';
-        window.StardewAndroid.restoreBackupAsync(b.backupName, b.folderName);
+        window.StardewAndroid.restoreBackupAsync(b.backupName, b.folderName, b.fullPath || '');
       });
       row.appendChild(restBtn);
       bakList.appendChild(row);
@@ -9480,10 +9532,12 @@
         const ok = window.StardewAndroid.appendSaveChunk(xml.slice(offset, offset + CHUNK));
         if (!ok) throw new Error('Errore scrittura blocco dati.');
       }
-      window.StardewAndroid.commitSaveWriteAsync(state.androidFolderName);
+      window.StardewAndroid.commitSaveWriteAsync(state.androidFolderName, state.androidSavePath || '');
     } catch (err) {
       btn.disabled = false;
-      btn.textContent = '💾 Sovrascrivi salvataggio nel gioco (con backup automatico)';
+      btn.textContent = state.androidSaveIsEmergency
+        ? '⚡ Sovrascrivi partita in corso (con backup automatico)'
+        : '💾 Sovrascrivi salvataggio nel gioco (con backup automatico)';
       showExportError(err && err.message ? err.message : String(err));
     }
   }
@@ -9534,7 +9588,12 @@
         const xmlText = await resp.text();
         state.fileHandle = null;
         state.androidFolderName = payload.folderName;
+        state.androidSavePath = payload.fullPath || null;
+        state.androidSaveIsEmergency = !!payload.isEmergency;
         parseSaveFile(xmlText, payload.fileName || payload.folderName);
+        if (state.androidSaveIsEmergency) {
+          showBanner('⚡ Partita in corso caricata! Quando salvi, verrà aggiornato direttamente il salvataggio da dove avevi interrotto.', 'success');
+        }
         $('androidSavesModal').classList.add('hidden');
       } catch (err) {
         showAndroidError(`Errore lettura XML: ${err && err.message ? err.message : err}`);
@@ -9546,15 +9605,27 @@
       const btn = $('exportAndroidOverwriteBtn');
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '💾 Sovrascrivi salvataggio nel gioco (con backup automatico)';
+        btn.textContent = state.androidSaveIsEmergency
+          ? '⚡ Sovrascrivi partita in corso (con backup automatico)'
+          : '💾 Sovrascrivi salvataggio nel gioco (con backup automatico)';
       }
       if (payload.backups) state.androidBackups = payload.backups;
       if (payload.ok) {
-        $('exportModalTitle').textContent = 'Salvataggio aggiornato nel gioco!';
+        $('exportModalTitle').textContent = payload.isEmergency
+          ? '⚡ Partita in corso aggiornata!'
+          : 'Salvataggio aggiornato nel gioco!';
         const bakHint = payload.backupName ? ` Backup automatico creato (${payload.backupName}).` : '';
-        const gameHint = payload.gameRunning ? ' ⚠️ Ricorda di chiudere e riaprire Stardew Valley per vedere le modifiche.' : ' Ora puoi aprire Stardew Valley!';
-        $('exportSummary').textContent = `Fattoria "${payload.folderName}" sovrascritta con successo!${bakHint}${gameHint}`;
-        showBanner(`Salvataggio "${payload.folderName}" sovrascritto nel gioco con backup automatico!`, 'success');
+        if (payload.isEmergency) {
+          const gameHint = payload.gameRunning
+            ? ' ⚠️ Chiudi del tutto Stardew Valley dalle app recenti, riaprilo e premi "Sì" per riprendere da dove avevi interrotto.'
+            : ' Apri Stardew Valley e premi "Sì" quando ti chiede di continuare da dove avevi interrotto!';
+          $('exportSummary').textContent = `Partita in corso aggiornata con successo!${bakHint}${gameHint}`;
+          showBanner('⚡ Partita in corso sovrascritta con backup automatico!', 'success');
+        } else {
+          const gameHint = payload.gameRunning ? ' ⚠️ Ricorda di chiudere e riaprire Stardew Valley per vedere le modifiche.' : ' Ora puoi aprire Stardew Valley!';
+          $('exportSummary').textContent = `Fattoria "${payload.folderName}" sovrascritta con successo!${bakHint}${gameHint}`;
+          showBanner(`Salvataggio "${payload.folderName}" sovrascritto nel gioco con backup automatico!`, 'success');
+        }
       } else {
         showExportError(payload.error || 'Sovrascrittura non riuscita.');
       }

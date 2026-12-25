@@ -22,6 +22,7 @@ object AdbSaveRepository {
 
     private const val PREFS_NAME = "stardew_adb_prefs"
     private const val KEY_PAIRED = "adb_paired"
+    private const val BACKUP_TARGETS_PREFS = "stardew_backup_targets"
 
     private const val STARDEW_PKG = "com.chucklefish.stardewvalley"
     private val SAVE_ROOT_CANDIDATES = listOf(
@@ -379,6 +380,45 @@ object AdbSaveRepository {
         return true
     }
 
+    private fun getAllowedBaseDirs(rootPath: String): List<String> {
+        val cleanRoot = rootPath.trimEnd('/')
+        val parent = cleanRoot.substringBeforeLast('/', "")
+        val list = mutableListOf(cleanRoot)
+        if (parent.startsWith("/storage/emulated/0/") && parent.length > "/storage/emulated/0/".length) {
+            list.add(parent)
+        }
+        return list
+    }
+
+    private fun isAllowedSavePath(path: String?, rootPath: String): Boolean {
+        if (path.isNullOrBlank() || path.length > 512) return false
+        if (path.contains("..") || path.contains('\u0000') || path.contains('\n') || path.contains('\r') || path.contains('\'')) {
+            return false
+        }
+        if (!path.startsWith("/storage/emulated/0/")) return false
+        val allowedBases = getAllowedBaseDirs(rootPath)
+        return allowedBases.any { base -> path.startsWith("$base/") }
+    }
+
+    private fun saveBackupTarget(context: Context, backupName: String, fullPath: String, isEmergency: Boolean) {
+        val meta = JSONObject().put("fullPath", fullPath).put("isEmergency", isEmergency).toString()
+        context.getSharedPreferences(BACKUP_TARGETS_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(backupName, meta)
+            .apply()
+    }
+
+    private fun getBackupTarget(context: Context, backupName: String): Pair<String?, Boolean> {
+        val raw = context.getSharedPreferences(BACKUP_TARGETS_PREFS, Context.MODE_PRIVATE)
+            .getString(backupName, null) ?: return Pair(null, false)
+        return try {
+            val obj = JSONObject(raw)
+            Pair(obj.optString("fullPath", "").ifBlank { null }, obj.optBoolean("isEmergency", false))
+        } catch (_: Exception) {
+            Pair(null, false)
+        }
+    }
+
     fun runShell(context: Context, command: String): String {
         val mgr = AdbConnectionManager.getInstance(context)
         if (!mgr.isConnected) throw IllegalStateException("ADB non connesso")
@@ -441,7 +481,7 @@ object AdbSaveRepository {
     }
 
     fun listSaves(context: Context): JSONObject {
-        val savesArr = JSONArray()
+        val savesList = mutableListOf<JSONObject>()
         val directRoot = findDirectReadableRoot()
         val adbConnected = isAdbConnected(context)
 
@@ -449,7 +489,7 @@ object AdbSaveRepository {
             return JSONObject()
                 .put("ok", false)
                 .put("error", "Accesso ai salvataggi non ancora connesso.")
-                .put("saves", savesArr)
+                .put("saves", JSONArray())
                 .put("backups", listBackups(context))
                 .put("status", buildStatusJson(context))
         }
@@ -458,34 +498,150 @@ object AdbSaveRepository {
             val infoDir = File(getStagingDir(context), "info").apply { mkdirs() }
             if (adbConnected) {
                 val rootPath = detectAdbSaveRoot(context).also { activeSaveRoot = it }
-                val rawList = runShell(context, "ls -1 ${sq(rootPath)} 2>/dev/null")
-                val entries = rawList.lines().map { it.trim() }.filter { it.isNotEmpty() && isSafeFolderName(it) }
-                AppLogger.log("SAVES", "Scansione $rootPath -> ${entries.size} cartelle: ${entries.joinToString(", ")}")
-                for (folder in entries) {
-                    val mainFile = "$rootPath/$folder/$folder"
-                    val check = runShell(context, "if [ -f ${sq(mainFile)} ]; then stat -c '%s %Y' ${sq(mainFile)} 2>/dev/null || wc -c < ${sq(mainFile)}; fi").trim()
-                    if (check.isEmpty()) continue
-                    val parts = check.split(Regex("\\s+"))
-                    val sizeBytes = parts.getOrNull(0)?.toLongOrNull() ?: 0L
-                    val mtimeSec = parts.getOrNull(1)?.toLongOrNull() ?: 0L
+                val cleanRoot = rootPath.trimEnd('/')
+                val parentFilesDir = cleanRoot.substringBeforeLast('/', "")
 
-                    val localInfo = File(infoDir, "${folder}_SaveGameInfo")
-                    val infoPath = "$rootPath/$folder/SaveGameInfo"
-                    runShell(context, "if [ -f ${sq(infoPath)} ]; then cp -f ${sq(infoPath)} ${sq(localInfo.absolutePath)}; fi")
+                // Log rapido dei file presenti (utile per diagnostica emergency save)
+                val diagLs = runShell(
+                    context,
+                    "ls -1 ${sq(parentFilesDir)} 2>/dev/null | tr '\\n' ','; echo ' || '; ls -1 ${sq(cleanRoot)} 2>/dev/null | tr '\\n' ','"
+                ).trim()
+                AppLogger.log("SAVES", "Contenuto files/ & Saves/: $diagLs")
 
-                    val meta = parseSaveGameInfo(localInfo)
-                    savesArr.put(buildSaveEntryJson(folder, mainFile, sizeBytes, mtimeSec * 1000L, meta))
+                // Scansione universale di TUTTI i file XML </SaveGame> in files/, Saves/ e sottocartelle di Saves/
+                // Trova sia i salvataggi standard del mattino (<Farm>/<Farm>) sia i salvataggi in corso (EMERGENCY_SAVE, *_SVEMER, ecc.)
+                val scanCmd = """
+                    R=${sq(cleanRoot)}
+                    P=${sq(parentFilesDir)}
+                    for f in "${'$'}P"/* "${'$'}P"/*/* "${'$'}R"/* "${'$'}R"/*/*; do
+                      [ -f "${'$'}f" ] || continue
+                      b="${'$'}{f##*/}"
+                      case "${'$'}b" in
+                        *_old|*.bak|*.tmp|*.stardew_tmp|*.restore_tmp|SaveGameInfo|SaveGameInfo_*|startup_preferences|RESTORE_INFO|EMERGENCY_SAVE_INFO|*.json|*.log) continue ;;
+                      esac
+                      sz=${'$'}(stat -c '%s' "${'$'}f" 2>/dev/null || wc -c < "${'$'}f" 2>/dev/null)
+                      mt=${'$'}(stat -c '%Y' "${'$'}f" 2>/dev/null || echo 0)
+                      if [ "${'$'}{sz:-0}" -gt 1024 ] && tail -c 80 "${'$'}f" 2>/dev/null | grep -q '</SaveGame>'; then
+                        echo "${'$'}sz|${'$'}mt|${'$'}f"
+                      fi
+                    done
+                """.trimIndent()
+                val foundRaw = runShell(context, scanCmd)
+                val seenPaths = linkedSetOf<String>()
+
+                for (line in foundRaw.lines()) {
+                    val trimmed = line.trim()
+                    if (trimmed.isEmpty()) continue
+                    val parts = trimmed.split('|', limit = 3)
+                    if (parts.size < 3) continue
+                    val sizeBytes = parts[0].trim().toLongOrNull() ?: 0L
+                    val mtimeSec = parts[1].trim().toLongOrNull() ?: 0L
+                    val fullPath = parts[2].trim()
+                    if (fullPath.isEmpty() || !seenPaths.add(fullPath)) continue
+                    if (!isAllowedSavePath(fullPath, cleanRoot)) continue
+
+                    val fileName = fullPath.substringAfterLast('/')
+                    val parentDir = fullPath.substringBeforeLast('/')
+                    val parentName = parentDir.substringAfterLast('/')
+                    val isDirectFarmSubdir = (parentDir.substringBeforeLast('/') == cleanRoot) && (parentName == fileName)
+                    val isEmergency = !isDirectFarmSubdir ||
+                        fileName.contains("EMERG", ignoreCase = true) ||
+                        parentName.contains("EMERG", ignoreCase = true)
+
+                    val folderKey = when {
+                        isDirectFarmSubdir -> parentName
+                        isEmergency && parentDir != cleanRoot && parentDir != parentFilesDir -> "${parentName}_${fileName}"
+                        else -> fileName
+                    }.replace(Regex("[^A-Za-z0-9_.-]"), "_").replace("__", "_")
+
+                    var meta: Map<String, String> = emptyMap()
+                    if (!isEmergency) {
+                        val localInfo = File(infoDir, "${folderKey}_SaveGameInfo")
+                        val infoPath = "$parentDir/SaveGameInfo"
+                        runShell(context, "if [ -f ${sq(infoPath)} ]; then cp -f ${sq(infoPath)} ${sq(localInfo.absolutePath)}; fi")
+                        meta = parseSaveGameInfo(localInfo)
+                    }
+                    if (meta.isEmpty() || isEmergency) {
+                        // Estrae testa (256 KB: <player>, <farmName>, <money>) + coda (64 KB: <dayOfMonth>, <currentSeason>, <year>, <timeOfDay>)
+                        val localSnippet = File(infoDir, "${folderKey}_snippet.xml")
+                        runShell(
+                            context,
+                            "{ head -c 262144 ${sq(fullPath)}; echo ''; tail -c 65536 ${sq(fullPath)}; } > ${sq(localSnippet.absolutePath)} 2>/dev/null"
+                        )
+                        val xmlMeta = parseSaveGameSnippet(localSnippet)
+                        if (xmlMeta.isNotEmpty()) {
+                            meta = meta + xmlMeta
+                        }
+                    }
+
+                    val relDisplay = if (fullPath.startsWith("$cleanRoot/")) {
+                        fullPath.removePrefix("$cleanRoot/")
+                    } else {
+                        fullPath.substringAfterLast('/')
+                    }
+                    savesList.add(
+                        buildSaveEntryJson(
+                            folder = folderKey,
+                            fileName = fileName,
+                            fullPath = fullPath,
+                            relPath = relDisplay,
+                            isEmergency = isEmergency,
+                            sizeBytes = sizeBytes,
+                            lastModifiedMs = mtimeSec * 1000L,
+                            meta = meta
+                        )
+                    )
                 }
+                AppLogger.log("SAVES", "Trovati ${savesList.size} salvataggi (${savesList.count { it.optBoolean("isEmergency") }} in corso)")
             } else if (directRoot != null) {
                 activeSaveRoot = directRoot.absolutePath
-                val dirs = directRoot.listFiles()?.filter { it.isDirectory && isSafeFolderName(it.name) } ?: emptyList()
-                for (dir in dirs) {
-                    val mainFile = File(dir, dir.name)
-                    if (!mainFile.exists() || !mainFile.isFile) continue
-                    val meta = parseSaveGameInfo(File(dir, "SaveGameInfo"))
-                    savesArr.put(buildSaveEntryJson(dir.name, mainFile.absolutePath, mainFile.length(), mainFile.lastModified(), meta))
+                val cleanRoot = directRoot.absolutePath.trimEnd('/')
+                val candidates = mutableListOf<File>()
+                directRoot.parentFile?.listFiles()?.filter { it.isFile }?.let { candidates.addAll(it) }
+                directRoot.listFiles()?.forEach { child ->
+                    if (child.isFile) candidates.add(child)
+                    else if (child.isDirectory && isSafeFolderName(child.name)) {
+                        child.listFiles()?.filter { it.isFile }?.let { candidates.addAll(it) }
+                    }
+                }
+                val skipNames = setOf("SaveGameInfo", "startup_preferences", "RESTORE_INFO", "EMERGENCY_SAVE_INFO")
+                for (f in candidates) {
+                    val name = f.name
+                    if (name in skipNames || name.endsWith("_old") || name.endsWith(".bak") || name.endsWith(".tmp") || name.startsWith("SaveGameInfo_")) continue
+                    if (f.length() <= 1024L || !endsWithSaveGameTag(f)) continue
+                    val parentDir = f.parentFile?.absolutePath ?: continue
+                    val parentName = f.parentFile?.name ?: ""
+                    val isDirectFarmSubdir = (f.parentFile?.parentFile?.absolutePath == cleanRoot) && (parentName == name)
+                    val isEmergency = !isDirectFarmSubdir || name.contains("EMERG", ignoreCase = true) || parentName.contains("EMERG", ignoreCase = true)
+                    val folderKey = if (isDirectFarmSubdir) parentName else name.replace(Regex("[^A-Za-z0-9_.-]"), "_")
+                    val meta = if (!isEmergency) {
+                        parseSaveGameInfo(File(f.parentFile, "SaveGameInfo")).ifEmpty { parseSaveGameFileHeadTail(f) }
+                    } else {
+                        parseSaveGameFileHeadTail(f)
+                    }
+                    val relDisplay = if (f.absolutePath.startsWith("$cleanRoot/")) f.absolutePath.removePrefix("$cleanRoot/") else name
+                    savesList.add(
+                        buildSaveEntryJson(
+                            folder = folderKey,
+                            fileName = name,
+                            fullPath = f.absolutePath,
+                            relPath = relDisplay,
+                            isEmergency = isEmergency,
+                            sizeBytes = f.length(),
+                            lastModifiedMs = f.lastModified(),
+                            meta = meta
+                        )
+                    )
                 }
             }
+
+            // Metti i salvataggi "in corso" (emergenza) in cima, poi ordina per data più recente
+            savesList.sortWith(
+                compareByDescending<JSONObject> { it.optBoolean("isEmergency", false) }
+                    .thenByDescending { it.optLong("lastModifiedMs", 0L) }
+            )
+            val savesArr = JSONArray()
+            savesList.forEach { savesArr.put(it) }
 
             JSONObject()
                 .put("ok", true)
@@ -497,7 +653,7 @@ object AdbSaveRepository {
             JSONObject()
                 .put("ok", false)
                 .put("error", lastError)
-                .put("saves", savesArr)
+                .put("saves", JSONArray())
                 .put("backups", listBackups(context))
                 .put("status", buildStatusJson(context))
         }
@@ -505,15 +661,20 @@ object AdbSaveRepository {
 
     private fun buildSaveEntryJson(
         folder: String,
+        fileName: String,
         fullPath: String,
+        relPath: String,
+        isEmergency: Boolean,
         sizeBytes: Long,
         lastModifiedMs: Long,
         meta: Map<String, String>
     ): JSONObject {
         return JSONObject().apply {
             put("folderName", folder)
-            put("fileName", folder)
+            put("fileName", fileName)
             put("fullPath", fullPath)
+            put("relPath", relPath)
+            put("isEmergency", isEmergency)
             put("sizeBytes", sizeBytes)
             put("lastModifiedMs", lastModifiedMs)
             put("farmName", meta["farmName"] ?: folder.substringBeforeLast('_'))
@@ -522,6 +683,7 @@ object AdbSaveRepository {
             put("day", meta["dayOfMonth"]?.toIntOrNull() ?: 0)
             put("year", meta["year"]?.toIntOrNull() ?: 0)
             put("money", meta["money"]?.toLongOrNull() ?: -1L)
+            put("timeOfDay", meta["timeOfDay"]?.toIntOrNull() ?: 0)
         }
     }
 
@@ -529,7 +691,7 @@ object AdbSaveRepository {
         if (!file.exists() || file.length() == 0L || file.length() > 512_000L) return emptyMap()
         return try {
             val txt = file.readText(StandardCharsets.UTF_8)
-            val tags = listOf("name", "farmName", "currentSeason", "dayOfMonth", "year", "money")
+            val tags = listOf("name", "farmName", "currentSeason", "dayOfMonth", "year", "money", "timeOfDay")
             val map = mutableMapOf<String, String>()
             for (tag in tags) {
                 val m = Regex("<$tag>([^<]{1,80})</$tag>").find(txt)
@@ -541,7 +703,64 @@ object AdbSaveRepository {
         }
     }
 
-    fun stageSaveForWebView(context: Context, folderName: String): JSONObject {
+    private fun parseSaveGameSnippet(file: File): Map<String, String> {
+        if (!file.exists() || file.length() == 0L || file.length() > 1_048_576L) return emptyMap()
+        return try {
+            val txt = file.readText(StandardCharsets.UTF_8)
+            extractMetadataFromSaveText(txt)
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    private fun parseSaveGameFileHeadTail(file: File): Map<String, String> {
+        if (!file.exists() || file.length() == 0L) return emptyMap()
+        return try {
+            val len = file.length()
+            val headLen = minOf(len, 262_144L).toInt()
+            val tailLen = minOf(len, 65_536L).toInt()
+            val sb = StringBuilder(headLen + tailLen + 16)
+            java.io.RandomAccessFile(file, "r").use { raf ->
+                val headBuf = ByteArray(headLen)
+                raf.readFully(headBuf)
+                sb.append(String(headBuf, StandardCharsets.UTF_8))
+                sb.append('\n')
+                if (len > headLen) {
+                    val tailBuf = ByteArray(tailLen)
+                    raf.seek(len - tailLen)
+                    raf.readFully(tailBuf)
+                    sb.append(String(tailBuf, StandardCharsets.UTF_8))
+                }
+            }
+            extractMetadataFromSaveText(sb.toString())
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    private fun extractMetadataFromSaveText(txt: String): Map<String, String> {
+        val map = mutableMapOf<String, String>()
+        // <player><name> è sempre il nome del giocatore (evita di prendere <name> di un oggetto)
+        Regex("<player[^>]*>\\s*<name>([^<]{1,80})</name>").find(txt)?.let {
+            map["name"] = it.groupValues[1].trim()
+        }
+        Regex("<farmName>([^<]{1,80})</farmName>").find(txt)?.let {
+            map["farmName"] = it.groupValues[1].trim()
+        }
+        Regex("<money>(\\d{1,12})</money>").find(txt)?.let {
+            map["money"] = it.groupValues[1].trim()
+        }
+        // Per data e ora prendi l'ultima occorrenza (sta in fondo a <SaveGame>, dopo </locations>)
+        for (tag in listOf("currentSeason", "dayOfMonth", "year", "timeOfDay")) {
+            val matches = Regex("<$tag>([^<]{1,40})</$tag>").findAll(txt).toList()
+            if (matches.isNotEmpty()) {
+                map[tag] = matches.last().groupValues[1].trim()
+            }
+        }
+        return map
+    }
+
+    fun stageSaveForWebView(context: Context, folderName: String, fullPath: String? = null): JSONObject {
         if (!isSafeFolderName(folderName)) {
             return JSONObject().put("ok", false).put("error", "Nome salvataggio non valido.")
         }
@@ -551,15 +770,33 @@ object AdbSaveRepository {
 
             val directRoot = findDirectReadableRoot()
             val adbConnected = isAdbConnected(context)
+            var resolvedPath = ""
             if (adbConnected) {
                 val rootPath = activeSaveRoot ?: detectAdbSaveRoot(context).also { activeSaveRoot = it }
-                val src = "$rootPath/$folderName/$folderName"
+                val src = if (!fullPath.isNullOrBlank()) {
+                    if (!isAllowedSavePath(fullPath, rootPath)) {
+                        return JSONObject().put("ok", false).put("error", "Percorso salvataggio non consentito.")
+                    }
+                    fullPath
+                } else {
+                    "$rootPath/$folderName/$folderName"
+                }
+                resolvedPath = src
                 val out = runShell(context, "cp -f ${sq(src)} ${sq(stagingFile.absolutePath)} 2>&1 && echo COPY_OK").trim()
                 if (!out.endsWith("COPY_OK") || !stagingFile.exists()) {
                     return JSONObject().put("ok", false).put("error", "Impossibile copiare il salvataggio: $out")
                 }
             } else if (directRoot != null) {
-                val src = File(File(directRoot, folderName), folderName)
+                val rootPath = directRoot.absolutePath
+                val src = if (!fullPath.isNullOrBlank()) {
+                    if (!isAllowedSavePath(fullPath, rootPath)) {
+                        return JSONObject().put("ok", false).put("error", "Percorso salvataggio non consentito.")
+                    }
+                    File(fullPath)
+                } else {
+                    File(File(directRoot, folderName), folderName)
+                }
+                resolvedPath = src.absolutePath
                 if (!src.exists()) {
                     return JSONObject().put("ok", false).put("error", "File salvataggio non trovato.")
                 }
@@ -572,10 +809,19 @@ object AdbSaveRepository {
                 return JSONObject().put("ok", false).put("error", "Il file copiato risulta incompleto (</SaveGame> mancante).")
             }
 
+            val fileName = resolvedPath.substringAfterLast('/')
+            val rootRef = (activeSaveRoot ?: directRoot?.absolutePath ?: "").trimEnd('/')
+            val parentDir = resolvedPath.substringBeforeLast('/')
+            val parentName = parentDir.substringAfterLast('/')
+            val isDirectFarm = rootRef.isNotEmpty() && parentDir.substringBeforeLast('/') == rootRef && parentName == fileName
+            val isEmergency = !isDirectFarm || fileName.contains("EMERG", ignoreCase = true)
+
             JSONObject().apply {
                 put("ok", true)
                 put("folderName", folderName)
-                put("fileName", folderName)
+                put("fileName", fileName)
+                put("fullPath", resolvedPath)
+                put("isEmergency", isEmergency)
                 put("sizeBytes", stagingFile.length())
                 put("url", "https://appassets.androidplatform.net/staging/active_save.xml?t=${System.currentTimeMillis()}")
             }
@@ -610,7 +856,7 @@ object AdbSaveRepository {
     }
 
     @Synchronized
-    fun commitSaveWrite(context: Context, folderName: String): JSONObject {
+    fun commitSaveWrite(context: Context, folderName: String, fullPath: String? = null): JSONObject {
         try {
             pendingWriteStream?.flush()
             pendingWriteStream?.close()
@@ -632,12 +878,26 @@ object AdbSaveRepository {
             val backupFile = File(getBackupDir(context), "${folderName}__${stamp}.bak")
             val directRoot = findDirectReadableRoot()
             val adbConnected = isAdbConnected(context)
+            var resolvedDest = ""
+            var isEmergency = false
 
             if (adbConnected) {
                 val rootPath = activeSaveRoot ?: detectAdbSaveRoot(context).also { activeSaveRoot = it }
-                val destDir = "$rootPath/$folderName"
-                val destFile = "$destDir/$folderName"
-                val tmpFile = "$destDir/$folderName.stardew_tmp"
+                val destFile = if (!fullPath.isNullOrBlank()) {
+                    if (!isAllowedSavePath(fullPath, rootPath)) {
+                        return JSONObject().put("ok", false).put("error", "Percorso destinazione non consentito.")
+                    }
+                    fullPath
+                } else {
+                    "$rootPath/$folderName/$folderName"
+                }
+                resolvedDest = destFile
+                val cleanRoot = rootPath.trimEnd('/')
+                val parentDir = destFile.substringBeforeLast('/')
+                val fileName = destFile.substringAfterLast('/')
+                isEmergency = !(parentDir.substringBeforeLast('/') == cleanRoot && parentDir.substringAfterLast('/') == fileName) ||
+                    fileName.contains("EMERG", ignoreCase = true)
+                val tmpFile = "$destFile.stardew_tmp"
 
                 // 1. Backup automatico dell'originale prima di sovrascrivere
                 runShell(context, "if [ -f ${sq(destFile)} ]; then cp -f ${sq(destFile)} ${sq(backupFile.absolutePath)}; fi")
@@ -652,9 +912,18 @@ object AdbSaveRepository {
                     return JSONObject().put("ok", false).put("error", "Scrittura fallita (file originale intatto): $out")
                 }
             } else if (directRoot != null) {
-                val destDir = File(directRoot, folderName)
-                val destFile = File(destDir, folderName)
-                val tmpFile = File(destDir, "$folderName.stardew_tmp")
+                val rootPath = directRoot.absolutePath
+                val destFile = if (!fullPath.isNullOrBlank()) {
+                    if (!isAllowedSavePath(fullPath, rootPath)) {
+                        return JSONObject().put("ok", false).put("error", "Percorso destinazione non consentito.")
+                    }
+                    File(fullPath)
+                } else {
+                    File(File(directRoot, folderName), folderName)
+                }
+                resolvedDest = destFile.absolutePath
+                isEmergency = destFile.parentFile?.name != destFile.name || destFile.name.contains("EMERG", ignoreCase = true)
+                val tmpFile = File("${destFile.absolutePath}.stardew_tmp")
                 if (destFile.exists()) destFile.copyTo(backupFile, overwrite = true)
                 pending.copyTo(tmpFile, overwrite = true)
                 if (!endsWithSaveGameTag(tmpFile)) {
@@ -669,12 +938,17 @@ object AdbSaveRepository {
                 return JSONObject().put("ok", false).put("error", "Accesso ADB non connesso. Ricollega e riprova.")
             }
 
+            if (backupFile.exists() && resolvedDest.isNotEmpty()) {
+                saveBackupTarget(context, backupFile.name, resolvedDest, isEmergency)
+            }
             pruneOldBackups(context, 12)
             pending.delete()
 
             JSONObject().apply {
                 put("ok", true)
                 put("folderName", folderName)
+                put("fullPath", resolvedDest)
+                put("isEmergency", isEmergency)
                 put("backupName", if (backupFile.exists()) backupFile.name else "")
                 put("backups", listBackups(context))
                 put("gameRunning", isAdbConnected(context) && isStardewRunning(context))
@@ -692,9 +966,12 @@ object AdbSaveRepository {
             ?: emptyList()
         for (f in files) {
             val folder = f.name.substringBefore("__")
+            val (targetPath, isEmerg) = getBackupTarget(context, f.name)
             arr.put(JSONObject().apply {
                 put("backupName", f.name)
                 put("folderName", folder)
+                put("fullPath", targetPath ?: "")
+                put("isEmergency", isEmerg)
                 put("sizeBytes", f.length())
                 put("lastModifiedMs", f.lastModified())
             })
@@ -702,7 +979,7 @@ object AdbSaveRepository {
         return arr
     }
 
-    fun restoreBackup(context: Context, backupName: String, folderName: String): JSONObject {
+    fun restoreBackup(context: Context, backupName: String, folderName: String, fullPath: String? = null): JSONObject {
         if (!isSafeFolderName(backupName) || !isSafeFolderName(folderName)) {
             return JSONObject().put("ok", false).put("error", "Parametri backup non validi.")
         }
@@ -710,13 +987,19 @@ object AdbSaveRepository {
         if (!bakFile.exists() || !endsWithSaveGameTag(bakFile)) {
             return JSONObject().put("ok", false).put("error", "File di backup non trovato o danneggiato.")
         }
+        val (savedTarget, _) = getBackupTarget(context, backupName)
+        val requestedPath = fullPath?.ifBlank { null } ?: savedTarget
         return try {
             val directRoot = findDirectReadableRoot()
             val adbConnected = isAdbConnected(context)
             if (adbConnected) {
                 val rootPath = activeSaveRoot ?: detectAdbSaveRoot(context).also { activeSaveRoot = it }
-                val destFile = "$rootPath/$folderName/$folderName"
-                val tmpFile = "$rootPath/$folderName/$folderName.restore_tmp"
+                val destFile = if (!requestedPath.isNullOrBlank() && isAllowedSavePath(requestedPath, rootPath)) {
+                    requestedPath
+                } else {
+                    "$rootPath/$folderName/$folderName"
+                }
+                val tmpFile = "$destFile.restore_tmp"
                 val out = runShell(
                     context,
                     "cp -f ${sq(bakFile.absolutePath)} ${sq(tmpFile)} && mv -f ${sq(tmpFile)} ${sq(destFile)} && echo RESTORE_OK"
@@ -725,7 +1008,12 @@ object AdbSaveRepository {
                     return JSONObject().put("ok", false).put("error", "Ripristino fallito: $out")
                 }
             } else if (directRoot != null) {
-                val destFile = File(File(directRoot, folderName), folderName)
+                val rootPath = directRoot.absolutePath
+                val destFile = if (!requestedPath.isNullOrBlank() && isAllowedSavePath(requestedPath, rootPath)) {
+                    File(requestedPath)
+                } else {
+                    File(File(directRoot, folderName), folderName)
+                }
                 bakFile.copyTo(destFile, overwrite = true)
             } else {
                 return JSONObject().put("ok", false).put("error", "Connetti prima l'accesso ADB.")

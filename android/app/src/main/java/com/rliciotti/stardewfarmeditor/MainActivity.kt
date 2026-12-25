@@ -347,9 +347,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun loadSaveAsync(folderName: String) {
+        @JvmOverloads
+        fun loadSaveAsync(folderName: String, fullPath: String = "") {
             ioScope.launch {
-                val res = AdbSaveRepository.stageSaveForWebView(applicationContext, folderName)
+                val res = AdbSaveRepository.stageSaveForWebView(
+                    applicationContext,
+                    folderName,
+                    fullPath.ifBlank { null }
+                )
                 emitToWeb("loadSaveResult", res)
             }
         }
@@ -365,17 +370,28 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun commitSaveWriteAsync(folderName: String) {
+        @JvmOverloads
+        fun commitSaveWriteAsync(folderName: String, fullPath: String = "") {
             ioScope.launch {
-                val res = AdbSaveRepository.commitSaveWrite(applicationContext, folderName)
+                val res = AdbSaveRepository.commitSaveWrite(
+                    applicationContext,
+                    folderName,
+                    fullPath.ifBlank { null }
+                )
                 emitToWeb("saveWriteResult", res)
             }
         }
 
         @JavascriptInterface
-        fun restoreBackupAsync(backupName: String, folderName: String) {
+        @JvmOverloads
+        fun restoreBackupAsync(backupName: String, folderName: String, fullPath: String = "") {
             ioScope.launch {
-                val res = AdbSaveRepository.restoreBackup(applicationContext, backupName, folderName)
+                val res = AdbSaveRepository.restoreBackup(
+                    applicationContext,
+                    backupName,
+                    folderName,
+                    fullPath.ifBlank { null }
+                )
                 emitToWeb("restoreBackupResult", res)
             }
         }
