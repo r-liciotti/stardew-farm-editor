@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.6.0)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.7.0)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1325,6 +1325,123 @@
       color: var(--study-muted);
       line-height: 1.2;
     }
+    /* Character, Equipment & Map Clean modals */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .char-card {
+      padding: 9px 11px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .char-card label {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--study-muted);
+    }
+    .char-skill-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+    }
+    .char-prof-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 6px;
+    }
+    .char-prof-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 6px 9px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      cursor: pointer;
+      text-align: left;
+    }
+    .char-prof-chip[aria-pressed="true"] {
+      background: #fef0c7;
+      border-color: var(--study-accent);
+      box-shadow: inset 0 0 0 1px var(--study-accent);
+    }
+    [data-theme="dark"] .char-prof-chip[aria-pressed="true"] {
+      background: #463218;
+    }
+    .char-wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 7px;
+    }
+    .char-wallet-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      cursor: pointer;
+    }
+    .char-wallet-card.is-on {
+      border-color: var(--study-good);
+      background: rgba(64, 152, 74, 0.12);
+    }
+    .char-equip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 8px;
+    }
+    .char-equip-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 10px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+    }
+    .char-equip-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .char-equip-slot-box {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--study-rule);
+      background: var(--study-paper-inset);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .clean-opt-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 2px solid var(--study-rule);
+      border-radius: 2px;
+      background: var(--study-paper-light);
+      cursor: pointer;
+    }
+    .clean-opt-card.is-empty { opacity: 0.55; }
     .android-manual-pair {
       display: flex;
       flex-wrap: wrap;
@@ -1796,7 +1913,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1 id="brandTitle">Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.6.0</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.7.0</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -1832,6 +1949,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 12h18"/><path d="M10 12v3h4v-3"/></svg>
           <span>Casse</span>
           <span id="chestsCountBadge" class="pill-badge mono" style="padding:1px 5px; font-size:12px">0</span>
+        </button>
+
+        <button id="characterBtn" type="button" class="btn" title="Modifica soldi, abilità, Maestria 1.6, portafoglio ed equipaggiamento">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          <span>Contadino</span>
         </button>
 
         <button id="worldBtn" type="button" class="btn" title="Modifica giorno, stagione, anno, ora, meteo ed eventi">
@@ -1994,6 +2116,7 @@
           <button id="bulkGrowBtn" type="button" class="btn btn-constructive">Matura tutte</button>
           <button id="bulkWaterBtn" type="button" class="btn">Annaffia tutte</button>
           <button id="bulkDryBtn" type="button" class="btn">Asciuga tutte</button>
+          <button id="mapCleanBtn" type="button" class="btn" title="Rimuovi erbacce, pietre, rami, ceppi, erba o alberi selvatici dalla mappa">🧹 Pulisci mappa</button>
           <button id="fitBtn" type="button" class="btn" title="Centra orto">
             <img src="assets/ui/tools/fit-map.png" alt="" class="tool-ico px" />
             <span>Centra orto</span>
@@ -2227,6 +2350,18 @@
         </span>
       </button>
 
+      <button id="mmCharacterBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">👤</span>
+        <span class="mm-title">Contadino &amp; Abilità</span>
+        <span class="mm-sub">Soldi, abilità, Maestria, equip.</span>
+      </button>
+
+      <button id="mmMapCleanBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">🧹</span>
+        <span class="mm-title">Pulisci Mappa</span>
+        <span class="mm-sub">Erbacce, pietre, rami, ceppi</span>
+      </button>
+
       <button id="mmWorldBtn" type="button" class="mobile-menu-card">
         <span class="mm-ico">☀️</span>
         <span class="mm-title">Giorno &amp; Meteo</span>
@@ -2278,7 +2413,7 @@
 
     <div class="row-between muted" style="font-size:14px; padding-top:4px">
       <span>Stardew Farm Editor</span>
-      <span class="mono">v2.6.0</span>
+      <span class="mono">v2.7.0</span>
     </div>
   </div>
 </div>
@@ -2428,6 +2563,8 @@
         <span class="section-title">Slot dello zaino</span>
         <div class="row-wrap" style="gap:5px">
           <button id="bpSortStackBtn" type="button" class="btn" style="padding:3px 9px; min-height:28px" title="Impila oggetti uguali e ordina per categoria">Impila e ordina</button>
+          <button id="bpBulkIridiumBtn" type="button" class="btn" style="padding:3px 9px; min-height:28px" title="Imposta qualità Iridio su tutti gli oggetti compatibili nello zaino">★ Tutto Iridio</button>
+          <button id="bpOpenEquipBtn" type="button" class="btn" style="padding:3px 9px; min-height:28px" title="Gestisci cappello, anelli, stivali e Trinket equipaggiati">🛡️ Equip. →</button>
           <button id="bpOpenChestsBtn" type="button" class="btn" style="padding:3px 9px; min-height:28px" title="Apri le casse per spostare facilmente gli oggetti">Apri casse →</button>
         </div>
       </div>
@@ -2788,11 +2925,201 @@
   </div>
 </div>
 
+<!-- CHARACTER, SKILLS, MASTERY, WALLET & EQUIPMENT MODAL -->
+<div id="characterModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="characterModalTitle">
+  <div class="wood-panel modal-card modal-xl custom-scroll">
+    <div class="row-between" style="gap:8px; flex-wrap:wrap">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <h3 id="characterModalTitle">👤 Contadino, Abilità &amp; Equipaggiamento</h3>
+        <span id="charHeaderSummary" class="pill-badge mono">0g</span>
+      </div>
+      <button id="characterModalCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+    </div>
+
+    <div class="bp-tabs" role="tablist" aria-label="Sezioni contadino">
+      <button type="button" class="bp-tab" data-char-tab="profile" aria-pressed="true">💰 Profilo &amp; Soldi</button>
+      <button type="button" class="bp-tab" data-char-tab="skills" aria-pressed="false">⭐ Abilità &amp; Maestria</button>
+      <button type="button" class="bp-tab" data-char-tab="wallet" aria-pressed="false">🗝️ Portafoglio</button>
+      <button type="button" class="bp-tab" data-char-tab="equip" aria-pressed="false">🛡️ Equipaggiamento</button>
+    </div>
+
+    <div id="charTabProfile" class="stack" style="gap:10px">
+      <div class="char-grid">
+        <div class="char-card">
+          <label for="charNameInput">Nome contadino</label>
+          <input id="charNameInput" type="text" maxlength="40" />
+        </div>
+        <div class="char-card">
+          <label for="charFarmNameInput">Nome fattoria</label>
+          <input id="charFarmNameInput" type="text" maxlength="40" />
+        </div>
+        <div class="char-card">
+          <label for="charFavThingInput">Cosa preferita</label>
+          <input id="charFavThingInput" type="text" maxlength="40" />
+        </div>
+      </div>
+
+      <div class="char-grid">
+        <div class="char-card">
+          <label for="charMoneyInput">Soldi attuali (g)</label>
+          <input id="charMoneyInput" type="number" min="0" max="2147483647" />
+          <div class="row-wrap" style="gap:4px">
+            <button type="button" class="btn" data-char-add-money="10000" style="padding:2px 7px; min-height:26px; font-size:13px">+10k</button>
+            <button type="button" class="btn" data-char-add-money="100000" style="padding:2px 7px; min-height:26px; font-size:13px">+100k</button>
+            <button type="button" class="btn" data-char-add-money="1000000" style="padding:2px 7px; min-height:26px; font-size:13px">+1M</button>
+          </div>
+        </div>
+        <div class="char-card">
+          <label for="charTotalEarnedInput">Guadagni totali (g)</label>
+          <input id="charTotalEarnedInput" type="number" min="0" max="2147483647" />
+        </div>
+        <div class="char-card">
+          <label for="charQiGemsInput">Gemme Qi</label>
+          <input id="charQiGemsInput" type="number" min="0" max="99999" />
+          <div class="row-wrap" style="gap:4px">
+            <button type="button" class="btn" data-char-add-qi="50" style="padding:2px 7px; min-height:26px; font-size:13px">+50</button>
+            <button type="button" class="btn" data-char-add-qi="500" style="padding:2px 7px; min-height:26px; font-size:13px">+500</button>
+          </div>
+        </div>
+        <div class="char-card">
+          <label for="charWalnutsInput">Noci dorate (Isola Zenzero)</label>
+          <input id="charWalnutsInput" type="number" min="0" max="999" />
+          <div class="row-wrap" style="gap:4px">
+            <button type="button" class="btn" data-char-set-walnuts="130" style="padding:2px 7px; min-height:26px; font-size:13px">130 (Max)</button>
+          </div>
+        </div>
+        <div class="char-card">
+          <label for="charClubCoinsInput">Gettoni Casinò (Qi Coins)</label>
+          <input id="charClubCoinsInput" type="number" min="0" max="999999" />
+        </div>
+        <div class="char-card">
+          <label for="charStaminaInput">Energia massima</label>
+          <input id="charStaminaInput" type="number" min="100" max="9999" />
+          <div class="row-wrap" style="gap:4px">
+            <button type="button" class="btn" data-char-set-stamina="508" style="padding:2px 7px; min-height:26px; font-size:13px">508 (Tutte Stellefrutto)</button>
+          </div>
+        </div>
+        <div class="char-card">
+          <label for="charHealthInput">Salute massima</label>
+          <input id="charHealthInput" type="number" min="50" max="9999" />
+          <div class="row-wrap" style="gap:4px">
+            <button type="button" class="btn" data-char-set-health="205" style="padding:2px 7px; min-height:26px; font-size:13px">205</button>
+            <button type="button" class="btn" data-char-set-health="500" style="padding:2px 7px; min-height:26px; font-size:13px">500</button>
+          </div>
+        </div>
+        <div class="char-card">
+          <label for="charMineInput">Livello max Miniera / Caverna</label>
+          <input id="charMineInput" type="number" min="0" max="9999" />
+          <div class="row-wrap" style="gap:4px">
+            <button type="button" class="btn" data-char-set-mine="120" style="padding:2px 7px; min-height:26px; font-size:13px">120 (Fondo)</button>
+            <button type="button" class="btn" data-char-set-mine="220" style="padding:2px 7px; min-height:26px; font-size:13px">220 (Teschio 100)</button>
+          </div>
+        </div>
+        <div class="char-card">
+          <label for="charTrashCanSelect">Livello Cestino</label>
+          <select id="charTrashCanSelect">
+            <option value="0">Base (0%)</option>
+            <option value="1">Rame (15%)</option>
+            <option value="2">Acciaio (30%)</option>
+            <option value="3">Oro (45%)</option>
+            <option value="4">Iridio (60%)</option>
+          </select>
+        </div>
+        <div class="char-card">
+          <label for="charHayInput">Fieno nei Silo (Fattoria)</label>
+          <input id="charHayInput" type="number" min="0" max="99999" />
+          <div class="row-wrap" style="gap:4px">
+            <button type="button" class="btn" data-char-add-hay="240" style="padding:2px 7px; min-height:26px; font-size:13px">+240 (1 Silo)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="charTabSkills" class="hidden stack" style="gap:10px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <span class="section-title">Livelli Abilità (0–10)</span>
+        <button id="charMaxAllSkillsBtn" type="button" class="btn btn-constructive" style="padding:3px 10px; min-height:30px">⚡ Tutte al Lv 10</button>
+      </div>
+      <div id="charSkillsList" class="stack" style="gap:6px"></div>
+
+      <div class="divider stack" style="gap:8px">
+        <div class="row-between" style="flex-wrap:wrap; gap:6px">
+          <span class="section-title">Maestria 1.6 (Grotta della Maestria)</span>
+          <span id="charMasteryLevelBadge" class="pill-badge mono">Lv 0 / 5</span>
+        </div>
+        <div class="char-skill-row">
+          <div style="flex:1; min-width:160px">
+            <div style="font-weight:700; font-size:15px">Esperienza Maestria (MasteryExp)</div>
+            <div class="muted" style="font-size:13px">10k · 25k · 45k · 70k · 100k per tutti e 5 i pilastri</div>
+          </div>
+          <div class="row-wrap" style="gap:6px; align-items:center">
+            <input id="charMasteryXpInput" type="number" min="0" max="1000000" style="width:120px" />
+            <button id="charMaxMasteryBtn" type="button" class="btn" style="padding:3px 9px; min-height:30px">🏆 100.000 (Lv 5)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider stack" style="gap:8px">
+        <span class="section-title">Professioni (Lv 5 &amp; Lv 10)</span>
+        <div id="charProfessionsContainer" class="stack" style="gap:10px"></div>
+      </div>
+    </div>
+
+    <div id="charTabWallet" class="hidden stack" style="gap:10px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <span class="section-title">Oggetti Speciali del Portafoglio (1.6)</span>
+        <button id="charUnlockAllWalletBtn" type="button" class="btn btn-constructive" style="padding:3px 10px; min-height:30px">🔓 Sblocca tutto</button>
+      </div>
+      <div id="charWalletGrid" class="char-wallet-grid"></div>
+    </div>
+
+    <div id="charTabEquip" class="hidden stack" style="gap:10px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <span class="section-title">Equipaggiamento attuale &amp; Trinket 1.6</span>
+        <label class="check-row" style="font-size:15px">
+          <input id="charTrinketSlotToggle" type="checkbox" />
+          <span>Sblocca slot Trinket (1.6)</span>
+        </label>
+      </div>
+      <div id="charEquipGrid" class="char-equip-grid"></div>
+      <div class="note-box" style="font-size:14px">
+        Suggerimento: puoi sostituire subito Cappello, Anelli SX/DX e Stivali con i migliori del gioco (le icone ufficiali si aggiornano subito). Maglia, Pantaloni e Trinket esistenti vengono preservati in sicurezza.
+      </div>
+    </div>
+
+    <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap; gap:8px">
+      <button id="characterCancelBtn" type="button" class="btn">Annulla</button>
+      <button id="characterApplyBtn" type="button" class="btn btn-primary">✓ Applica modifiche al contadino</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAP OBSTACLE CLEANER MODAL -->
+<div id="mapCleanModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mapCleanTitle">
+  <div class="wood-panel modal-card custom-scroll">
+    <div class="row-between" style="gap:8px">
+      <h3 id="mapCleanTitle">🧹 Pulizia Rapida Mappa</h3>
+      <button id="mapCleanCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+    </div>
+
+    <div id="mapCleanLocNote" class="note-box" style="font-size:14px">
+      Rimuove in sicurezza solo gli ostacoli selezionati dalla mappa attiva, lasciando intatti casse, colture, macchinari, recinzioni, alberi da frutto ed edifici. Supporta Annulla (Undo).
+    </div>
+
+    <div id="mapCleanOptions" class="stack" style="gap:7px"></div>
+
+    <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap; gap:8px">
+      <button id="mapCleanCancelBtn" type="button" class="btn">Annulla</button>
+      <button id="mapCleanApplyBtn" type="button" class="btn btn-danger">🧹 Pulisci selezionati</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.6.0';
+  const APP_VERSION = 'v2.7.0';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -3536,6 +3863,7 @@
     syncLocationDropdown();
     updateHeader();
     fitView(false);
+    buildDemoCharacter();
     updateStats();
     updateUndoRedo();
     renderInspector();
@@ -3700,10 +4028,12 @@
       const terrainEl = getDirectChild(locEl, 'terrainFeatures');
       const objectsEl = getDirectChild(locEl, 'objects');
       const buildingsEl = getDirectChild(locEl, 'buildings');
+      const clumpsEl = getDirectChild(locEl, 'resourceClumps');
 
       const dirtMap = new Map();
       const obstaclesMap = new Map();
       const buildings = [];
+      const clumps = [];
       let maxX = locName === 'Farm' ? 79 : (locName === 'Greenhouse' ? 20 : 60);
       let maxY = locName === 'Farm' ? 64 : (locName === 'Greenhouse' ? 24 : 50);
 
@@ -3745,6 +4075,9 @@
               growthStage: parseInt(getChildText(tfEl, 'growthStage', '5'), 10) || 0,
               stump: getChildText(tfEl, 'stump', 'false') === 'true',
               flipped: getChildText(tfEl, 'flipped', 'false') === 'true',
+              tapped: getChildText(tfEl, 'tapped', 'false') === 'true',
+              xmlNode: itemEl,
+              xmlParent: terrainEl,
             });
           } else if (xsi === 'FruitTree') {
             const ftId = getChildText(tfEl, 'treeId', '').trim();
@@ -3763,12 +4096,16 @@
               kind: 'floor',
               label: 'Pavimentazione',
               whichFloor: parseInt(getChildText(tfEl, 'whichFloor', '0'), 10) || 0,
+              xmlNode: itemEl,
+              xmlParent: terrainEl,
             });
           } else if (xsi === 'Grass') {
             obstaclesMap.set(makeTileKey(x, y), {
               kind: 'grass',
               label: 'Erba',
               grassType: parseInt(getChildText(tfEl, 'grassType', '1'), 10) || 1,
+              xmlNode: itemEl,
+              xmlParent: terrainEl,
             });
           }
         }
@@ -3785,8 +4122,28 @@
           const x = Math.round(parseFloat(getChildText(vecEl, 'X', '0')));
           const y = Math.round(parseFloat(getChildText(vecEl, 'Y', '0')));
           if (!obstaclesMap.has(makeTileKey(x, y))) {
-            obstaclesMap.set(makeTileKey(x, y), classifyObject(objEl));
+            const classified = classifyObject(objEl);
+            classified.xmlNode = itemEl;
+            classified.xmlParent = objectsEl;
+            obstaclesMap.set(makeTileKey(x, y), classified);
           }
+        }
+      }
+
+      if (clumpsEl) {
+        const OBSTACLE_CLUMP_IDS = new Set([600, 602, 672, 622]); // Ceppo, Tronco cavo, Masso, Meteorite (mai raccolti giganti!)
+        for (let j = 0; j < clumpsEl.children.length; j++) {
+          const rc = clumpsEl.children[j];
+          const rcXsi = getXsiType(rc);
+          if (rcXsi === 'GiantCrop') continue;
+          const psi = parseInt(getChildText(rc, 'parentSheetIndex', '-1'), 10);
+          if (!OBSTACLE_CLUMP_IDS.has(psi)) continue;
+          const tileEl = getDirectChild(rc, 'tile');
+          const cx = Math.round(parseFloat(getChildText(tileEl, 'X', '0')));
+          const cy = Math.round(parseFloat(getChildText(tileEl, 'Y', '0')));
+          const cw = parseInt(getChildText(rc, 'width', '2'), 10) || 2;
+          const ch = parseInt(getChildText(rc, 'height', '2'), 10) || 2;
+          clumps.push({ x: cx, y: cy, w: cw, h: ch, psi, xmlNode: rc, xmlParent: clumpsEl });
         }
       }
 
@@ -3825,6 +4182,7 @@
           dirtMap,
           obstaclesMap,
           buildings,
+          clumps,
           hoeDirtTemplate: null,
           cropTemplate: null,
         });
@@ -3855,6 +4213,7 @@
     parsePlayerBackpack(playerEl);
     parseAllChests(root, locations);
     parseWorldState(root);
+    parseCharacterState(root);
 
     syncLocationDropdown();
     updateHeader();
@@ -4058,6 +4417,9 @@
     syncChestsToXml(doc);
     if (state.world && state.world.touched) {
       syncWorldStateToXml(doc);
+    }
+    if (state.character && state.character.touched) {
+      syncCharacterToXml(doc);
     }
 
     const serializer = new XMLSerializer();
@@ -4286,6 +4648,10 @@
         removeAddedChestFromMap(op.chestId);
         continue;
       }
+      if (op.kind === 'cleanMap') {
+        undoMapCleanBatch(op);
+        continue;
+      }
       state.touchedLocations.add(op.loc);
       const loc = state.locations.get(op.loc);
       if (loc) applyOpImmediate(loc, op.x, op.y, op.before);
@@ -4309,6 +4675,10 @@
       }
       if (op.kind === 'addChest') {
         restoreAddedChestOnMap(op.chest);
+        continue;
+      }
+      if (op.kind === 'cleanMap') {
+        redoMapCleanBatch(op);
         continue;
       }
       state.touchedLocations.add(op.loc);
@@ -9741,6 +10111,11 @@
   });
 
   $('bpSortStackBtn').addEventListener('click', () => sortAndStackContainer('backpack'));
+  $('bpBulkIridiumBtn').addEventListener('click', () => bulkSetBackpackIridium());
+  $('bpOpenEquipBtn').addEventListener('click', () => {
+    $('backpackModal').classList.add('hidden');
+    openCharacterModal('equip');
+  });
   $('bpOpenChestsBtn').addEventListener('click', () => {
     $('backpackModal').classList.add('hidden');
     openChestModal();
@@ -10058,7 +10433,7 @@
   };
 
   window.__stardewHandleBack = function () {
-    const modals = ['chestOrganizeModal', 'chestModal', 'backpackModal', 'worldModal', 'exportModal', 'androidSavesModal', 'mobileMoreModal'];
+    const modals = ['chestOrganizeModal', 'chestModal', 'backpackModal', 'characterModal', 'mapCleanModal', 'worldModal', 'exportModal', 'androidSavesModal', 'mobileMoreModal'];
     for (const id of modals) {
       const el = $(id);
       if (el && !el.classList.contains('hidden')) {
@@ -10079,6 +10454,983 @@
     }
     return false;
   };
+
+  /* =========================================================
+     FASE 1: CONTADINO, ABILITÀ, MAESTRIA 1.6, PORTAFOGLIO,
+     EQUIPAGGIAMENTO & PULIZIA RAPIDA MAPPA
+     ========================================================= */
+  const SKILL_DEFS = [
+    { key: 'farming',  label: 'Agricoltura',   index: 0, levelField: 'farmingLevel',  spriteSheet: 'tools', spriteIndex: 96  },
+    { key: 'fishing',  label: 'Pesca',         index: 1, levelField: 'fishingLevel',  spriteSheet: 'tools', spriteIndex: 11  },
+    { key: 'foraging', label: 'Raccolta',      index: 2, levelField: 'foragingLevel', spriteSheet: 'tools', spriteIndex: 264 },
+    { key: 'mining',   label: 'Estrazione',    index: 3, levelField: 'miningLevel',   spriteSheet: 'tools', spriteIndex: 180 },
+    { key: 'combat',   label: 'Combattimento', index: 4, levelField: 'combatLevel',   spriteSheet: 'weapons', spriteIndex: 4 },
+  ];
+  const SKILL_XP_TABLE = [0, 100, 380, 770, 1300, 2150, 3300, 4800, 6900, 10000, 15000];
+  const MASTERY_XP_TABLE = [0, 10000, 25000, 45000, 70000, 100000];
+
+  const PROFESSION_DEFS = [
+    // Agricoltura (0-5)
+    { id: 0,  skill: 'farming',  name: 'Allevatore',     desc: 'Prodotti animali +20%' },
+    { id: 1,  skill: 'farming',  name: 'Coltivatore',    desc: 'Raccolti +10%' },
+    { id: 2,  skill: 'farming',  name: 'Avicoltore',     desc: 'Amicizia pollaio + veloce', parent: 0 },
+    { id: 3,  skill: 'farming',  name: 'Pastore',        desc: 'Amicizia stalla + lana', parent: 0 },
+    { id: 4,  skill: 'farming',  name: 'Artigiano',      desc: 'Prodotti artigianali +40%', parent: 1 },
+    { id: 5,  skill: 'farming',  name: 'Agronomo',       desc: 'Colture crescono +10%', parent: 1 },
+    // Pesca (6-11)
+    { id: 6,  skill: 'fishing',  name: 'Pescatore',      desc: 'Pesci +25%' },
+    { id: 7,  skill: 'fishing',  name: 'Cacciatore',     desc: 'Nasse meno risorse' },
+    { id: 8,  skill: 'fishing',  name: 'Esperto pesca',  desc: 'Pesci +50%', parent: 6 },
+    { id: 9,  skill: 'fishing',  name: 'Pirata',         desc: '2× tesori pescando', parent: 6 },
+    { id: 10, skill: 'fishing',  name: 'Marinaio',       desc: 'Nasse senza spazzatura', parent: 7 },
+    { id: 11, skill: 'fishing',  name: 'Maestro esche',  desc: 'Nasse senza esca', parent: 7 },
+    // Raccolta (12-17)
+    { id: 12, skill: 'foraging', name: 'Guardaboschi',   desc: 'Legno +25%' },
+    { id: 13, skill: 'foraging', name: 'Raccoglitore',   desc: '20% doppio raccolto' },
+    { id: 14, skill: 'foraging', name: 'Boscaiolo',      desc: 'Legno duro da tutti gli alberi', parent: 12 },
+    { id: 15, skill: 'foraging', name: 'Estrattore',     desc: 'Sciroppi +25%', parent: 12 },
+    { id: 16, skill: 'foraging', name: 'Botanico',       desc: 'Raccolta sempre Iridio ★', parent: 13 },
+    { id: 17, skill: 'foraging', name: 'Segugio',        desc: 'Rivela oggetti raccolta', parent: 13 },
+    // Estrazione (18-23)
+    { id: 18, skill: 'mining',   name: 'Minatore',       desc: '+1 minerale per vena' },
+    { id: 19, skill: 'mining',   name: 'Geologo',        desc: '50% gemme doppie' },
+    { id: 20, skill: 'mining',   name: 'Fabbro',         desc: 'Lingotti +50%', parent: 18 },
+    { id: 21, skill: 'mining',   name: 'Cercatore',      desc: '2× carbone', parent: 18 },
+    { id: 22, skill: 'mining',   name: 'Scavatore',      desc: '2× geodi', parent: 19 },
+    { id: 23, skill: 'mining',   name: 'Gemmologo',      desc: 'Gemme +30%', parent: 19 },
+    // Combattimento (24-29)
+    { id: 24, skill: 'combat',   name: 'Combattente',    desc: '+10% danni, +15 HP' },
+    { id: 25, skill: 'combat',   name: 'Esploratore',    desc: '+50% critici' },
+    { id: 26, skill: 'combat',   name: 'Bruto',          desc: '+15% danni', parent: 24 },
+    { id: 27, skill: 'combat',   name: 'Difensore',      desc: '+25 HP', parent: 24 },
+    { id: 28, skill: 'combat',   name: 'Acrobata',       desc: 'Mosse speciali 2×', parent: 25 },
+    { id: 29, skill: 'combat',   name: 'Desperado',      desc: 'Critici letali', parent: 25 },
+  ];
+
+  const WALLET_DEFS = [
+    { key: 'HasDwarvishTranslationGuide', label: 'Guida traduzione nanica', sub: 'Parla con il Nano', spriteSheet: 'objects', spriteIndex: 326 },
+    { key: 'HasRustyKey',                 label: 'Chiave arrugginita',      sub: 'Apre le Fognature', spriteSheet: 'objects', spriteIndex: 13 },
+    { key: 'HasClubCard',                 label: 'Tessera del Club',        sub: 'Ingresso Casinò',   spriteSheet: 'objects', spriteIndex: 20 },
+    { key: 'HasSpecialCharm',             label: 'Amuleto speciale',        sub: '+0.025 fortuna fissa', spriteSheet: 'objects', spriteIndex: 527 },
+    { key: 'HasSkullKey',                 label: 'Chiave del Teschio',      sub: 'Caverna del Teschio', spriteSheet: 'objects', spriteIndex: 14 },
+    { key: 'HasMagnifyingGlass',          label: "Lente d'ingrandimento",   sub: 'Trova Note Segrete', spriteSheet: 'tools',   spriteIndex: 5 },
+    { key: 'HasDarkTalisman',             label: 'Talismano oscuro',        sub: 'Palude della Strega', spriteSheet: 'objects', spriteIndex: 769 },
+    { key: 'HasMagicInk',                 label: 'Inchiostro magico',       sub: 'Edifici del Mago',  spriteSheet: 'objects', spriteIndex: 768 },
+    { key: 'HasTownKey',                  label: 'Chiave della città',      sub: 'Apre tutte le porte!', spriteSheet: 'objects', spriteIndex: 911 },
+  ];
+
+  const EQUIP_RING_PRESETS = [
+    { id: '',    label: '(Vuoto / Nessuno)', xmlName: '', price: 0, spriteIndex: null },
+    { id: '527', label: "Anello d'iridio (Luce+Magnete+10% atk)", xmlName: 'Iridium Band', price: 2000, spriteIndex: 527 },
+    { id: '526', label: 'Anello dello scassinatore (2× bottino)', xmlName: "Burglar's Ring", price: 1500, spriteIndex: 526 },
+    { id: '859', label: 'Anello della fortuna (+1 Fortuna)', xmlName: 'Lucky Ring', price: 1000, spriteIndex: 859 },
+    { id: '811', label: 'Anello al napalm (Mostri esplodono)', xmlName: 'Napalm Ring', price: 1000, spriteIndex: 811 },
+    { id: '520', label: 'Incantatore di melme (Immune melme)', xmlName: 'Slime Charmer Ring', price: 1000, spriteIndex: 520 },
+    { id: '522', label: 'Anello del vampiro (+2 HP/uccisione)', xmlName: 'Vampire Ring', price: 1000, spriteIndex: 522 },
+    { id: '523', label: 'Anello selvaggio (Velocità dopo kill)', xmlName: 'Savage Ring', price: 1000, spriteIndex: 523 },
+    { id: '860', label: 'Anello caffè bollente (Drop caffè)', xmlName: 'Hot Java Ring', price: 1000, spriteIndex: 860 },
+    { id: '863', label: 'Anello della fenice (Rinasci 1×/g)', xmlName: 'Phoenix Ring', price: 1000, spriteIndex: 863 },
+    { id: '810', label: 'Anello guscio granchio (+5 Difesa)', xmlName: 'Crabshell Ring', price: 1000, spriteIndex: 810 },
+    { id: '534', label: 'Anello di rubino (+10% attacco)', xmlName: 'Ruby Ring', price: 1000, spriteIndex: 534 },
+  ];
+
+  const EQUIP_BOOTS_PRESETS = [
+    { id: '',    label: '(Vuoto / Nessuno)', xmlName: '', def: 0, imm: 0, colorIdx: 0, price: 0, spriteIndex: null },
+    { id: '514', label: 'Stivali spaziali (Dif 4 · Imm 4)', xmlName: 'Space Boots', def: 4, imm: 4, colorIdx: 10, price: 450, spriteIndex: 514 },
+    { id: '853', label: 'Stivali scaglie drago (Dif 7 · Imm 0)', xmlName: 'Dragonscale Boots', def: 7, imm: 0, colorIdx: 13, price: 500, spriteIndex: 853 },
+    { id: '854', label: 'Stivali da sirena (Dif 5 · Imm 8)', xmlName: 'Mermaid Boots', def: 5, imm: 8, colorIdx: 14, price: 500, spriteIndex: 854 },
+    { id: '855', label: 'Scarpe clown cenere (Dif 6 · Imm 5)', xmlName: 'Cinderclown Shoes', def: 6, imm: 5, colorIdx: 15, price: 500, spriteIndex: 855 },
+    { id: '806', label: 'Stivali magici di Emily (Dif 4 · Imm 4)', xmlName: "Emily's Magic Boots", def: 4, imm: 4, colorIdx: 12, price: 250, spriteIndex: 806 },
+    { id: '878', label: 'Scarpe di cristallo (Dif 3 · Imm 5)', xmlName: 'Crystal Shoes', def: 3, imm: 5, colorIdx: 16, price: 500, spriteIndex: 878 },
+    { id: '508', label: 'Stivali da combattimento (Dif 3 · Imm 0)', xmlName: 'Combat Boots', def: 3, imm: 0, colorIdx: 4, price: 150, spriteIndex: 508 },
+  ];
+
+  const EQUIP_HAT_PRESETS = [
+    { id: '',              label: '(Nessun cappello)', xmlName: '', hIdx: null },
+    { id: 'InfinityCrown', label: "Corona dell'Infinito (1.6)", xmlName: 'Infinity Crown', hIdx: 121 },
+    { id: 'JunimoHat',     label: 'Cappello Junimo (1.6)', xmlName: 'Junimo Hat', hIdx: 113 },
+    { id: 'LaurelWreathCrown', label: "Corona d'Alloro (1.6)", xmlName: 'Laurel Wreath Crown', hIdx: 97 },
+    { id: 'SpaceHelmet',   label: 'Casco Spaziale (1.6)', xmlName: 'Space Helmet', hIdx: 120 },
+    { id: '62',            label: 'Cappello del Pirata', xmlName: 'Pirate Hat', hIdx: 62 },
+    { id: '44',            label: 'Cappello da Strega', xmlName: 'Witch Hat', hIdx: 44 },
+    { id: '0',             label: 'Cappello da Cowboy', xmlName: 'Cowboy Hat', hIdx: 0 },
+    { id: '25',            label: 'Cappello di Paglia', xmlName: 'Straw Hat', hIdx: 25 },
+    { id: '52',            label: 'Elmo da Cavaliere', xmlName: 'Knight\'s Helmet', hIdx: 52 },
+  ];
+
+  function getPlayerStatValue(playerEl, statKey) {
+    const statsEl = getDirectChild(playerEl, 'stats');
+    const valsEl = getDirectChild(statsEl, 'Values');
+    if (!valsEl) return 0;
+    const target = statKey.toLowerCase();
+    for (let i = 0; i < valsEl.children.length; i++) {
+      const it = valsEl.children[i];
+      const k = getChildText(getDirectChild(it, 'key'), 'string', '').trim();
+      if (k.toLowerCase() === target) {
+        const vEl = getDirectChild(it, 'value');
+        const raw = getChildText(vEl, 'unsignedInt', '') || getChildText(vEl, 'int', '0');
+        return Math.max(0, parseInt(raw, 10) || 0);
+      }
+    }
+    return 0;
+  }
+
+  function setPlayerStatValue(doc, playerEl, statKey, numVal) {
+    let statsEl = getDirectChild(playerEl, 'stats');
+    if (!statsEl) {
+      statsEl = doc.createElement('stats');
+      playerEl.appendChild(statsEl);
+    }
+    let valsEl = getDirectChild(statsEl, 'Values');
+    if (!valsEl) {
+      valsEl = doc.createElement('Values');
+      statsEl.appendChild(valsEl);
+    }
+    const target = statKey.toLowerCase();
+    const safeVal = Math.max(0, Math.min(2147483647, Math.round(Number(numVal) || 0)));
+    for (let i = 0; i < valsEl.children.length; i++) {
+      const it = valsEl.children[i];
+      const k = getChildText(getDirectChild(it, 'key'), 'string', '').trim();
+      if (k.toLowerCase() === target) {
+        if (safeVal === 0 && target !== 'masteryexp') {
+          valsEl.removeChild(it);
+          return;
+        }
+        const vEl = getDirectChild(it, 'value') || it.appendChild(doc.createElement('value'));
+        setOrCreateChildText(doc, vEl, 'unsignedInt', String(safeVal));
+        return;
+      }
+    }
+    if (safeVal === 0) return;
+    const it = doc.createElement('item');
+    const kEl = doc.createElement('key');
+    setOrCreateChildText(doc, kEl, 'string', statKey);
+    const vEl = doc.createElement('value');
+    setOrCreateChildText(doc, vEl, 'unsignedInt', String(safeVal));
+    it.appendChild(kEl);
+    it.appendChild(vEl);
+    valsEl.appendChild(it);
+  }
+
+  function readEquipSlotSummary(playerEl, tagName) {
+    const el = getDirectChild(playerEl, tagName);
+    if (!el || el.getAttribute('xsi:nil') === 'true' || el.getAttributeNS(XSI_NS, 'nil') === 'true') {
+      return null;
+    }
+    if (tagName === 'trinketItem') {
+      const first = el.children.length ? el.children[0] : null;
+      if (!first) return null;
+      const nm = getChildText(first, 'name', '') || getChildText(first, 'displayName', '') || 'Trinket';
+      const id = getChildText(first, 'itemId', '').trim();
+      return { name: nm, itemId: id, spriteSheet: null, spriteIndex: null, icon: '🧿', existing: true };
+    }
+    const name = getChildText(el, 'name', '') || getChildText(el, 'Name', '') || tagName;
+    const rawId = getChildText(el, 'itemId', '').trim().replace(/^\([A-Za-z]+\)/, '');
+    const psi = getChildText(el, 'parentSheetIndex', '').trim();
+    const idxTile = getChildText(el, 'indexInTileSheet', '').trim();
+    let spriteSheet = null, spriteIndex = null;
+    if (tagName === 'hat') {
+      const hid = rawId || getChildText(el, 'which', '').trim();
+      const hNum = Object.prototype.hasOwnProperty.call(HATS_16_SPRITES, hid) ? HATS_16_SPRITES[hid] : (/^\d+$/.test(hid) ? parseInt(hid, 10) : null);
+      if (hNum != null) { spriteSheet = 'hats'; spriteIndex = hatIndexToSheetIndex(hNum); }
+    } else if (tagName === 'boots' || tagName === 'leftRing' || tagName === 'rightRing') {
+      const cand = /^\d+$/.test(idxTile) ? idxTile : (/^\d+$/.test(rawId) ? rawId : psi);
+      if (/^\d+$/.test(cand)) { spriteSheet = 'objects'; spriteIndex = parseInt(cand, 10); }
+    } else if (tagName === 'shirtItem') {
+      if (/^\d+$/.test(idxTile)) { spriteSheet = 'shirts'; spriteIndex = shirtIndexToSheetIndex(parseInt(idxTile, 10)); }
+    }
+    return { name, itemId: rawId || psi, spriteSheet, spriteIndex, icon: '🛡️', existing: true };
+  }
+
+  function buildDemoCharacter() {
+    state.character = {
+      name: 'Contadino',
+      farmName: 'Fattoria Demo',
+      favoriteThing: 'Stardew',
+      money: 25000,
+      totalMoneyEarned: 120000,
+      qiGems: 40,
+      clubCoins: 500,
+      goldenWalnuts: 35,
+      maxStamina: 304,
+      maxHealth: 135,
+      deepestMineLevel: 85,
+      trashCanLevel: 2,
+      piecesOfHay: 180,
+      skills: [6, 5, 5, 6, 4],
+      skillXp: [3600, 2200, 2400, 3500, 1500],
+      professions: [1, 13],
+      masteryXp: 15000,
+      trinketSlots: 0,
+      wallet: { HasRustyKey: true, HasMagnifyingGlass: true },
+      equip: {
+        hat: { name: 'Straw Hat', itemId: '25', spriteSheet: 'hats', spriteIndex: hatIndexToSheetIndex(25), icon: '🎩' },
+        leftRing: { name: 'Iridium Band', itemId: '527', spriteSheet: 'objects', spriteIndex: 527, icon: '💍' },
+        rightRing: null,
+        boots: { name: 'Space Boots', itemId: '514', spriteSheet: 'objects', spriteIndex: 514, icon: '🥾' },
+        shirtItem: null,
+        pantsItem: null,
+        trinketItem: null,
+      },
+      equipEdits: {},
+      touched: false,
+    };
+  }
+
+  function parseCharacterState(root) {
+    const playerEl = getDirectChild(root, 'player');
+    if (!playerEl) { buildDemoCharacter(); return; }
+    const farmLoc = state.locations.get('Farm');
+    const farmEl = farmLoc ? farmLoc.node : null;
+
+    const expEl = getDirectChild(playerEl, 'experiencePoints');
+    const skillXp = [0, 0, 0, 0, 0];
+    if (expEl) {
+      for (let i = 0; i < Math.min(5, expEl.children.length); i++) {
+        skillXp[i] = Math.max(0, parseInt(expEl.children[i].textContent, 10) || 0);
+      }
+    }
+    const skills = SKILL_DEFS.map(sd => {
+      const lv = parseInt(getChildText(playerEl, sd.levelField, '0'), 10);
+      return Number.isFinite(lv) ? Math.max(0, Math.min(10, lv)) : 0;
+    });
+
+    const profEl = getDirectChild(playerEl, 'professions');
+    const professions = [];
+    if (profEl) {
+      for (let i = 0; i < profEl.children.length; i++) {
+        const v = parseInt(profEl.children[i].textContent, 10);
+        if (Number.isFinite(v) && !professions.includes(v)) professions.push(v);
+      }
+    }
+
+    const wallet = {};
+    for (const w of WALLET_DEFS) {
+      wallet[w.key] = hasMail(root, w.key);
+    }
+
+    state.character = {
+      name: getChildText(playerEl, 'name', 'Contadino'),
+      farmName: getChildText(playerEl, 'farmName', 'Fattoria'),
+      favoriteThing: getChildText(playerEl, 'favoriteThing', ''),
+      money: Math.max(0, parseInt(getChildText(playerEl, 'money', '0'), 10) || 0),
+      totalMoneyEarned: Math.max(0, parseInt(getChildText(playerEl, 'totalMoneyEarned', '0'), 10) || 0),
+      qiGems: Math.max(0, parseInt(getChildText(playerEl, 'qiGems', '0'), 10) || 0),
+      clubCoins: Math.max(0, parseInt(getChildText(playerEl, 'clubCoins', '0'), 10) || 0),
+      goldenWalnuts: Math.max(0, parseInt(getChildText(root, 'goldenWalnuts', '0'), 10) || 0),
+      maxStamina: Math.max(100, parseInt(getChildText(playerEl, 'maxStamina', '270'), 10) || 270),
+      maxHealth: Math.max(50, parseInt(getChildText(playerEl, 'maxHealth', '100'), 10) || 100),
+      deepestMineLevel: Math.max(0, parseInt(getChildText(playerEl, 'deepestMineLevel', '0'), 10) || 0),
+      trashCanLevel: Math.max(0, Math.min(4, parseInt(getChildText(playerEl, 'trashCanLevel', '0'), 10) || 0)),
+      piecesOfHay: farmEl ? Math.max(0, parseInt(getChildText(farmEl, 'piecesOfHay', '0'), 10) || 0) : 0,
+      skills,
+      skillXp,
+      professions,
+      masteryXp: getPlayerStatValue(playerEl, 'MasteryExp'),
+      trinketSlots: getPlayerStatValue(playerEl, 'trinketSlots'),
+      wallet,
+      equip: {
+        hat: readEquipSlotSummary(playerEl, 'hat'),
+        leftRing: readEquipSlotSummary(playerEl, 'leftRing'),
+        rightRing: readEquipSlotSummary(playerEl, 'rightRing'),
+        boots: readEquipSlotSummary(playerEl, 'boots'),
+        shirtItem: readEquipSlotSummary(playerEl, 'shirtItem'),
+        pantsItem: readEquipSlotSummary(playerEl, 'pantsItem'),
+        trinketItem: readEquipSlotSummary(playerEl, 'trinketItem'),
+      },
+      equipEdits: {},
+      touched: false,
+    };
+  }
+
+  function writeEquipSlotXml(doc, playerEl, tagName, edit) {
+    let el = getDirectChild(playerEl, tagName);
+    if (!edit || !edit.id) {
+      if (el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+        el.setAttributeNS(XSI_NS, 'xsi:nil', 'true');
+      }
+      return;
+    }
+    if (!el) {
+      el = doc.createElement(tagName);
+      playerEl.appendChild(el);
+    }
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.removeAttribute('xsi:nil');
+    el.removeAttributeNS(XSI_NS, 'nil');
+
+    if (tagName === 'leftRing' || tagName === 'rightRing') {
+      setOrCreateChildText(doc, el, 'isLostItem', 'false');
+      setOrCreateChildText(doc, el, 'category', '-96');
+      setOrCreateChildText(doc, el, 'hasBeenInInventory', 'true');
+      setOrCreateChildText(doc, el, 'name', edit.xmlName);
+      setOrCreateChildText(doc, el, 'parentSheetIndex', String(edit.id));
+      setOrCreateChildText(doc, el, 'itemId', String(edit.id));
+      setOrCreateChildText(doc, el, 'specialItem', 'false');
+      setOrCreateChildText(doc, el, 'isRecipe', 'false');
+      setOrCreateChildText(doc, el, 'quality', '0');
+      setOrCreateChildText(doc, el, 'stack', '1');
+      setOrCreateChildText(doc, el, 'SpecialVariable', '0');
+      setOrCreateChildText(doc, el, 'price', String(edit.price || 1000));
+      const idxEl = doc.createElement('indexInTileSheet');
+      idxEl.setAttributeNS(XSI_NS, 'xsi:nil', 'true');
+      el.appendChild(idxEl);
+    } else if (tagName === 'boots') {
+      setOrCreateChildText(doc, el, 'isLostItem', 'false');
+      setOrCreateChildText(doc, el, 'category', '-97');
+      setOrCreateChildText(doc, el, 'hasBeenInInventory', 'true');
+      setOrCreateChildText(doc, el, 'name', edit.xmlName);
+      setOrCreateChildText(doc, el, 'itemId', String(edit.id));
+      setOrCreateChildText(doc, el, 'specialItem', 'false');
+      setOrCreateChildText(doc, el, 'isRecipe', 'false');
+      setOrCreateChildText(doc, el, 'quality', '0');
+      setOrCreateChildText(doc, el, 'stack', '1');
+      setOrCreateChildText(doc, el, 'SpecialVariable', '0');
+      setOrCreateChildText(doc, el, 'defenseBonus', String(edit.def ?? 4));
+      setOrCreateChildText(doc, el, 'immunityBonus', String(edit.imm ?? 4));
+      setOrCreateChildText(doc, el, 'indexInTileSheet', String(edit.id));
+      setOrCreateChildText(doc, el, 'price', String(edit.price || 500));
+      setOrCreateChildText(doc, el, 'indexInColorSheet', String(edit.colorIdx ?? 10));
+    } else if (tagName === 'hat') {
+      setOrCreateChildText(doc, el, 'isLostItem', 'false');
+      setOrCreateChildText(doc, el, 'category', '-95');
+      setOrCreateChildText(doc, el, 'hasBeenInInventory', 'true');
+      setOrCreateChildText(doc, el, 'name', edit.xmlName);
+      setOrCreateChildText(doc, el, 'itemId', String(edit.id));
+      setOrCreateChildText(doc, el, 'specialItem', 'false');
+      setOrCreateChildText(doc, el, 'isRecipe', 'false');
+      setOrCreateChildText(doc, el, 'quality', '0');
+      setOrCreateChildText(doc, el, 'stack', '1');
+      setOrCreateChildText(doc, el, 'SpecialVariable', '0');
+      const whEl = doc.createElement('which');
+      whEl.setAttributeNS(XSI_NS, 'xsi:nil', 'true');
+      el.appendChild(whEl);
+      setOrCreateChildText(doc, el, 'skipHairDraw', 'false');
+      setOrCreateChildText(doc, el, 'ignoreHairstyleOffset', 'true');
+      setOrCreateChildText(doc, el, 'hairDrawType', '1');
+      setOrCreateChildText(doc, el, 'isPrismatic', 'false');
+    }
+  }
+
+  function syncCharacterToXml(doc) {
+    const ch = state.character;
+    if (!ch || !ch.touched) return;
+    const root = doc.documentElement;
+    const playerEl = getDirectChild(root, 'player');
+    if (!playerEl) return;
+
+    setOrCreateChildText(doc, playerEl, 'name', ch.name);
+    setOrCreateChildText(doc, playerEl, 'farmName', ch.farmName);
+    setOrCreateChildText(doc, playerEl, 'favoriteThing', ch.favoriteThing);
+    setOrCreateChildText(doc, playerEl, 'money', String(ch.money));
+    setOrCreateChildText(doc, playerEl, 'totalMoneyEarned', String(Math.max(ch.totalMoneyEarned, ch.money)));
+    setOrCreateChildText(doc, playerEl, 'qiGems', String(ch.qiGems));
+    setOrCreateChildText(doc, playerEl, 'clubCoins', String(ch.clubCoins));
+    setOrCreateChildText(doc, playerEl, 'maxStamina', String(ch.maxStamina));
+    setOrCreateChildText(doc, playerEl, 'stamina', String(ch.maxStamina));
+    setOrCreateChildText(doc, playerEl, 'maxHealth', String(ch.maxHealth));
+    setOrCreateChildText(doc, playerEl, 'health', String(ch.maxHealth));
+    setOrCreateChildText(doc, playerEl, 'deepestMineLevel', String(ch.deepestMineLevel));
+    setOrCreateChildText(doc, playerEl, 'trashCanLevel', String(ch.trashCanLevel));
+
+    setOrCreateChildText(doc, root, 'goldenWalnuts', String(ch.goldenWalnuts));
+    const prevFound = parseInt(getChildText(root, 'goldenWalnutsFound', '0'), 10) || 0;
+    if (ch.goldenWalnuts > prevFound) {
+      setOrCreateChildText(doc, root, 'goldenWalnutsFound', String(ch.goldenWalnuts));
+    }
+
+    const farmLoc = state.locations.get('Farm');
+    if (farmLoc && farmLoc.node) {
+      setOrCreateChildText(doc, farmLoc.node, 'piecesOfHay', String(ch.piecesOfHay));
+    }
+
+    // Abilità & XP
+    let expEl = getDirectChild(playerEl, 'experiencePoints');
+    if (!expEl) {
+      expEl = doc.createElement('experiencePoints');
+      playerEl.appendChild(expEl);
+    }
+    const luckXp = expEl.children.length > 5 ? (parseInt(expEl.children[5].textContent, 10) || 0) : 0;
+    while (expEl.firstChild) expEl.removeChild(expEl.firstChild);
+    for (let i = 0; i < 5; i++) {
+      setOrCreateChildText(doc, playerEl, SKILL_DEFS[i].levelField, String(ch.skills[i]));
+      const intEl = doc.createElement('int');
+      intEl.textContent = String(ch.skillXp[i]);
+      expEl.appendChild(intEl);
+    }
+    const luckEl = doc.createElement('int');
+    luckEl.textContent = String(luckXp);
+    expEl.appendChild(luckEl);
+
+    // Professioni
+    let profEl = getDirectChild(playerEl, 'professions');
+    if (!profEl) {
+      profEl = doc.createElement('professions');
+      playerEl.appendChild(profEl);
+    }
+    while (profEl.firstChild) profEl.removeChild(profEl.firstChild);
+    for (const pid of ch.professions) {
+      const intEl = doc.createElement('int');
+      intEl.textContent = String(pid);
+      profEl.appendChild(intEl);
+    }
+
+    // Maestria 1.6 & Trinket slot
+    setPlayerStatValue(doc, playerEl, 'MasteryExp', ch.masteryXp);
+    if (ch.trinketSlots > 0) {
+      setPlayerStatValue(doc, playerEl, 'trinketSlots', ch.trinketSlots);
+    }
+
+    // Portafoglio (mailReceived 1.6)
+    let mailEl = getDirectChild(playerEl, 'mailReceived');
+    if (!mailEl) {
+      mailEl = doc.createElement('mailReceived');
+      playerEl.appendChild(mailEl);
+    }
+    for (const w of WALLET_DEFS) {
+      const want = !!ch.wallet[w.key];
+      const existingNodes = [];
+      for (let i = 0; i < mailEl.children.length; i++) {
+        if (mailEl.children[i].textContent === w.key) existingNodes.push(mailEl.children[i]);
+      }
+      if (want && !existingNodes.length) {
+        const sEl = doc.createElement('string');
+        sEl.textContent = w.key;
+        mailEl.appendChild(sEl);
+      } else if (!want && existingNodes.length) {
+        existingNodes.forEach(n => mailEl.removeChild(n));
+      }
+    }
+
+    // Equipaggiamento modificato
+    for (const [slotTag, edit] of Object.entries(ch.equipEdits || {})) {
+      writeEquipSlotXml(doc, playerEl, slotTag, edit);
+    }
+    ch.equipEdits = {};
+    ch.touched = false;
+  }
+
+  let charDraft = null;
+  let activeCharTab = 'profile';
+
+  function computeMasteryLevel(xp) {
+    let lv = 0;
+    for (let i = 1; i < MASTERY_XP_TABLE.length; i++) {
+      if (xp >= MASTERY_XP_TABLE[i]) lv = i;
+    }
+    return lv;
+  }
+
+  function switchCharacterTab(tab) {
+    activeCharTab = tab;
+    document.querySelectorAll('[data-char-tab]').forEach(b => {
+      b.setAttribute('aria-pressed', b.dataset.charTab === tab ? 'true' : 'false');
+    });
+    $('charTabProfile').classList.toggle('hidden', tab !== 'profile');
+    $('charTabSkills').classList.toggle('hidden', tab !== 'skills');
+    $('charTabWallet').classList.toggle('hidden', tab !== 'wallet');
+    $('charTabEquip').classList.toggle('hidden', tab !== 'equip');
+  }
+
+  function renderCharacterModal() {
+    if (!charDraft) return;
+    $('charHeaderSummary').textContent = `${charDraft.name} · ${charDraft.money.toLocaleString('it-IT')}g`;
+    $('charNameInput').value = charDraft.name;
+    $('charFarmNameInput').value = charDraft.farmName;
+    $('charFavThingInput').value = charDraft.favoriteThing;
+    $('charMoneyInput').value = String(charDraft.money);
+    $('charTotalEarnedInput').value = String(charDraft.totalMoneyEarned);
+    $('charQiGemsInput').value = String(charDraft.qiGems);
+    $('charWalnutsInput').value = String(charDraft.goldenWalnuts);
+    $('charClubCoinsInput').value = String(charDraft.clubCoins);
+    $('charStaminaInput').value = String(charDraft.maxStamina);
+    $('charHealthInput').value = String(charDraft.maxHealth);
+    $('charMineInput').value = String(charDraft.deepestMineLevel);
+    $('charTrashCanSelect').value = String(charDraft.trashCanLevel);
+    $('charHayInput').value = String(charDraft.piecesOfHay);
+
+    // Abilità
+    const skList = $('charSkillsList');
+    skList.innerHTML = '';
+    SKILL_DEFS.forEach((sd, idx) => {
+      const lv = charDraft.skills[idx];
+      const xp = charDraft.skillXp[idx];
+      const row = document.createElement('div');
+      row.className = 'char-skill-row';
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; min-width:140px">
+          ${makeSheetSpriteHTML(sd.spriteSheet, sd.spriteIndex, 22)}
+          <div>
+            <div style="font-weight:700; font-size:15px">${sd.label}</div>
+            <div class="muted mono" style="font-size:13px">XP: ${xp.toLocaleString('it-IT')}</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex:1; max-width:280px">
+          <input type="range" min="0" max="10" value="${lv}" style="flex:1" />
+          <span class="pill-badge mono" style="min-width:52px; text-align:center">Lv ${lv}</span>
+        </div>
+      `;
+      const slider = row.querySelector('input[type="range"]');
+      slider.addEventListener('input', () => {
+        const newLv = Math.max(0, Math.min(10, parseInt(slider.value, 10) || 0));
+        charDraft.skills[idx] = newLv;
+        charDraft.skillXp[idx] = SKILL_XP_TABLE[newLv];
+        renderCharacterModal();
+      });
+      skList.appendChild(row);
+    });
+
+    // Maestria
+    $('charMasteryXpInput').value = String(charDraft.masteryXp);
+    $('charMasteryLevelBadge').textContent = `Lv ${computeMasteryLevel(charDraft.masteryXp)} / 5`;
+
+    // Professioni
+    const profBox = $('charProfessionsContainer');
+    profBox.innerHTML = '';
+    for (const sd of SKILL_DEFS) {
+      const grp = document.createElement('div');
+      grp.className = 'stack';
+      grp.style.gap = '4px';
+      const title = document.createElement('div');
+      title.className = 'muted';
+      title.style.fontWeight = '700';
+      title.style.fontSize = '14px';
+      title.textContent = sd.label;
+      grp.appendChild(title);
+
+      const grid = document.createElement('div');
+      grid.className = 'char-prof-grid';
+      for (const p of PROFESSION_DEFS.filter(x => x.skill === sd.key)) {
+        const active = charDraft.professions.includes(p.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'char-prof-chip';
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.innerHTML = `
+          <span style="font-weight:700; font-size:14px">${p.parent != null ? '↳ ' : ''}${p.name} <span class="muted" style="font-size:12px">(${p.parent != null ? 'Lv10' : 'Lv5'})</span></span>
+          <span class="muted" style="font-size:12px">${p.desc}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (active) {
+            const toRemove = new Set([p.id, ...PROFESSION_DEFS.filter(x => x.parent === p.id).map(x => x.id)]);
+            charDraft.professions = charDraft.professions.filter(id => !toRemove.has(id));
+          } else {
+            if (p.parent != null && !charDraft.professions.includes(p.parent)) {
+              charDraft.professions.push(p.parent);
+            }
+            charDraft.professions.push(p.id);
+          }
+          renderCharacterModal();
+        });
+        grid.appendChild(btn);
+      }
+      grp.appendChild(grid);
+      profBox.appendChild(grp);
+    }
+
+    // Portafoglio
+    const wGrid = $('charWalletGrid');
+    wGrid.innerHTML = '';
+    for (const w of WALLET_DEFS) {
+      const on = !!charDraft.wallet[w.key];
+      const lbl = document.createElement('label');
+      lbl.className = 'char-wallet-card' + (on ? ' is-on' : '');
+      lbl.innerHTML = `
+        <input type="checkbox" ${on ? 'checked' : ''} />
+        ${makeSheetSpriteHTML(w.spriteSheet, w.spriteIndex, 22)}
+        <span style="min-width:0; flex:1">
+          <div style="font-weight:700; font-size:14px; line-height:1.15">${w.label}</div>
+          <div class="muted" style="font-size:12px">${w.sub}</div>
+        </span>
+      `;
+      lbl.querySelector('input').addEventListener('change', e => {
+        charDraft.wallet[w.key] = e.target.checked;
+        renderCharacterModal();
+      });
+      wGrid.appendChild(lbl);
+    }
+
+    // Equipaggiamento
+    $('charTrinketSlotToggle').checked = charDraft.trinketSlots > 0;
+    const eqGrid = $('charEquipGrid');
+    eqGrid.innerHTML = '';
+    const slotConfigs = [
+      { key: 'hat',         title: 'Cappello',       presets: EQUIP_HAT_PRESETS,   kind: 'hat' },
+      { key: 'leftRing',    title: 'Anello Sinistro', presets: EQUIP_RING_PRESETS,  kind: 'ring' },
+      { key: 'rightRing',   title: 'Anello Destro',   presets: EQUIP_RING_PRESETS,  kind: 'ring' },
+      { key: 'boots',       title: 'Stivali',        presets: EQUIP_BOOTS_PRESETS, kind: 'boots' },
+      { key: 'shirtItem',   title: 'Maglia',         presets: null, kind: 'readonly' },
+      { key: 'pantsItem',   title: 'Pantaloni',      presets: null, kind: 'readonly' },
+      { key: 'trinketItem', title: 'Trinket (1.6)',  presets: null, kind: 'readonly' },
+    ];
+    for (const sc of slotConfigs) {
+      const cur = charDraft.equip[sc.key];
+      const card = document.createElement('div');
+      card.className = 'char-equip-card';
+      const spriteHtml = cur ? renderItemSpriteOrIcon(cur, 24) : '<span class="muted" style="font-size:14px">—</span>';
+      card.innerHTML = `
+        <div class="char-equip-head">
+          <span class="char-equip-slot-box">${spriteHtml}</span>
+          <div style="min-width:0; flex:1">
+            <div class="muted" style="font-size:12px; font-weight:700">${sc.title}</div>
+            <div style="font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${cur ? cur.name : 'Vuoto'}</div>
+          </div>
+        </div>
+      `;
+      if (sc.presets) {
+        const sel = document.createElement('select');
+        const keepOpt = document.createElement('option');
+        keepOpt.value = '__KEEP__';
+        keepOpt.textContent = cur ? `Mantieni: ${cur.name}` : 'Mantieni vuoto';
+        sel.appendChild(keepOpt);
+        for (const p of sc.presets) {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.label;
+          sel.appendChild(opt);
+        }
+        const pendingEdit = charDraft.equipEdits[sc.key];
+        sel.value = pendingEdit !== undefined ? (pendingEdit ? pendingEdit.id : '') : '__KEEP__';
+        sel.addEventListener('change', () => {
+          if (sel.value === '__KEEP__') {
+            delete charDraft.equipEdits[sc.key];
+            charDraft.equip[sc.key] = state.character.equip[sc.key];
+          } else if (sel.value === '') {
+            charDraft.equipEdits[sc.key] = null;
+            charDraft.equip[sc.key] = null;
+          } else {
+            const p = sc.presets.find(x => x.id === sel.value);
+            if (p) {
+              charDraft.equipEdits[sc.key] = p;
+              charDraft.equip[sc.key] = {
+                name: p.xmlName,
+                itemId: p.id,
+                spriteSheet: sc.kind === 'hat' ? 'hats' : 'objects',
+                spriteIndex: sc.kind === 'hat' ? hatIndexToSheetIndex(p.hIdx) : p.spriteIndex,
+                icon: '🛡️',
+              };
+            }
+          }
+          renderCharacterModal();
+        });
+        card.appendChild(sel);
+      } else {
+        const note = document.createElement('div');
+        note.className = 'muted';
+        note.style.fontSize = '12px';
+        note.textContent = sc.key === 'trinketItem'
+          ? (charDraft.trinketSlots > 0 ? 'Slot Trinket attivo (preservato)' : 'Slot bloccato (usa la spunta sopra per sbloccarlo)')
+          : 'Preservato automaticamente';
+        card.appendChild(note);
+      }
+      eqGrid.appendChild(card);
+    }
+  }
+
+  function openCharacterModal(initialTab = 'profile') {
+    if (!state.character) buildDemoCharacter();
+    const ch = state.character;
+    charDraft = {
+      ...ch,
+      skills: [...ch.skills],
+      skillXp: [...ch.skillXp],
+      professions: [...ch.professions],
+      wallet: { ...ch.wallet },
+      equip: { ...ch.equip },
+      equipEdits: { ...(ch.equipEdits || {}) },
+    };
+    switchCharacterTab(initialTab);
+    renderCharacterModal();
+    $('characterModal').classList.remove('hidden');
+  }
+
+  function applyCharacterDraft() {
+    if (!charDraft) return;
+    charDraft.name = ($('charNameInput').value || 'Contadino').trim();
+    charDraft.farmName = ($('charFarmNameInput').value || 'Fattoria').trim();
+    charDraft.favoriteThing = ($('charFavThingInput').value || '').trim();
+    charDraft.money = Math.max(0, parseInt($('charMoneyInput').value, 10) || 0);
+    charDraft.totalMoneyEarned = Math.max(charDraft.money, parseInt($('charTotalEarnedInput').value, 10) || 0);
+    charDraft.qiGems = Math.max(0, parseInt($('charQiGemsInput').value, 10) || 0);
+    charDraft.goldenWalnuts = Math.max(0, parseInt($('charWalnutsInput').value, 10) || 0);
+    charDraft.clubCoins = Math.max(0, parseInt($('charClubCoinsInput').value, 10) || 0);
+    charDraft.maxStamina = Math.max(100, parseInt($('charStaminaInput').value, 10) || 270);
+    charDraft.maxHealth = Math.max(50, parseInt($('charHealthInput').value, 10) || 100);
+    charDraft.deepestMineLevel = Math.max(0, parseInt($('charMineInput').value, 10) || 0);
+    charDraft.trashCanLevel = Math.max(0, Math.min(4, parseInt($('charTrashCanSelect').value, 10) || 0));
+    charDraft.piecesOfHay = Math.max(0, parseInt($('charHayInput').value, 10) || 0);
+    charDraft.masteryXp = Math.max(0, parseInt($('charMasteryXpInput').value, 10) || 0);
+    charDraft.trinketSlots = $('charTrinketSlotToggle').checked ? Math.max(1, charDraft.trinketSlots) : 0;
+
+    state.character = { ...charDraft, touched: true };
+    state.saveInfo.playerName = charDraft.name;
+    state.saveInfo.farmName = charDraft.farmName;
+    state.dirtyCount += 1;
+    updateHeader();
+    updateStats();
+    $('characterModal').classList.add('hidden');
+    setMobileNavActive('map');
+    showBanner(`Contadino "${charDraft.name}" aggiornato (${charDraft.money.toLocaleString('it-IT')}g · Maestria Lv ${computeMasteryLevel(charDraft.masteryXp)})! Ricorda di salvare.`, 'success');
+  }
+
+  function bulkSetBackpackIridium() {
+    const bp = state.backpack;
+    if (!bp || !bp.slots) return;
+    let changed = 0;
+    saveInvSnapshot('qualità Iridio nello zaino');
+    for (let i = 0; i < bp.maxItems; i++) {
+      const s = bp.slots[i];
+      if (s && s.canQuality && s.quality !== 4) {
+        s.quality = 4;
+        s.modified = true;
+        if (s.existingNode) s.patchOnly = true;
+        changed++;
+      }
+    }
+    if (!changed) {
+      state.lastInvSnapshot = null;
+      showBanner('Tutti gli oggetti compatibili nello zaino sono già di qualità Iridio ★ (o non hanno qualità).', 'info');
+      return;
+    }
+    markBackpackDirty();
+    renderBackpackModal();
+    showBanner(`Impostata qualità Iridio ★ su ${changed} stack nello zaino!`, 'success');
+  }
+
+  // ---- PULIZIA RAPIDA MAPPA ----
+  const CLEAN_GROUPS = [
+    { id: 'debris', label: 'Erbacce, pietre e ramoscelli', desc: 'Detriti sparsi che bloccano il terreno', defaultOn: true,  ico: '🌿' },
+    { id: 'clumps', label: 'Ceppi, tronchi cavi e massi 2×2', desc: 'Ostacoli grandi (lascia intatti i raccolti giganti)', defaultOn: true, ico: '🪓' },
+    { id: 'grass',  label: 'Erba selvatica', desc: 'Ciuffi di erba da fieno sulla mappa', defaultOn: false, ico: '🌾' },
+    { id: 'trees',  label: 'Alberi selvatici non intagliati', desc: 'Solo alberi senza estrattore (lascia alberi da frutto)', defaultOn: false, ico: '🌲' },
+    { id: 'floor',  label: 'Pavimentazione e sentieri', desc: 'Piastrelle posate a terra', defaultOn: false, ico: '🧱' },
+  ];
+  let mapCleanSelected = new Set(['debris', 'clumps']);
+
+  function scanCleanTargets(loc) {
+    const groups = { debris: [], clumps: [], grass: [], trees: [], floor: [] };
+    if (!loc) return groups;
+    for (const [key, obs] of loc.obstaclesMap.entries()) {
+      if (obs.kind === 'weed' || obs.kind === 'stone' || obs.kind === 'twig') {
+        groups.debris.push({ kind: 'obs', key, obs });
+      } else if (obs.kind === 'grass') {
+        groups.grass.push({ kind: 'obs', key, obs });
+      } else if (obs.kind === 'tree' && !obs.tapped) {
+        groups.trees.push({ kind: 'obs', key, obs });
+      } else if (obs.kind === 'floor') {
+        groups.floor.push({ kind: 'obs', key, obs });
+      }
+    }
+    if (loc.clumps && loc.clumps.length) {
+      for (const c of loc.clumps) {
+        groups.clumps.push({ kind: 'clump', clump: c });
+      }
+    }
+    return groups;
+  }
+
+  function openMapCleanModal() {
+    const loc = currentLoc();
+    if (!loc) return;
+    const targets = scanCleanTargets(loc);
+    const box = $('mapCleanOptions');
+    box.innerHTML = '';
+    let totalSel = 0;
+    for (const g of CLEAN_GROUPS) {
+      const count = targets[g.id].length;
+      const checked = mapCleanSelected.has(g.id) && count > 0;
+      if (checked) totalSel += count;
+      const lbl = document.createElement('label');
+      lbl.className = 'clean-opt-card' + (count === 0 ? ' is-empty' : '');
+      lbl.innerHTML = `
+        <input type="checkbox" ${checked ? 'checked' : ''} ${count === 0 ? 'disabled' : ''} />
+        <span style="font-size:20px">${g.ico}</span>
+        <span style="flex:1; min-width:0">
+          <div style="font-weight:700; font-size:15px">${g.label}</div>
+          <div class="muted" style="font-size:13px">${g.desc}</div>
+        </span>
+        <span class="pill-badge mono">${count}</span>
+      `;
+      lbl.querySelector('input').addEventListener('change', e => {
+        if (e.target.checked) mapCleanSelected.add(g.id);
+        else mapCleanSelected.delete(g.id);
+        openMapCleanModal();
+      });
+      box.appendChild(lbl);
+    }
+    $('mapCleanApplyBtn').disabled = totalSel === 0;
+    $('mapCleanApplyBtn').textContent = totalSel > 0 ? `🧹 Rimuovi ${totalSel} ostacoli` : 'Nessun ostacolo selezionato';
+    $('mapCleanModal').classList.remove('hidden');
+  }
+
+  function executeMapClean() {
+    const loc = currentLoc();
+    if (!loc) return;
+    const targets = scanCleanTargets(loc);
+    const removed = [];
+    for (const gid of mapCleanSelected) {
+      for (const item of (targets[gid] || [])) {
+        if (item.kind === 'obs') {
+          loc.obstaclesMap.delete(item.key);
+          if (item.obs.xmlNode && item.obs.xmlNode.parentNode) {
+            item.obs.xmlNode.parentNode.removeChild(item.obs.xmlNode);
+          }
+          removed.push({ kind: 'obs', key: item.key, obs: item.obs });
+        } else if (item.kind === 'clump') {
+          const idx = loc.clumps.indexOf(item.clump);
+          if (idx >= 0) loc.clumps.splice(idx, 1);
+          if (item.clump.xmlNode && item.clump.xmlNode.parentNode) {
+            item.clump.xmlNode.parentNode.removeChild(item.clump.xmlNode);
+          }
+          removed.push({ kind: 'clump', clump: item.clump });
+        }
+      }
+    }
+    if (!removed.length) {
+      $('mapCleanModal').classList.add('hidden');
+      return;
+    }
+    state.undoStack.push([{ kind: 'cleanMap', loc: loc.name, removed }]);
+    if (state.undoStack.length > 100) state.undoStack.shift();
+    state.redoStack = [];
+    state.dirtyCount += removed.length;
+    updateUndoRedo();
+    updateStats();
+    renderInspector();
+    draw();
+    $('mapCleanModal').classList.add('hidden');
+    setMobileNavActive('map');
+    showBanner(`Pulizia completata: rimossi ${removed.length} ostacoli dalla mappa! (Annulla per ripristinare)`, 'success');
+  }
+
+  function undoMapCleanBatch(op) {
+    const loc = state.locations.get(op.loc);
+    if (!loc) return;
+    for (const r of op.removed) {
+      if (r.kind === 'obs') {
+        loc.obstaclesMap.set(r.key, r.obs);
+        if (r.obs.xmlNode && r.obs.xmlParent) r.obs.xmlParent.appendChild(r.obs.xmlNode);
+      } else if (r.kind === 'clump') {
+        if (!loc.clumps) loc.clumps = [];
+        loc.clumps.push(r.clump);
+        if (r.clump.xmlNode && r.clump.xmlParent) r.clump.xmlParent.appendChild(r.clump.xmlNode);
+      }
+    }
+  }
+
+  function redoMapCleanBatch(op) {
+    const loc = state.locations.get(op.loc);
+    if (!loc) return;
+    for (const r of op.removed) {
+      if (r.kind === 'obs') {
+        loc.obstaclesMap.delete(r.key);
+        if (r.obs.xmlNode && r.obs.xmlNode.parentNode) r.obs.xmlNode.parentNode.removeChild(r.obs.xmlNode);
+      } else if (r.kind === 'clump') {
+        if (loc.clumps) {
+          const i = loc.clumps.indexOf(r.clump);
+          if (i >= 0) loc.clumps.splice(i, 1);
+        }
+        if (r.clump.xmlNode && r.clump.xmlNode.parentNode) r.clump.xmlNode.parentNode.removeChild(r.clump.xmlNode);
+      }
+    }
+  }
+
+  // Event listeners Fase 1
+  $('characterBtn').addEventListener('click', () => openCharacterModal('profile'));
+  $('characterModalCloseTop').addEventListener('click', () => { $('characterModal').classList.add('hidden'); setMobileNavActive('map'); });
+  $('characterCancelBtn').addEventListener('click', () => { $('characterModal').classList.add('hidden'); setMobileNavActive('map'); });
+  $('characterModal').addEventListener('click', e => { if (e.target === $('characterModal')) { $('characterModal').classList.add('hidden'); setMobileNavActive('map'); } });
+  $('characterApplyBtn').addEventListener('click', applyCharacterDraft);
+  document.querySelectorAll('[data-char-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchCharacterTab(btn.dataset.charTab));
+  });
+  function syncProfileInputsToDraft() {
+    if (!charDraft) return;
+    charDraft.name = ($('charNameInput').value || 'Contadino').trim();
+    charDraft.farmName = ($('charFarmNameInput').value || 'Fattoria').trim();
+    charDraft.favoriteThing = ($('charFavThingInput').value || '').trim();
+    charDraft.money = Math.max(0, parseInt($('charMoneyInput').value, 10) || 0);
+    charDraft.totalMoneyEarned = Math.max(0, parseInt($('charTotalEarnedInput').value, 10) || 0);
+    charDraft.qiGems = Math.max(0, parseInt($('charQiGemsInput').value, 10) || 0);
+    charDraft.goldenWalnuts = Math.max(0, parseInt($('charWalnutsInput').value, 10) || 0);
+    charDraft.clubCoins = Math.max(0, parseInt($('charClubCoinsInput').value, 10) || 0);
+    charDraft.maxStamina = Math.max(100, parseInt($('charStaminaInput').value, 10) || 270);
+    charDraft.maxHealth = Math.max(50, parseInt($('charHealthInput').value, 10) || 100);
+    charDraft.deepestMineLevel = Math.max(0, parseInt($('charMineInput').value, 10) || 0);
+    charDraft.trashCanLevel = Math.max(0, Math.min(4, parseInt($('charTrashCanSelect').value, 10) || 0));
+    charDraft.piecesOfHay = Math.max(0, parseInt($('charHayInput').value, 10) || 0);
+  }
+
+  document.querySelectorAll('[data-char-add-money]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      syncProfileInputsToDraft();
+      if (!charDraft) return;
+      charDraft.money = charDraft.money + (parseInt(btn.dataset.charAddMoney, 10) || 0);
+      charDraft.totalMoneyEarned = Math.max(charDraft.totalMoneyEarned, charDraft.money);
+      renderCharacterModal();
+    });
+  });
+  document.querySelectorAll('[data-char-add-qi]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      syncProfileInputsToDraft();
+      if (!charDraft) return;
+      charDraft.qiGems = charDraft.qiGems + (parseInt(btn.dataset.charAddQi, 10) || 0);
+      renderCharacterModal();
+    });
+  });
+  document.querySelectorAll('[data-char-set-walnuts]').forEach(btn => {
+    btn.addEventListener('click', () => { syncProfileInputsToDraft(); if (!charDraft) return; charDraft.goldenWalnuts = parseInt(btn.dataset.charSetWalnuts, 10) || 130; renderCharacterModal(); });
+  });
+  document.querySelectorAll('[data-char-set-stamina]').forEach(btn => {
+    btn.addEventListener('click', () => { syncProfileInputsToDraft(); if (!charDraft) return; charDraft.maxStamina = parseInt(btn.dataset.charSetStamina, 10) || 508; renderCharacterModal(); });
+  });
+  document.querySelectorAll('[data-char-set-health]').forEach(btn => {
+    btn.addEventListener('click', () => { syncProfileInputsToDraft(); if (!charDraft) return; charDraft.maxHealth = parseInt(btn.dataset.charSetHealth, 10) || 205; renderCharacterModal(); });
+  });
+  document.querySelectorAll('[data-char-set-mine]').forEach(btn => {
+    btn.addEventListener('click', () => { syncProfileInputsToDraft(); if (!charDraft) return; charDraft.deepestMineLevel = parseInt(btn.dataset.charSetMine, 10) || 120; renderCharacterModal(); });
+  });
+  document.querySelectorAll('[data-char-add-hay]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      syncProfileInputsToDraft();
+      if (!charDraft) return;
+      charDraft.piecesOfHay = charDraft.piecesOfHay + (parseInt(btn.dataset.charAddHay, 10) || 240);
+      renderCharacterModal();
+    });
+  });
+  $('charMaxAllSkillsBtn').addEventListener('click', () => {
+    if (!charDraft) return;
+    charDraft.skills = [10, 10, 10, 10, 10];
+    charDraft.skillXp = [15000, 15000, 15000, 15000, 15000];
+    renderCharacterModal();
+  });
+  $('charMasteryXpInput').addEventListener('input', e => {
+    if (!charDraft) return;
+    charDraft.masteryXp = Math.max(0, parseInt(e.target.value, 10) || 0);
+    $('charMasteryLevelBadge').textContent = `Lv ${computeMasteryLevel(charDraft.masteryXp)} / 5`;
+  });
+  $('charMaxMasteryBtn').addEventListener('click', () => {
+    if (!charDraft) return;
+    charDraft.masteryXp = 100000;
+    renderCharacterModal();
+  });
+  $('charUnlockAllWalletBtn').addEventListener('click', () => {
+    if (!charDraft) return;
+    for (const w of WALLET_DEFS) charDraft.wallet[w.key] = true;
+    renderCharacterModal();
+  });
+  $('charTrinketSlotToggle').addEventListener('change', e => {
+    if (!charDraft) return;
+    charDraft.trinketSlots = e.target.checked ? 1 : 0;
+    renderCharacterModal();
+  });
+
+  $('mapCleanBtn').addEventListener('click', openMapCleanModal);
+  $('mapCleanCloseTop').addEventListener('click', () => { $('mapCleanModal').classList.add('hidden'); setMobileNavActive('map'); });
+  $('mapCleanCancelBtn').addEventListener('click', () => { $('mapCleanModal').classList.add('hidden'); setMobileNavActive('map'); });
+  $('mapCleanModal').addEventListener('click', e => { if (e.target === $('mapCleanModal')) { $('mapCleanModal').classList.add('hidden'); setMobileNavActive('map'); } });
+  $('mapCleanApplyBtn').addEventListener('click', executeMapClean);
 
   /* =========================================================
      MOBILE / APK TOUCH-FIRST UI CONTROLLER
@@ -10199,6 +11551,14 @@
     $('mmAndroidSavesBtn').addEventListener('click', () => {
       $('mobileMoreModal').classList.add('hidden');
       $('androidSavesBtn').click();
+    });
+    $('mmCharacterBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      openCharacterModal('profile');
+    });
+    $('mmMapCleanBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      openMapCleanModal();
     });
     $('mmWorldBtn').addEventListener('click', () => {
       $('mobileMoreModal').classList.add('hidden');
