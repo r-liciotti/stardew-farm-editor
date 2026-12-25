@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.5.0)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.5.1)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1796,7 +1796,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1 id="brandTitle">Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.5.0</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.5.1</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -2278,7 +2278,7 @@
 
     <div class="row-between muted" style="font-size:14px; padding-top:4px">
       <span>Stardew Farm Editor</span>
-      <span class="mono">v2.5.0</span>
+      <span class="mono">v2.5.1</span>
     </div>
   </div>
 </div>
@@ -2780,7 +2780,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.5.0';
+  const APP_VERSION = 'v2.5.1';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -5593,9 +5593,10 @@
         ? (info.farmName || 'Fattoria')
         : 'Editor Fattoria — Stardew Valley 1.6';
     }
+    const emergTag = state.androidSaveIsEmergency ? ' · ⚡ In corso' : '';
     $('saveMeta').textContent = isMobileLayout()
-      ? `${seasonIt} ${info.day} · A${info.year} · ${wIco}${state.isDemo ? ' (Demo)' : ''}`
-      : `${info.farmName} · ${seasonIt}, Giorno ${info.day} · Anno ${info.year} · ${wIco} ${timeStr}${state.isDemo ? ' (Demo)' : ''}${pathTag}`;
+      ? `${seasonIt} ${info.day} · A${info.year} · ${wIco}${emergTag}${state.isDemo ? ' (Demo)' : ''}`
+      : `${info.farmName} · ${seasonIt}, Giorno ${info.day} · Anno ${info.year} · ${wIco} ${timeStr}${emergTag}${state.isDemo ? ' (Demo)' : ''}${pathTag}`;
   }
 
   function syncLocationDropdown() {

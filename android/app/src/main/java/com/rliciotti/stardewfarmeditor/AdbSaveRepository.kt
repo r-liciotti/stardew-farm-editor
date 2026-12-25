@@ -500,32 +500,25 @@ object AdbSaveRepository {
                 val rootPath = detectAdbSaveRoot(context).also { activeSaveRoot = it }
                 val cleanRoot = rootPath.trimEnd('/')
                 val parentFilesDir = cleanRoot.substringBeforeLast('/', "")
+                val scanBase = if (parentFilesDir.endsWith("/files")) parentFilesDir else cleanRoot
 
-                // Log rapido dei file presenti (utile per diagnostica emergency save)
+                // Log diagnostico compatto di tutti i file in files/ e Saves/* (max 30 righe)
                 val diagLs = runShell(
                     context,
-                    "ls -1 ${sq(parentFilesDir)} 2>/dev/null | tr '\\n' ','; echo ' || '; ls -1 ${sq(cleanRoot)} 2>/dev/null | tr '\\n' ','"
+                    "find ${sq(scanBase)} -maxdepth 3 -type f 2>/dev/null | head -n 30 | tr '\\n' ','"
                 ).trim()
-                AppLogger.log("SAVES", "Contenuto files/ & Saves/: $diagLs")
+                AppLogger.log("SAVES", "File in $scanBase: $diagLs")
 
-                // Scansione universale di TUTTI i file XML </SaveGame> in files/, Saves/ e sottocartelle di Saves/
-                // Trova sia i salvataggi standard del mattino (<Farm>/<Farm>) sia i salvataggi in corso (EMERGENCY_SAVE, *_SVEMER, ecc.)
-                val scanCmd = """
-                    R=${sq(cleanRoot)}
-                    P=${sq(parentFilesDir)}
-                    for f in "${'$'}P"/* "${'$'}P"/*/* "${'$'}R"/* "${'$'}R"/*/*; do
-                      [ -f "${'$'}f" ] || continue
-                      b="${'$'}{f##*/}"
-                      case "${'$'}b" in
-                        *_old|*.bak|*.tmp|*.stardew_tmp|*.restore_tmp|SaveGameInfo|SaveGameInfo_*|startup_preferences|RESTORE_INFO|EMERGENCY_SAVE_INFO|*.json|*.log) continue ;;
-                      esac
-                      sz=${'$'}(stat -c '%s' "${'$'}f" 2>/dev/null || wc -c < "${'$'}f" 2>/dev/null)
-                      mt=${'$'}(stat -c '%Y' "${'$'}f" 2>/dev/null || echo 0)
-                      if [ "${'$'}{sz:-0}" -gt 1024 ] && tail -c 80 "${'$'}f" 2>/dev/null | grep -q '</SaveGame>'; then
-                        echo "${'$'}sz|${'$'}mt|${'$'}f"
-                      fi
-                    done
-                """.trimIndent()
+                // Scansione single-line POSIX sicura (gestisce spazi, fino a 4 livelli, trova <Farm>/<Farm>, EMERGENCY_SAVE, *_SVEMERG, ecc.)
+                val scanCmd = "find ${sq(scanBase)} -maxdepth 4 -type f 2>/dev/null | while IFS= read -r f; do " +
+                    "b=\"\${f##*/}\"; " +
+                    "case \"\$b\" in *_old|*.bak|*.tmp|*.stardew_tmp|*.restore_tmp|SaveGameInfo|SaveGameInfo_*|startup_preferences|RESTORE_INFO|EMERGENCY_SAVE_INFO|*.json|*.log|*.vdf) continue ;; esac; " +
+                    "sz=\$(stat -c '%s' \"\$f\" 2>/dev/null || wc -c < \"\$f\" 2>/dev/null); " +
+                    "mt=\$(stat -c '%Y' \"\$f\" 2>/dev/null || echo 0); " +
+                    "if [ \"\${sz:-0}\" -gt 1024 ] && tail -c 80 \"\$f\" 2>/dev/null | grep -q '</SaveGame>'; then " +
+                    "printf '%s|%s|%s\\n' \"\$sz\" \"\$mt\" \"\$f\"; " +
+                    "fi; " +
+                    "done"
                 val foundRaw = runShell(context, scanCmd)
                 val seenPaths = linkedSetOf<String>()
 
@@ -550,7 +543,7 @@ object AdbSaveRepository {
 
                     val folderKey = when {
                         isDirectFarmSubdir -> parentName
-                        isEmergency && parentDir != cleanRoot && parentDir != parentFilesDir -> "${parentName}_${fileName}"
+                        isEmergency && parentDir != cleanRoot && parentDir != parentFilesDir && !fileName.startsWith(parentName) -> "${parentName}_${fileName}"
                         else -> fileName
                     }.replace(Regex("[^A-Za-z0-9_.-]"), "_").replace("__", "_")
 
@@ -562,11 +555,11 @@ object AdbSaveRepository {
                         meta = parseSaveGameInfo(localInfo)
                     }
                     if (meta.isEmpty() || isEmergency) {
-                        // Estrae testa (256 KB: <player>, <farmName>, <money>) + coda (64 KB: <dayOfMonth>, <currentSeason>, <year>, <timeOfDay>)
+                        // Estrae testa (256 KB: <player>, <farmName>, <money>) + coda (128 KB: <dayOfMonth>, <currentSeason>, <year>, <timeOfDay>)
                         val localSnippet = File(infoDir, "${folderKey}_snippet.xml")
                         runShell(
                             context,
-                            "{ head -c 262144 ${sq(fullPath)}; echo ''; tail -c 65536 ${sq(fullPath)}; } > ${sq(localSnippet.absolutePath)} 2>/dev/null"
+                            "{ head -c 262144 ${sq(fullPath)}; echo ''; tail -c 131072 ${sq(fullPath)}; } > ${sq(localSnippet.absolutePath)} 2>/dev/null"
                         )
                         val xmlMeta = parseSaveGameSnippet(localSnippet)
                         if (xmlMeta.isNotEmpty()) {
@@ -718,7 +711,7 @@ object AdbSaveRepository {
         return try {
             val len = file.length()
             val headLen = minOf(len, 262_144L).toInt()
-            val tailLen = minOf(len, 65_536L).toInt()
+            val tailLen = minOf(len, 131_072L).toInt()
             val sb = StringBuilder(headLen + tailLen + 16)
             java.io.RandomAccessFile(file, "r").use { raf ->
                 val headBuf = ByteArray(headLen)
@@ -902,10 +895,11 @@ object AdbSaveRepository {
                 // 1. Backup automatico dell'originale prima di sovrascrivere
                 runShell(context, "if [ -f ${sq(destFile)} ]; then cp -f ${sq(destFile)} ${sq(backupFile.absolutePath)}; fi")
 
-                // 2. Copia su file temporaneo + verifica integrità + rename atomico
+                // 2. Copia su file temporaneo + verifica integrità + rename atomico + permessi leggibili dal gioco
                 val cmd = "cp -f ${sq(pending.absolutePath)} ${sq(tmpFile)} && " +
-                    "tail -c 40 ${sq(tmpFile)} | grep -q '</SaveGame>' && " +
-                    "mv -f ${sq(tmpFile)} ${sq(destFile)} && echo WRITE_OK"
+                    "tail -c 80 ${sq(tmpFile)} | grep -q '</SaveGame>' && " +
+                    "mv -f ${sq(tmpFile)} ${sq(destFile)} && " +
+                    "(chmod 660 ${sq(destFile)} 2>/dev/null || true) && echo WRITE_OK"
                 val out = runShell(context, cmd).trim()
                 if (!out.endsWith("WRITE_OK")) {
                     runShell(context, "rm -f ${sq(tmpFile)}")
