@@ -37,8 +37,8 @@ android {
         applicationId = "com.rliciotti.stardewfarmeditor"
         minSdk = 24
         targetSdk = 35
-        versionCode = 270
-        versionName = "2.7.0"
+        versionCode = 300
+        versionName = "3.0.0"
     }
 
     signingConfigs {

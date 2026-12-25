@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.7.0)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v3.0.0)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1442,6 +1442,19 @@
       cursor: pointer;
     }
     .clean-opt-card.is-empty { opacity: 0.55; }
+    .life-list { display: flex; flex-direction: column; gap: 7px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+    .life-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 8px 10px;
+      border: 2px solid var(--study-rule); border-radius: 2px; background: var(--study-paper-light);
+    }
+    .life-row.is-done { border-color: var(--study-good); background: rgba(64, 152, 74, 0.10); }
+    .bundle-room-box { border: 2px solid var(--study-rule); border-radius: 2px; padding: 8px 10px; background: var(--study-paper-inset); display: flex; flex-direction: column; gap: 6px; }
+    .perf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 7px; }
+    .perf-card { padding: 8px 10px; border: 2px solid var(--study-rule); border-radius: 2px; background: var(--study-paper-light); display: flex; flex-direction: column; gap: 4px; }
+    .perf-bar { height: 8px; border-radius: 2px; background: var(--study-paper-inset); overflow: hidden; border: 1px solid var(--study-rule); }
+    .perf-bar > span { display: block; height: 100%; background: var(--study-good); }
+    .review-list { margin: 4px 0 0; padding-left: 18px; font-size: 14px; max-height: 150px; overflow-y: auto; }
     .android-manual-pair {
       display: flex;
       flex-wrap: wrap;
@@ -1913,7 +1926,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1 id="brandTitle">Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.7.0</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v3.0.0</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -1951,9 +1964,17 @@
           <span id="chestsCountBadge" class="pill-badge mono" style="padding:1px 5px; font-size:12px">0</span>
         </button>
 
-        <button id="characterBtn" type="button" class="btn" title="Modifica soldi, abilità, Maestria 1.6, portafoglio ed equipaggiamento">
+        <button id="characterBtn" type="button" class="btn" title="Modifica soldi, abilità, Maestria 1.6, portafoglio, aspetto, famiglia ed equipaggiamento">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
           <span>Contadino</span>
+        </button>
+
+        <button id="worldLifeBtn" type="button" class="btn" title="Modifica relazioni/cuori abitanti, animali, pet ed edifici">
+          <span>❤️ Vita &amp; Fattoria</span>
+        </button>
+
+        <button id="progressBtn" type="button" class="btn" title="Centro Civico/Bundles, Joja, Ricette, Perfezione 1.6, Missioni ed Eventi">
+          <span>🏛️ Progressi</span>
         </button>
 
         <button id="worldBtn" type="button" class="btn" title="Modifica giorno, stagione, anno, ora, meteo ed eventi">
@@ -2353,7 +2374,19 @@
       <button id="mmCharacterBtn" type="button" class="mobile-menu-card">
         <span class="mm-ico">👤</span>
         <span class="mm-title">Contadino &amp; Abilità</span>
-        <span class="mm-sub">Soldi, abilità, Maestria, equip.</span>
+        <span class="mm-sub">Soldi, abilità, Maestria, aspetto</span>
+      </button>
+
+      <button id="mmWorldLifeBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">❤️</span>
+        <span class="mm-title">Abitanti, Animali &amp; Edifici</span>
+        <span class="mm-sub">Cuori, stalle, pet, costruzioni</span>
+      </button>
+
+      <button id="mmProgressBtn" type="button" class="mobile-menu-card">
+        <span class="mm-ico">🏛️</span>
+        <span class="mm-title">Centro Civico &amp; Progressi</span>
+        <span class="mm-sub">Bundles, ricette, Perfezione, Qi</span>
       </button>
 
       <button id="mmMapCleanBtn" type="button" class="mobile-menu-card">
@@ -2413,7 +2446,7 @@
 
     <div class="row-between muted" style="font-size:14px; padding-top:4px">
       <span>Stardew Farm Editor</span>
-      <span class="mono">v2.7.0</span>
+      <span class="mono">v3.0.0</span>
     </div>
   </div>
 </div>
@@ -2902,6 +2935,10 @@
   <div class="wood-panel modal-card">
     <h3 id="exportModalTitle">Esporta salvataggio</h3>
     <p id="exportSummary"></p>
+    <div id="exportReviewBox" class="hidden note-box" style="padding:8px 10px">
+      <div style="font-family:var(--font-display); font-weight:700; font-size:14px">🔍 Riepilogo modifiche in questa sessione:</div>
+      <ul id="exportReviewList" class="review-list"></ul>
+    </div>
     <p id="exportError" class="hidden error-box"></p>
 
     <div id="exportActions" class="hidden modal-actions">
@@ -2941,6 +2978,8 @@
       <button type="button" class="bp-tab" data-char-tab="skills" aria-pressed="false">⭐ Abilità &amp; Maestria</button>
       <button type="button" class="bp-tab" data-char-tab="wallet" aria-pressed="false">🗝️ Portafoglio</button>
       <button type="button" class="bp-tab" data-char-tab="equip" aria-pressed="false">🛡️ Equipaggiamento</button>
+      <button type="button" class="bp-tab" data-char-tab="appearance" aria-pressed="false">🎨 Aspetto</button>
+      <button type="button" class="bp-tab" data-char-tab="family" aria-pressed="false">👶 Famiglia &amp; Co-op</button>
     </div>
 
     <div id="charTabProfile" class="stack" style="gap:10px">
@@ -3087,6 +3126,68 @@
       </div>
     </div>
 
+    <div id="charTabAppearance" class="hidden stack" style="gap:10px">
+      <span class="section-title">Aspetto del Contadino</span>
+      <div class="char-grid">
+        <div class="char-card">
+          <label for="charGenderSelect">Genere</label>
+          <select id="charGenderSelect">
+            <option value="Male">Maschio (Male)</option>
+            <option value="Female">Femmina (Female)</option>
+          </select>
+        </div>
+        <div class="char-card">
+          <label for="charSkinInput">Tonalità pelle (0–23)</label>
+          <input id="charSkinInput" type="number" min="0" max="23" />
+        </div>
+        <div class="char-card">
+          <label for="charHairInput">Stile capelli (0–73)</label>
+          <input id="charHairInput" type="number" min="0" max="73" />
+        </div>
+        <div class="char-card">
+          <label for="charAccessoryInput">Accessorio / Barba (-1 = nessuno, 0–30)</label>
+          <input id="charAccessoryInput" type="number" min="-1" max="30" />
+        </div>
+        <div class="char-card">
+          <label for="charHairColorInput">Colore capelli</label>
+          <input id="charHairColorInput" type="color" style="height:36px; width:100%" />
+        </div>
+        <div class="char-card">
+          <label for="charEyeColorInput">Colore occhi</label>
+          <input id="charEyeColorInput" type="color" style="height:36px; width:100%" />
+        </div>
+        <div class="char-card">
+          <label for="charPantsColorInput">Colore pantaloni</label>
+          <input id="charPantsColorInput" type="color" style="height:36px; width:100%" />
+        </div>
+      </div>
+    </div>
+
+    <div id="charTabFamily" class="hidden stack" style="gap:10px">
+      <div class="stack" style="gap:6px">
+        <span class="section-title">Coniuge &amp; Gravidanza / Adozione</span>
+        <div id="charSpouseBox" class="note-box" style="font-size:14px">Nessun coniuge nel salvataggio.</div>
+        <div id="charBirthRow" class="hidden char-skill-row">
+          <div>
+            <div style="font-weight:700; font-size:15px">Giorni alla nascita / adozione (daysUntilBirthing)</div>
+            <div class="muted" style="font-size:13px">Imposta 1 per farlo nascere domani, oppure -1 per nessuna gravidanza</div>
+          </div>
+          <div class="row-wrap" style="gap:6px">
+            <input id="charBirthDaysInput" type="number" min="-1" max="14" style="width:80px" />
+            <button id="charBirthTomorrowBtn" type="button" class="btn" style="padding:3px 9px; min-height:30px">Domani (1g)</button>
+          </div>
+        </div>
+      </div>
+      <div class="divider stack" style="gap:6px">
+        <span class="section-title">Figli esistenti</span>
+        <div id="charChildrenList" class="stack" style="gap:6px"></div>
+      </div>
+      <div class="divider stack" style="gap:6px">
+        <span class="section-title">Contadini nel salvataggio (Host &amp; Co-op)</span>
+        <div id="charFarmersRoster" class="stack" style="gap:6px"></div>
+      </div>
+    </div>
+
     <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap; gap:8px">
       <button id="characterCancelBtn" type="button" class="btn">Annulla</button>
       <button id="characterApplyBtn" type="button" class="btn btn-primary">✓ Applica modifiche al contadino</button>
@@ -3115,11 +3216,183 @@
   </div>
 </div>
 
+<!-- WORLD LIFE MODAL: RELATIONSHIPS, ANIMALS, PETS, BUILDINGS -->
+<div id="worldLifeModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="worldLifeTitle">
+  <div class="wood-panel modal-card modal-xl custom-scroll">
+    <div class="row-between" style="gap:8px; flex-wrap:wrap">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <h3 id="worldLifeTitle">❤️ Abitanti, Animali, Pet &amp; Edifici</h3>
+        <span id="worldLifeBadge" class="pill-badge mono">0</span>
+      </div>
+      <button id="worldLifeCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+    </div>
+
+    <div class="bp-tabs" role="tablist" aria-label="Sezioni vita e fattoria">
+      <button type="button" class="bp-tab" data-life-tab="villagers" aria-pressed="true">❤️ Abitanti</button>
+      <button type="button" class="bp-tab" data-life-tab="animals" aria-pressed="false">🐄 Animali</button>
+      <button type="button" class="bp-tab" data-life-tab="pets" aria-pressed="false">🐶 Pet</button>
+      <button type="button" class="bp-tab" data-life-tab="buildings" aria-pressed="false">🏠 Edifici</button>
+    </div>
+
+    <div id="lifeTabVillagers" class="stack" style="gap:8px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <input id="lifeVillagerSearch" type="search" placeholder="Cerca abitante (es. Robin, Abigail, Krobus)..." style="flex:1; min-width:170px" />
+        <div class="row-wrap" style="gap:5px">
+          <button id="lifeMaxHeartsBtn" type="button" class="btn btn-constructive" style="padding:3px 9px; min-height:30px">❤️ Tutti a 10 cuori</button>
+          <button id="lifeResetGiftsBtn" type="button" class="btn" style="padding:3px 9px; min-height:30px">🎁 Azzera regali</button>
+        </div>
+      </div>
+      <div id="lifeVillagersList" class="life-list custom-scroll"></div>
+    </div>
+
+    <div id="lifeTabAnimals" class="hidden stack" style="gap:8px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <span id="lifeAnimalsCount" class="section-title">Animali della fattoria</span>
+        <div class="row-wrap" style="gap:5px">
+          <button id="lifeMaxAnimalsBtn" type="button" class="btn btn-constructive" style="padding:3px 9px; min-height:30px">❤️ Tutti felici &amp; 5 cuori</button>
+          <button id="lifeCrackerAllBtn" type="button" class="btn" style="padding:3px 9px; min-height:30px">✨ Cracker Dorato a tutti</button>
+        </div>
+      </div>
+      <div id="lifeAnimalsList" class="life-list custom-scroll"></div>
+    </div>
+
+    <div id="lifeTabPets" class="hidden stack" style="gap:8px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <span class="section-title">Animali domestici (Cane, Gatto, Tartaruga 1.6)</span>
+        <button id="lifeMaxPetsBtn" type="button" class="btn btn-constructive" style="padding:3px 9px; min-height:30px">❤️ Max amicizia + ciotole piene</button>
+      </div>
+      <div id="lifePetsList" class="life-list custom-scroll"></div>
+    </div>
+
+    <div id="lifeTabBuildings" class="hidden stack" style="gap:8px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <span class="section-title">Edifici della Fattoria</span>
+        <div class="row-wrap" style="gap:5px">
+          <button id="lifeFinishBuildBtn" type="button" class="btn btn-constructive" style="padding:3px 9px; min-height:30px">⚡ Completa costruzioni subito</button>
+          <button id="lifeRepairGreenhouseBtn" type="button" class="btn" style="padding:3px 9px; min-height:30px">🌿 Ripara Serra</button>
+        </div>
+      </div>
+      <div class="char-skill-row">
+        <div>
+          <div style="font-weight:700; font-size:15px">Livello Casa (Farmhouse)</div>
+          <div class="muted" style="font-size:13px">0=Base · 1=Cucina · 2=Cameretta · 3=Cantina</div>
+        </div>
+        <select id="lifeHouseUpgradeSelect" style="width:auto">
+          <option value="0">0 — Base</option>
+          <option value="1">1 — Con Cucina</option>
+          <option value="2">2 — Grande (Cameretta)</option>
+          <option value="3">3 — Completa (Cantina)</option>
+        </select>
+      </div>
+      <div id="lifeBuildingsList" class="life-list custom-scroll"></div>
+    </div>
+
+    <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap; gap:8px">
+      <button id="worldLifeCancelBtn" type="button" class="btn">Chiudi</button>
+      <button id="worldLifeApplyBtn" type="button" class="btn btn-primary">✓ Applica modifiche</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS MODAL: COMMUNITY CENTER / JOJA, RECIPES, PERFECTION, QUESTS & EVENTS -->
+<div id="progressModal" class="hidden modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="progressModalTitle">
+  <div class="wood-panel modal-card modal-xl custom-scroll">
+    <div class="row-between" style="gap:8px; flex-wrap:wrap">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+        <h3 id="progressModalTitle">🏛️ Centro Civico, Ricette, Perfezione &amp; Missioni</h3>
+        <span id="progressPerfBadge" class="pill-badge mono">0%</span>
+      </div>
+      <button id="progressModalCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+    </div>
+
+    <div class="bp-tabs" role="tablist" aria-label="Sezioni progressi">
+      <button type="button" class="bp-tab" data-prog-tab="community" aria-pressed="true">🏛️ Centro Civico &amp; Joja</button>
+      <button type="button" class="bp-tab" data-prog-tab="recipes" aria-pressed="false">🍳 Ricette</button>
+      <button type="button" class="bp-tab" data-prog-tab="perfection" aria-pressed="false">🏆 Perfezione &amp; Collezioni</button>
+      <button type="button" class="bp-tab" data-prog-tab="quests" aria-pressed="false">📜 Missioni, Qi &amp; Eventi</button>
+    </div>
+
+    <div id="progTabCommunity" class="stack" style="gap:8px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <span id="progCcStatus" class="section-title">Pacchetti Centro Civico (Standard &amp; Remix 1.6)</span>
+        <div class="row-wrap" style="gap:5px">
+          <button id="progCompleteAllCcBtn" type="button" class="btn btn-constructive" style="padding:3px 9px; min-height:30px">🏆 Completa tutto il Centro Civico</button>
+          <button id="progUnlockTheaterBtn" type="button" class="btn" style="padding:3px 9px; min-height:30px">🎬 Sblocca Cinema</button>
+        </div>
+      </div>
+      <div id="progJojaBox" class="char-wallet-grid"></div>
+      <div id="progBundlesList" class="life-list custom-scroll"></div>
+    </div>
+
+    <div id="progTabRecipes" class="hidden stack" style="gap:8px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <input id="progRecipeSearch" type="search" placeholder="Cerca ricetta di cucina o crafting..." style="flex:1; min-width:170px" />
+        <div class="row-wrap" style="gap:5px">
+          <button id="progMarkCookedBtn" type="button" class="btn btn-constructive" style="padding:3px 9px; min-height:30px">🍳 Cucinate tutte (≥1)</button>
+          <button id="progMarkCraftedBtn" type="button" class="btn btn-constructive" style="padding:3px 9px; min-height:30px">🔨 Create tutte (≥1)</button>
+        </div>
+      </div>
+      <div class="row-wrap" style="gap:5px">
+        <button id="progAddAllCookingBtn" type="button" class="btn" style="padding:3px 9px; min-height:28px; font-size:13px">+ Sblocca tutte le ricette Cucina 1.6</button>
+        <button id="progAddAllCraftingBtn" type="button" class="btn" style="padding:3px 9px; min-height:28px; font-size:13px">+ Sblocca tutti gli schemi Crafting 1.6</button>
+      </div>
+      <div id="progRecipesList" class="life-list custom-scroll"></div>
+    </div>
+
+    <div id="progTabPerfection" class="hidden stack" style="gap:8px">
+      <div class="row-between" style="flex-wrap:wrap; gap:6px">
+        <span class="section-title">Tracker Perfezione Stardew Valley 1.6</span>
+        <span id="progPerfDetail" class="pill-badge mono">0%</span>
+      </div>
+      <div id="progPerfGrid" class="perf-grid"></div>
+      <div class="divider stack" style="gap:6px">
+        <div class="row-between" style="flex-wrap:wrap; gap:6px">
+          <span class="section-title">Mostri uccisi (Gilda degli Avventurieri)</span>
+          <button id="progCompleteMonstersBtn" type="button" class="btn btn-constructive" style="padding:3px 9px; min-height:28px; font-size:13px">⚔️ Completa obiettivi Gilda</button>
+        </div>
+        <div id="progMonstersList" class="char-grid"></div>
+      </div>
+    </div>
+
+    <div id="progTabQuests" class="hidden stack" style="gap:8px">
+      <div class="stack" style="gap:6px">
+        <span class="section-title">Diario Missioni attive</span>
+        <div id="progQuestsList" class="stack" style="gap:6px"></div>
+      </div>
+      <div class="divider stack" style="gap:6px">
+        <span class="section-title">Ordini Speciali &amp; Sfide di Mr. Qi</span>
+        <div id="progOrdersList" class="stack" style="gap:6px"></div>
+      </div>
+      <div class="divider stack" style="gap:6px">
+        <div class="row-between" style="flex-wrap:wrap; gap:6px">
+          <span class="section-title">Eventi visti (eventsSeen) &amp; Bandiere Posta (mailReceived)</span>
+          <span id="progEventsCount" class="pill-badge mono">0 eventi · 0 lettere</span>
+        </div>
+        <div class="row-wrap" style="gap:6px">
+          <input id="progAddEventInput" type="text" placeholder="ID evento (es. 100162, prizeTicketIntro)" style="flex:1; min-width:150px" />
+          <button id="progAddEventBtn" type="button" class="btn" style="padding:3px 9px; min-height:30px">+ Aggiungi evento</button>
+        </div>
+        <div class="row-wrap" style="gap:6px">
+          <input id="progAddMailInput" type="text" placeholder="Flag posta (es. ccPantry, HasTownKey)" style="flex:1; min-width:150px" />
+          <button id="progAddMailBtn" type="button" class="btn" style="padding:3px 9px; min-height:30px">+ Aggiungi posta</button>
+        </div>
+        <input id="progEventFilterInput" type="search" placeholder="Cerca evento o flag posta già presente..." />
+        <div id="progEventsList" class="life-list custom-scroll" style="max-height:190px"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap; gap:8px">
+      <button id="progressCancelBtn" type="button" class="btn">Chiudi</button>
+      <button id="progressApplyBtn" type="button" class="btn btn-primary">✓ Applica modifiche</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.7.0';
+  const APP_VERSION = 'v3.0.0';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -3864,6 +4137,7 @@
     updateHeader();
     fitView(false);
     buildDemoCharacter();
+    buildDemoWorldLifeAndProgress();
     updateStats();
     updateUndoRedo();
     renderInspector();
@@ -4214,6 +4488,8 @@
     parseAllChests(root, locations);
     parseWorldState(root);
     parseCharacterState(root);
+    parseWorldLifeState(root);
+    parseProgressState(root);
 
     syncLocationDropdown();
     updateHeader();
@@ -4421,6 +4697,12 @@
     if (state.character && state.character.touched) {
       syncCharacterToXml(doc);
     }
+    if (state.worldLife && state.worldLife.touched) {
+      syncWorldLifeToXml(doc);
+    }
+    if (state.progress && state.progress.touched) {
+      syncProgressToXml(doc);
+    }
 
     const serializer = new XMLSerializer();
     let xmlOut = serializer.serializeToString(doc);
@@ -4463,6 +4745,7 @@
 
       $('exportModalTitle').textContent = 'Salvataggio pronto · XML verificato';
       $('exportSummary').textContent = `File "${payload.fileName}" — ${sizeMb} MB (${charsFmt} caratteri, </SaveGame> OK) · ${state.dirtyCount} modifiche.`;
+      renderExportReviewSummary();
 
       const canAndroidOverwrite = !!(window.StardewAndroid && state.androidFolderName);
       const canOverwrite = !!(state.fileHandle && typeof state.fileHandle.createWritable === 'function');
@@ -10433,7 +10716,7 @@
   };
 
   window.__stardewHandleBack = function () {
-    const modals = ['chestOrganizeModal', 'chestModal', 'backpackModal', 'characterModal', 'mapCleanModal', 'worldModal', 'exportModal', 'androidSavesModal', 'mobileMoreModal'];
+    const modals = ['chestOrganizeModal', 'chestModal', 'backpackModal', 'characterModal', 'worldLifeModal', 'progressModal', 'mapCleanModal', 'worldModal', 'exportModal', 'androidSavesModal', 'mobileMoreModal'];
     for (const id of modals) {
       const el = $(id);
       if (el && !el.classList.contains('hidden')) {
@@ -10642,6 +10925,35 @@
     return { name, itemId: rawId || psi, spriteSheet, spriteIndex, icon: '🛡️', existing: true };
   }
 
+  function readXnaColorHex(parentEl, tagName, fallbackHex = '#4a3520') {
+    const el = getDirectChild(parentEl, tagName);
+    if (!el) return fallbackHex;
+    const r = Math.max(0, Math.min(255, parseInt(getChildText(el, 'R', '74'), 10) || 0));
+    const g = Math.max(0, Math.min(255, parseInt(getChildText(el, 'G', '53'), 10) || 0));
+    const b = Math.max(0, Math.min(255, parseInt(getChildText(el, 'B', '32'), 10) || 0));
+    return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  function writeXnaColorHex(doc, parentEl, tagName, hex) {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || ''));
+    if (!m) return;
+    const r = parseInt(m[1], 16);
+    const g = parseInt(m[2], 16);
+    const b = parseInt(m[3], 16);
+    const a = 255;
+    const packed = ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    let el = getDirectChild(parentEl, tagName);
+    if (!el) {
+      el = doc.createElement(tagName);
+      parentEl.appendChild(el);
+    }
+    setOrCreateChildText(doc, el, 'B', String(b));
+    setOrCreateChildText(doc, el, 'G', String(g));
+    setOrCreateChildText(doc, el, 'R', String(r));
+    setOrCreateChildText(doc, el, 'A', String(a));
+    setOrCreateChildText(doc, el, 'PackedValue', String(packed));
+  }
+
   function buildDemoCharacter() {
     state.character = {
       name: 'Contadino',
@@ -10673,6 +10985,11 @@
         trinketItem: null,
       },
       equipEdits: {},
+      appearance: { gender: 'Male', skin: 0, hair: 0, accessory: -1, hairColor: '#c15a32', eyeColor: '#7a4434', pantsColor: '#2e55b7', touched: false },
+      spouse: '',
+      daysUntilBirthing: -1,
+      children: [],
+      farmers: [{ name: 'Contadino', money: 25000, isHost: true }],
       touched: false,
     };
   }
@@ -10709,6 +11026,62 @@
       wallet[w.key] = hasMail(root, w.key);
     }
 
+    // Figli & coniuge
+    const spouse = getChildText(playerEl, 'spouse', '').trim();
+    let daysUntilBirthing = -1;
+    let spouseNpcNode = null;
+    const children = [];
+    const locsEl = getDirectChild(root, 'locations');
+    if (locsEl) {
+      const scanChars = (container) => {
+        const charsEl = getDirectChild(container, 'characters');
+        if (!charsEl) return;
+        for (let i = 0; i < charsEl.children.length; i++) {
+          const npc = charsEl.children[i];
+          const xType = getXsiType(npc);
+          const nm = getChildText(npc, 'name', '').trim();
+          if (spouse && nm === spouse) {
+            spouseNpcNode = npc;
+            const d = parseInt(getChildText(npc, 'daysUntilBirthing', '-1'), 10);
+            if (Number.isFinite(d)) daysUntilBirthing = d;
+          }
+          if (xType === 'Child') {
+            children.push({
+              name: nm || 'Figlio',
+              daysOld: Math.max(0, parseInt(getChildText(npc, 'daysOld', '0'), 10) || 0),
+              age: Math.max(0, parseInt(getChildText(npc, 'Age', '0'), 10) || 0),
+              friendship: Math.max(0, parseInt(getChildText(npc, 'friendshipTowardFarmer', '0'), 10) || 0),
+              node: npc,
+            });
+          }
+        }
+      };
+      for (let i = 0; i < locsEl.children.length; i++) {
+        scanChars(locsEl.children[i]);
+      }
+    }
+
+    // Contadini (host + farmhands)
+    const farmers = [{
+      name: getChildText(playerEl, 'name', 'Contadino'),
+      money: Math.max(0, parseInt(getChildText(playerEl, 'money', '0'), 10) || 0),
+      isHost: true,
+    }];
+    const fhEl = getDirectChild(root, 'farmhands');
+    if (fhEl) {
+      for (let i = 0; i < fhEl.children.length; i++) {
+        const f = fhEl.children[i];
+        const fn = getChildText(f, 'name', '').trim();
+        if (fn) {
+          farmers.push({
+            name: fn,
+            money: Math.max(0, parseInt(getChildText(f, 'money', '0'), 10) || 0),
+            isHost: false,
+          });
+        }
+      }
+    }
+
     state.character = {
       name: getChildText(playerEl, 'name', 'Contadino'),
       farmName: getChildText(playerEl, 'farmName', 'Fattoria'),
@@ -10739,6 +11112,21 @@
         trinketItem: readEquipSlotSummary(playerEl, 'trinketItem'),
       },
       equipEdits: {},
+      appearance: {
+        gender: getChildText(playerEl, 'gender', 'Male').trim() || 'Male',
+        skin: Math.max(0, parseInt(getChildText(playerEl, 'skin', '0'), 10) || 0),
+        hair: Math.max(0, parseInt(getChildText(playerEl, 'hair', '0'), 10) || 0),
+        accessory: parseInt(getChildText(playerEl, 'accessory', '-1'), 10),
+        hairColor: readXnaColorHex(playerEl, 'hairstyleColor', '#c15a32'),
+        eyeColor: readXnaColorHex(playerEl, 'newEyeColor', '#7a4434'),
+        pantsColor: readXnaColorHex(playerEl, 'pantsColor', '#2e55b7'),
+        touched: false,
+      },
+      spouse,
+      spouseNpcNode,
+      daysUntilBirthing,
+      children,
+      farmers,
       touched: false,
     };
   }
@@ -10908,6 +11296,30 @@
       writeEquipSlotXml(doc, playerEl, slotTag, edit);
     }
     ch.equipEdits = {};
+
+    // Aspetto
+    if (ch.appearance && ch.appearance.touched) {
+      setOrCreateChildText(doc, playerEl, 'gender', ch.appearance.gender || 'Male');
+      setOrCreateChildText(doc, playerEl, 'skin', String(ch.appearance.skin || 0));
+      setOrCreateChildText(doc, playerEl, 'hair', String(ch.appearance.hair || 0));
+      setOrCreateChildText(doc, playerEl, 'accessory', String(Number.isFinite(ch.appearance.accessory) ? ch.appearance.accessory : -1));
+      writeXnaColorHex(doc, playerEl, 'hairstyleColor', ch.appearance.hairColor);
+      writeXnaColorHex(doc, playerEl, 'newEyeColor', ch.appearance.eyeColor);
+      writeXnaColorHex(doc, playerEl, 'pantsColor', ch.appearance.pantsColor);
+      ch.appearance.touched = false;
+    }
+
+    // Famiglia (gravidanza & figli)
+    if (ch.spouseNpcNode && Number.isFinite(ch.daysUntilBirthing)) {
+      setOrCreateChildText(doc, ch.spouseNpcNode, 'daysUntilBirthing', String(ch.daysUntilBirthing));
+    }
+    for (const child of (ch.children || [])) {
+      if (!child.node) continue;
+      setOrCreateChildText(doc, child.node, 'name', child.name);
+      setOrCreateChildText(doc, child.node, 'daysOld', String(child.daysOld));
+      setOrCreateChildText(doc, child.node, 'Age', String(child.daysOld >= 55 ? 3 : (child.daysOld >= 28 ? 2 : (child.daysOld >= 14 ? 1 : 0))));
+      setOrCreateChildText(doc, child.node, 'friendshipTowardFarmer', String(child.friendship));
+    }
     ch.touched = false;
   }
 
@@ -10931,6 +11343,8 @@
     $('charTabSkills').classList.toggle('hidden', tab !== 'skills');
     $('charTabWallet').classList.toggle('hidden', tab !== 'wallet');
     $('charTabEquip').classList.toggle('hidden', tab !== 'equip');
+    $('charTabAppearance').classList.toggle('hidden', tab !== 'appearance');
+    $('charTabFamily').classList.toggle('hidden', tab !== 'family');
   }
 
   function renderCharacterModal() {
@@ -11126,6 +11540,65 @@
       }
       eqGrid.appendChild(card);
     }
+
+    // Aspetto
+    const ap = charDraft.appearance || { gender: 'Male', skin: 0, hair: 0, accessory: -1, hairColor: '#c15a32', eyeColor: '#7a4434', pantsColor: '#2e55b7' };
+    $('charGenderSelect').value = ap.gender === 'Female' ? 'Female' : 'Male';
+    $('charSkinInput').value = String(ap.skin ?? 0);
+    $('charHairInput').value = String(ap.hair ?? 0);
+    $('charAccessoryInput').value = String(Number.isFinite(ap.accessory) ? ap.accessory : -1);
+    $('charHairColorInput').value = ap.hairColor || '#c15a32';
+    $('charEyeColorInput').value = ap.eyeColor || '#7a4434';
+    $('charPantsColorInput').value = ap.pantsColor || '#2e55b7';
+
+    // Famiglia & Co-op
+    const spBox = $('charSpouseBox');
+    const brRow = $('charBirthRow');
+    if (charDraft.spouse) {
+      spBox.textContent = `💍 Coniuge attuale: ${charDraft.spouse}`;
+      brRow.classList.remove('hidden');
+      $('charBirthDaysInput').value = String(charDraft.daysUntilBirthing ?? -1);
+    } else {
+      spBox.textContent = 'Nessun coniuge sposato al momento (puoi modificare i cuori/stato nella sezione ❤️ Vita & Fattoria).';
+      brRow.classList.add('hidden');
+    }
+    const chList = $('charChildrenList');
+    chList.innerHTML = '';
+    if (!charDraft.children || !charDraft.children.length) {
+      chList.innerHTML = '<div class="muted" style="font-size:14px">Nessun figlio nel salvataggio.</div>';
+    } else {
+      charDraft.children.forEach((child, idx) => {
+        const row = document.createElement('div');
+        row.className = 'life-row';
+        const stage = child.daysOld >= 55 ? 'Bimbo' : (child.daysOld >= 28 ? 'Gattona' : (child.daysOld >= 14 ? 'Culla' : 'Neonato'));
+        row.innerHTML = `
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
+            <input type="text" value="${child.name}" style="width:120px" />
+            <span class="pill-badge">${stage}</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
+            <label style="font-size:13px">Giorni: <input type="number" min="0" max="999" value="${child.daysOld}" style="width:66px" /></label>
+            <label style="font-size:13px">Cuori (0–2500): <input type="number" min="0" max="2500" value="${child.friendship}" style="width:74px" /></label>
+          </div>
+        `;
+        const inps = row.querySelectorAll('input');
+        inps[0].addEventListener('change', () => { charDraft.children[idx].name = inps[0].value.trim() || 'Figlio'; });
+        inps[1].addEventListener('change', () => { charDraft.children[idx].daysOld = Math.max(0, parseInt(inps[1].value, 10) || 0); });
+        inps[2].addEventListener('change', () => { charDraft.children[idx].friendship = Math.max(0, Math.min(2500, parseInt(inps[2].value, 10) || 0)); });
+        chList.appendChild(row);
+      });
+    }
+    const fRoster = $('charFarmersRoster');
+    fRoster.innerHTML = '';
+    for (const fm of (charDraft.farmers || [])) {
+      const row = document.createElement('div');
+      row.className = 'life-row';
+      row.innerHTML = `
+        <div style="font-weight:700">${fm.name} ${fm.isHost ? '<span class="pill-badge">Host</span>' : '<span class="pill-badge">Farmhand</span>'}</div>
+        <div class="muted mono">${(fm.money || 0).toLocaleString('it-IT')}g</div>
+      `;
+      fRoster.appendChild(row);
+    }
   }
 
   function openCharacterModal(initialTab = 'profile') {
@@ -11139,6 +11612,8 @@
       wallet: { ...ch.wallet },
       equip: { ...ch.equip },
       equipEdits: { ...(ch.equipEdits || {}) },
+      appearance: { ...(ch.appearance || {}) },
+      children: (ch.children || []).map(c => ({ ...c })),
     };
     switchCharacterTab(initialTab);
     renderCharacterModal();
@@ -11147,21 +11622,25 @@
 
   function applyCharacterDraft() {
     if (!charDraft) return;
-    charDraft.name = ($('charNameInput').value || 'Contadino').trim();
-    charDraft.farmName = ($('charFarmNameInput').value || 'Fattoria').trim();
-    charDraft.favoriteThing = ($('charFavThingInput').value || '').trim();
-    charDraft.money = Math.max(0, parseInt($('charMoneyInput').value, 10) || 0);
-    charDraft.totalMoneyEarned = Math.max(charDraft.money, parseInt($('charTotalEarnedInput').value, 10) || 0);
-    charDraft.qiGems = Math.max(0, parseInt($('charQiGemsInput').value, 10) || 0);
-    charDraft.goldenWalnuts = Math.max(0, parseInt($('charWalnutsInput').value, 10) || 0);
-    charDraft.clubCoins = Math.max(0, parseInt($('charClubCoinsInput').value, 10) || 0);
-    charDraft.maxStamina = Math.max(100, parseInt($('charStaminaInput').value, 10) || 270);
-    charDraft.maxHealth = Math.max(50, parseInt($('charHealthInput').value, 10) || 100);
-    charDraft.deepestMineLevel = Math.max(0, parseInt($('charMineInput').value, 10) || 0);
-    charDraft.trashCanLevel = Math.max(0, Math.min(4, parseInt($('charTrashCanSelect').value, 10) || 0));
-    charDraft.piecesOfHay = Math.max(0, parseInt($('charHayInput').value, 10) || 0);
+    syncProfileInputsToDraft();
+    charDraft.totalMoneyEarned = Math.max(charDraft.money, charDraft.totalMoneyEarned);
     charDraft.masteryXp = Math.max(0, parseInt($('charMasteryXpInput').value, 10) || 0);
     charDraft.trinketSlots = $('charTrinketSlotToggle').checked ? Math.max(1, charDraft.trinketSlots) : 0;
+    const prevAp = state.character.appearance || {};
+    const newAp = {
+      gender: $('charGenderSelect').value === 'Female' ? 'Female' : 'Male',
+      skin: Math.max(0, Math.min(23, parseInt($('charSkinInput').value, 10) || 0)),
+      hair: Math.max(0, Math.min(73, parseInt($('charHairInput').value, 10) || 0)),
+      accessory: Math.max(-1, Math.min(30, parseInt($('charAccessoryInput').value, 10))),
+      hairColor: $('charHairColorInput').value || '#c15a32',
+      eyeColor: $('charEyeColorInput').value || '#7a4434',
+      pantsColor: $('charPantsColorInput').value || '#2e55b7',
+    };
+    newAp.touched = prevAp.touched || Object.keys(newAp).some(k => newAp[k] !== prevAp[k]);
+    charDraft.appearance = newAp;
+    if (charDraft.spouse) {
+      charDraft.daysUntilBirthing = Math.max(-1, Math.min(14, parseInt($('charBirthDaysInput').value, 10)));
+    }
 
     state.character = { ...charDraft, touched: true };
     state.saveInfo.playerName = charDraft.name;
@@ -11431,6 +11910,1170 @@
   $('mapCleanCancelBtn').addEventListener('click', () => { $('mapCleanModal').classList.add('hidden'); setMobileNavActive('map'); });
   $('mapCleanModal').addEventListener('click', e => { if (e.target === $('mapCleanModal')) { $('mapCleanModal').classList.add('hidden'); setMobileNavActive('map'); } });
   $('mapCleanApplyBtn').addEventListener('click', executeMapClean);
+  $('charBirthTomorrowBtn').addEventListener('click', () => {
+    $('charBirthDaysInput').value = '1';
+    if (charDraft) charDraft.daysUntilBirthing = 1;
+  });
+
+  /* =========================================================
+     FASE 2, 3 & 4: RELAZIONI, ANIMALI, PET, EDIFICI,
+     CENTRO CIVICO/JOJA, RICETTE, PERFEZIONE, MISSIONI, EVENTI
+     ========================================================= */
+  const OFFICIAL_COOKING_RECIPES_16 = ["Fried Egg","Omelet","Salad","Cheese Cauli.","Baked Fish","Parsnip Soup","Vegetable Stew","Complete Breakfast","Fried Calamari","Strange Bun","Lucky Lunch","Fried Mushroom","Pizza","Bean Hotpot","Glazed Yams","Carp Surprise","Hashbrowns","Pancakes","Salmon Dinner","Fish Taco","Crispy Bass","Pepper Poppers","Bread","Tom Kha Soup","Trout Soup","Chocolate Cake","Pink Cake","Rhubarb Pie","Cookies","Spaghetti","Fried Eel","Spicy Eel","Sashimi","Maki Roll","Tortilla","Red Plate","Eggplant Parm.","Rice Pudding","Ice Cream","Blueberry Tart","Autumn's Bounty","Pumpkin Soup","Super Meal","Cran. Sauce","Stuffing","Farmer's Lunch","Survival Burger","Dish o' The Sea","Miner's Treat","Roots Platter","Algae Soup","Pale Broth","Plum Pudding","Artichoke Dip","Stir Fry","Roasted Hazelnuts","Pumpkin Pie","Radish Salad","Fruit Salad","Blackberry Cobbler","Cranberry Candy","Bruschetta","Coleslaw","Fiddlehead Risotto","Poppyseed Muffin","Chowder","Lobster Bisque","Fish Stew","Escargot","Maple Bar","Crab Cakes","Triple Shot Espresso","Shrimp Cocktail","Seafoam Pudding","Ginger Ale","Banana Pudding","Mango Sticky Rice","Poi","Tropical Curry","Squid Ink Ravioli","Moss Soup"];
+  const OFFICIAL_CRAFTING_RECIPES_16 = ["Wood Fence","Stone Fence","Iron Fence","Hardwood Fence","Grass Starter","Blue Grass Starter","Gate","Chest","Big Chest","Stone Chest","Big Stone Chest","Torch","Scarecrow","Deluxe Scarecrow","Bee House","Keg","Cask","Dehydrator","Furnace","Heavy Furnace","Anvil","Mini-Forge","Garden Pot","Wood Sign","Stone Sign","Dark Sign","Text Sign","Cheese Press","Mayonnaise Machine","Seed Maker","Loom","Oil Maker","Recycling Machine","Worm Bin","Deluxe Worm Bin","Bait Maker","Fish Smoker","Preserves Jar","Charcoal Kiln","Tapper","Mushroom Log","Lightning Rod","Slime Incubator","Slime Egg-Press","Crystalarium","Mini-Jukebox","Sprinkler","Quality Sprinkler","Iridium Sprinkler","Staircase","Flute Block","Drum Block","Basic Fertilizer","Tree Fertilizer","Mystic Tree Seed","Quality Fertilizer","Basic Retaining Soil","Quality Retaining Soil","Speed-Gro","Deluxe Speed-Gro","Hyper Speed-Gro","Deluxe Fertilizer","Deluxe Retaining Soil","Cherry Bomb","Bomb","Mega Bomb","Explosive Ammo","Transmute (Fe)","Transmute (Au)","Ancient Seeds","Wild Seeds (Sp)","Wild Seeds (Su)","Wild Seeds (Fa)","Wild Seeds (Wi)","Fiber Seeds","Tea Sapling","Warp Totem: Farm","Warp Totem: Mountains","Warp Totem: Beach","Warp Totem: Desert","Warp Totem: Island","Rain Totem","Treasure Totem","Cookout Kit","Tent Kit","Field Snack","Statue Of Blessings","Statue Of The Dwarf King","Jack-O-Lantern","Wood Floor","Straw Floor","Weathered Floor","Rustic Plank Floor","Crystal Floor","Stone Floor","Stone Walkway Floor","Brick Floor","Wood Path","Gravel Path","Cobblestone Path","Stepping Stone Path","Crystal Path","Bait","Deluxe Bait","Wild Bait","Challenge Bait","Magnet","Spinner","Dressed Spinner","Trap Bobber","Sonar Bobber","Cork Bobber","Treasure Hunter","Barbed Hook","Oil Of Garlic","Life Elixir","Crab Pot","Iridium Band","Wedding Ring","Ring of Yoba","Sturdy Ring","Warrior Ring","Tub o' Flowers","Wooden Brazier","Wicked Statue","Stone Brazier","Gold Brazier","Campfire","Stump Brazier","Carved Brazier","Skull Brazier","Barrel Brazier","Marble Brazier","Wood Lamp-post","Iron Lamp-post","Fairy Dust","Bug Steak","Quality Bobber","Monster Musk","Mini-Obelisk","Farm Computer","Ostrich Incubator","Geode Crusher","Solar Panel","Bone Mill","Thorns Ring","Glowstone Ring","Heavy Tapper","Hopper","Magic Bait"];
+
+  const MONSTER_GOALS_16 = [
+    { label: 'Melme (Slimes)', keys: ['Green Slime','Frost Jelly','Sludge','Tiger Slime'], goal: 1000 },
+    { label: 'Spiriti del vuoto', keys: ['Shadow Brute','Shadow Shaman','Shadow Sniper'], goal: 150 },
+    { label: 'Scheletri', keys: ['Skeleton','Skeleton Mage'], goal: 50 },
+    { label: 'Insetti grotta', keys: ['Bug','Fly','Grub'], goal: 80 },
+    { label: 'Scavatori (Duggies)', keys: ['Duggy','Magma Duggy'], goal: 30 },
+    { label: 'Folletto polvere', keys: ['Dust Spirit'], goal: 500 },
+    { label: 'Granchi roccia', keys: ['Rock Crab','Lava Crab','Iridium Crab'], goal: 60 },
+    { label: 'Mummie', keys: ['Mummy'], goal: 100 },
+    { label: 'Pepper Rex', keys: ['Pepper Rex'], goal: 50 },
+    { label: 'Serpenti', keys: ['Serpent','Royal Serpent'], goal: 250 },
+    { label: 'Spiriti magma', keys: ['Magma Sprite','Magma Sparker'], goal: 150 },
+    { label: 'Pipistrelli', keys: ['Bat','Frost Bat','Lava Bat','Iridium Bat'], goal: 200 },
+  ];
+
+  const CC_ROOM_LABELS = {
+    'Pantry': 'Dispensa (Serra)',
+    'Crafts Room': "Stanza dell'Artigianato (Ponte)",
+    'Fish Tank': 'Acquario (Roccia)',
+    'Boiler Room': 'Sala Caldaie (Carrelli)',
+    'Bulletin Board': 'Bacheca (Amicizia)',
+    'Vault': 'Caveau (Autobus)',
+    'Abandoned Joja Mart': 'Joja Abbandonato (Cinema)',
+  };
+  const CC_ROOM_MAIL = {
+    'Pantry': 'ccPantry',
+    'Crafts Room': 'ccCraftsRoom',
+    'Fish Tank': 'ccFishTank',
+    'Boiler Room': 'ccBoilerRoom',
+    'Bulletin Board': 'ccBulletin',
+    'Vault': 'ccVault',
+    'Abandoned Joja Mart': 'ccMovieTheater',
+  };
+  const JOJA_FLAGS = [
+    { key: 'jojaMember',     label: 'Abbonato JojaMart' },
+    { key: 'jojaPantry',     label: 'Joja: Serra' },
+    { key: 'jojaCraftsRoom', label: 'Joja: Ponte' },
+    { key: 'jojaFishTank',   label: 'Joja: Rimozione masso' },
+    { key: 'jojaBoilerRoom', label: 'Joja: Carrelli miniera' },
+    { key: 'jojaVault',      label: 'Joja: Autobus Deserto' },
+    { key: 'ccMovieTheater', label: 'Cinema sbloccato' },
+  ];
+
+  function buildDemoWorldLifeAndProgress() {
+    state.worldLife = {
+      villagers: [
+        { name: 'Robin', points: 1500, status: 'Friendly', giftsWeek: 0, giftsToday: 0, talked: false, node: null },
+        { name: 'Abigail', points: 2500, status: 'Dating', giftsWeek: 1, giftsToday: 0, talked: true, node: null },
+        { name: 'Lewis', points: 1000, status: 'Friendly', giftsWeek: 0, giftsToday: 0, talked: false, node: null },
+      ],
+      animals: [
+        { name: 'Bella', type: 'White Cow', building: 'Stalla', friendship: 800, happiness: 240, age: 20, wasPet: true, cracker: false, node: null },
+        { name: 'Piuma', type: 'White Chicken', building: 'Pollaio', friendship: 1000, happiness: 255, age: 40, wasPet: true, cracker: true, node: null },
+      ],
+      pets: [{ name: 'Fido', petType: 'Dog', breed: '0', friendship: 1000, timesPet: 50, node: null }],
+      petBowls: [],
+      buildings: [],
+      houseUpgradeLevel: 1,
+      greenhouseRepaired: true,
+      touched: false,
+    };
+    state.progress = {
+      bundles: [],
+      ccNode: null,
+      jojaFlags: {},
+      cooking: OFFICIAL_COOKING_RECIPES_16.slice(0, 8).map(k => ({ name: k, count: 1 })),
+      crafting: OFFICIAL_CRAFTING_RECIPES_16.slice(0, 12).map(k => ({ name: k, count: 1 })),
+      shippedCount: 45,
+      fishCount: 24,
+      museumCount: 38,
+      monsters: new Map([['Green Slime', 220], ['Bug', 45]]),
+      quests: [],
+      specialOrders: [],
+      eventsSeen: ['60367', '100162'],
+      mailReceived: ['ccPantry'],
+      touched: false,
+    };
+  }
+
+  function parseWorldLifeState(root) {
+    const playerEl = getDirectChild(root, 'player');
+    const villagers = [];
+    const fdEl = getDirectChild(playerEl, 'friendshipData');
+    if (fdEl) {
+      for (let i = 0; i < fdEl.children.length; i++) {
+        const it = fdEl.children[i];
+        const name = getChildText(getDirectChild(it, 'key'), 'string', '').trim();
+        const fNode = getDirectChild(getDirectChild(it, 'value'), 'Friendship');
+        if (!name || !fNode) continue;
+        villagers.push({
+          name,
+          points: Math.max(0, parseInt(getChildText(fNode, 'Points', '0'), 10) || 0),
+          status: getChildText(fNode, 'Status', 'Friendly').trim() || 'Friendly',
+          giftsWeek: parseInt(getChildText(fNode, 'GiftsThisWeek', '0'), 10) || 0,
+          giftsToday: parseInt(getChildText(fNode, 'GiftsToday', '0'), 10) || 0,
+          talked: getChildText(fNode, 'TalkedToToday', 'false') === 'true',
+          node: fNode,
+        });
+      }
+    }
+    villagers.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+
+    const animals = [];
+    const pets = [];
+    const petBowls = [];
+    const buildings = [];
+    const locsEl = getDirectChild(root, 'locations');
+
+    function collectAnimalsFrom(containerEl, bLabel) {
+      const aEl = getDirectChild(containerEl, 'animals');
+      if (!aEl) return;
+      for (let i = 0; i < aEl.children.length; i++) {
+        const fa = getDirectChild(getDirectChild(aEl.children[i], 'value'), 'FarmAnimal');
+        if (!fa) continue;
+        animals.push({
+          name: getChildText(fa, 'name', '') || getChildText(fa, 'displayName', 'Animale'),
+          type: getChildText(fa, 'type', 'Animale'),
+          building: bLabel || getChildText(fa, 'buildingTypeILiveIn', 'Fattoria'),
+          friendship: Math.max(0, Math.min(1000, parseInt(getChildText(fa, 'friendshipTowardFarmer', '0'), 10) || 0)),
+          happiness: Math.max(0, Math.min(255, parseInt(getChildText(fa, 'happiness', '200'), 10) || 0)),
+          age: Math.max(0, parseInt(getChildText(fa, 'age', '0'), 10) || 0),
+          wasPet: getChildText(fa, 'wasPet', 'false') === 'true',
+          cracker: getChildText(fa, 'hasEatenAnimalCracker', 'false') === 'true',
+          node: fa,
+        });
+      }
+    }
+
+    if (locsEl) {
+      for (let i = 0; i < locsEl.children.length; i++) {
+        const locEl = locsEl.children[i];
+        const locName = getChildText(locEl, 'name', '');
+        if (locName === 'Farm') {
+          collectAnimalsFrom(locEl, 'Fattoria (all\'aperto)');
+          const bldsEl = getDirectChild(locEl, 'buildings');
+          if (bldsEl) {
+            for (let j = 0; j < bldsEl.children.length; j++) {
+              const b = bldsEl.children[j];
+              const bType = getChildText(b, 'buildingType', 'Edificio');
+              const def = BUILDING_DEFS[bType];
+              const bLabel = def ? def.label : bType;
+              if (bType.toLowerCase().includes('pet bowl')) {
+                petBowls.push(b);
+              }
+              buildings.push({
+                buildingType: bType,
+                label: bLabel,
+                tileX: parseInt(getChildText(b, 'tileX', '0'), 10) || 0,
+                tileY: parseInt(getChildText(b, 'tileY', '0'), 10) || 0,
+                w: parseInt(getChildText(b, 'tilesWide', '2'), 10) || 2,
+                h: parseInt(getChildText(b, 'tilesHigh', '2'), 10) || 2,
+                daysConst: Math.max(0, parseInt(getChildText(b, 'daysOfConstructionLeft', '0'), 10) || 0),
+                daysUpg: Math.max(0, parseInt(getChildText(b, 'daysUntilUpgrade', '0'), 10) || 0),
+                node: b,
+              });
+              const ind = getDirectChild(b, 'indoors');
+              if (ind) collectAnimalsFrom(ind, bLabel);
+            }
+          }
+        }
+        const charsEl = getDirectChild(locEl, 'characters');
+        if (charsEl) {
+          for (let j = 0; j < charsEl.children.length; j++) {
+            const npc = charsEl.children[j];
+            if (getXsiType(npc) === 'Pet') {
+              pets.push({
+                name: getChildText(npc, 'name', 'Pet'),
+                petType: getChildText(npc, 'petType', 'Dog').trim() || 'Dog',
+                breed: getChildText(npc, 'whichBreed', '0').trim() || '0',
+                friendship: Math.max(0, Math.min(1000, parseInt(getChildText(npc, 'friendshipTowardFarmer', '0'), 10) || 0)),
+                timesPet: Math.max(0, parseInt(getChildText(npc, 'timesPet', '0'), 10) || 0),
+                node: npc,
+              });
+            }
+          }
+        }
+      }
+    }
+
+    state.worldLife = {
+      villagers,
+      animals,
+      pets,
+      petBowls,
+      buildings,
+      houseUpgradeLevel: Math.max(0, Math.min(3, parseInt(getChildText(playerEl, 'houseUpgradeLevel', '0'), 10) || 0)),
+      greenhouseRepaired: hasMail(root, 'ccPantry') || hasMail(root, 'jojaPantry'),
+      fillBowls: false,
+      touched: false,
+    };
+  }
+
+  function syncWorldLifeToXml(doc) {
+    const wl = state.worldLife;
+    if (!wl || !wl.touched) return;
+    const root = doc.documentElement;
+    const playerEl = getDirectChild(root, 'player');
+
+    for (const v of wl.villagers) {
+      if (!v.node) continue;
+      setOrCreateChildText(doc, v.node, 'Points', String(v.points));
+      setOrCreateChildText(doc, v.node, 'Status', v.status);
+      setOrCreateChildText(doc, v.node, 'GiftsThisWeek', String(v.giftsWeek));
+      setOrCreateChildText(doc, v.node, 'GiftsToday', String(v.giftsToday));
+      setOrCreateChildText(doc, v.node, 'TalkedToToday', v.talked ? 'true' : 'false');
+    }
+    for (const a of wl.animals) {
+      if (!a.node) continue;
+      setOrCreateChildText(doc, a.node, 'name', a.name);
+      setOrCreateChildText(doc, a.node, 'displayName', a.name);
+      setOrCreateChildText(doc, a.node, 'friendshipTowardFarmer', String(a.friendship));
+      setOrCreateChildText(doc, a.node, 'happiness', String(a.happiness));
+      setOrCreateChildText(doc, a.node, 'wasPet', a.wasPet ? 'true' : 'false');
+      setOrCreateChildText(doc, a.node, 'hasEatenAnimalCracker', a.cracker ? 'true' : 'false');
+    }
+    for (const p of wl.pets) {
+      if (!p.node) continue;
+      setOrCreateChildText(doc, p.node, 'name', p.name);
+      setOrCreateChildText(doc, p.node, 'petType', p.petType);
+      setOrCreateChildText(doc, p.node, 'whichBreed', String(p.breed));
+      setOrCreateChildText(doc, p.node, 'friendshipTowardFarmer', String(p.friendship));
+    }
+    if (wl.fillBowls) {
+      for (const bowl of wl.petBowls) {
+        setOrCreateChildText(doc, bowl, 'watered', 'true');
+      }
+      wl.fillBowls = false;
+    }
+    for (const b of wl.buildings) {
+      if (!b.node) continue;
+      setOrCreateChildText(doc, b.node, 'tileX', String(b.tileX));
+      setOrCreateChildText(doc, b.node, 'tileY', String(b.tileY));
+      setOrCreateChildText(doc, b.node, 'daysOfConstructionLeft', String(b.daysConst));
+      setOrCreateChildText(doc, b.node, 'daysUntilUpgrade', String(b.daysUpg));
+    }
+    if (playerEl) {
+      setOrCreateChildText(doc, playerEl, 'houseUpgradeLevel', String(wl.houseUpgradeLevel));
+      if (wl.greenhouseRepaired && !hasMail(root, 'ccPantry') && !hasMail(root, 'jojaPantry')) {
+        let mailEl = getDirectChild(playerEl, 'mailReceived');
+        if (!mailEl) { mailEl = doc.createElement('mailReceived'); playerEl.appendChild(mailEl); }
+        const sEl = doc.createElement('string');
+        sEl.textContent = 'ccPantry';
+        mailEl.appendChild(sEl);
+      }
+    }
+    wl.touched = false;
+  }
+
+  function parseProgressState(root) {
+    const playerEl = getDirectChild(root, 'player');
+    // Bundle metadata from <SaveGame><bundleData>
+    const bundleMeta = new Map();
+    const bdEl = getDirectChild(root, 'bundleData');
+    if (bdEl) {
+      for (let i = 0; i < bdEl.children.length; i++) {
+        const it = bdEl.children[i];
+        const keyStr = getChildText(getDirectChild(it, 'key'), 'string', '').trim();
+        const valStr = getChildText(getDirectChild(it, 'value'), 'string', '').trim();
+        const [room, idStr] = keyStr.split('/');
+        const idNum = parseInt(idStr, 10);
+        if (!Number.isFinite(idNum)) continue;
+        const parts = valStr.split('/');
+        const displayName = (parts[6] || parts[0] || `Bundle ${idNum}`).trim();
+        const reqNum = parseInt(parts[4], 10);
+        bundleMeta.set(idNum, { room: room || 'Pantry', name: displayName, required: Number.isFinite(reqNum) && reqNum > 0 ? reqNum : null });
+      }
+    }
+
+    // Community Center live bundle states
+    let ccNode = null;
+    const bundles = [];
+    const locsEl = getDirectChild(root, 'locations');
+    if (locsEl) {
+      for (let i = 0; i < locsEl.children.length; i++) {
+        if (getXsiType(locsEl.children[i]) === 'CommunityCenter') {
+          ccNode = locsEl.children[i];
+          break;
+        }
+      }
+    }
+    if (ccNode) {
+      const bMap = getDirectChild(ccNode, 'bundles');
+      if (bMap) {
+        for (let i = 0; i < bMap.children.length; i++) {
+          const it = bMap.children[i];
+          const id = parseInt(getChildText(getDirectChild(it, 'key'), 'int', '-1'), 10);
+          const arrEl = getDirectChild(getDirectChild(it, 'value'), 'ArrayOfBoolean');
+          if (id < 0 || !arrEl) continue;
+          const bools = [];
+          for (let j = 0; j < arrEl.children.length; j++) {
+            bools.push(arrEl.children[j].textContent === 'true');
+          }
+          const meta = bundleMeta.get(id) || { room: 'Pantry', name: `Pacchetto #${id}`, required: null };
+          const required = meta.required || bools.length;
+          bundles.push({ id, room: meta.room, name: meta.name, bools, required, arrNode: arrEl });
+        }
+      }
+    }
+
+    const jojaFlags = {};
+    for (const jf of JOJA_FLAGS) jojaFlags[jf.key] = hasMail(root, jf.key);
+
+    // Cooking & Crafting recipes
+    const readRecipeDict = (tag) => {
+      const el = getDirectChild(playerEl, tag);
+      const list = [];
+      if (!el) return list;
+      for (let i = 0; i < el.children.length; i++) {
+        const it = el.children[i];
+        const name = getChildText(getDirectChild(it, 'key'), 'string', '').trim();
+        const count = Math.max(0, parseInt(getChildText(getDirectChild(it, 'value'), 'int', '0'), 10) || 0);
+        if (name) list.push({ name, count });
+      }
+      return list;
+    };
+    const cooking = readRecipeDict('cookingRecipes');
+    const crafting = readRecipeDict('craftingRecipes');
+
+    // Collections & Monsters
+    const countDict = (el) => el ? el.children.length : 0;
+    const shippedCount = countDict(getDirectChild(playerEl, 'basicShipped'));
+    const fishCount = countDict(getDirectChild(playerEl, 'fishCaught'));
+    const museumCount = countDict(getDirectChild(playerEl, 'archaeologyFound')) + countDict(getDirectChild(playerEl, 'mineralsFound'));
+
+    const monsters = new Map();
+    const statsEl = getDirectChild(playerEl, 'stats');
+    const mkEl = getDirectChild(statsEl, 'specificMonstersKilled');
+    if (mkEl) {
+      for (let i = 0; i < mkEl.children.length; i++) {
+        const it = mkEl.children[i];
+        const k = getChildText(getDirectChild(it, 'key'), 'string', '').trim();
+        const v = Math.max(0, parseInt(getChildText(getDirectChild(it, 'value'), 'int', '0'), 10) || 0);
+        if (k) monsters.set(k, v);
+      }
+    }
+
+    // Quests
+    const quests = [];
+    const qlEl = getDirectChild(playerEl, 'questLog');
+    if (qlEl) {
+      for (let i = 0; i < qlEl.children.length; i++) {
+        const q = qlEl.children[i];
+        quests.push({
+          title: getChildText(q, '_questTitle', '') || getChildText(q, 'questTitle', 'Missione'),
+          obj: getChildText(q, '_currentObjective', '') || getChildText(q, '_questDescription', ''),
+          completed: getChildText(q, 'completed', 'false') === 'true',
+          removed: false,
+          node: q,
+        });
+      }
+    }
+
+    // Special Orders & Qi
+    const specialOrders = [];
+    const soEl = getDirectChild(root, 'specialOrders');
+    if (soEl) {
+      for (let i = 0; i < soEl.children.length; i++) {
+        const so = soEl.children[i];
+        const key = getChildText(so, 'questKey', '') || `Ordine #${i + 1}`;
+        const objs = [];
+        for (let j = 0; j < so.children.length; j++) {
+          if (so.children[j].localName === 'objectives') {
+            const o = so.children[j];
+            objs.push({
+              cur: parseInt(getChildText(o, 'currentCount', '0'), 10) || 0,
+              max: parseInt(getChildText(o, 'maxCount', '1'), 10) || 1,
+              node: o,
+            });
+          }
+        }
+        specialOrders.push({ key, objs, node: so });
+      }
+    }
+
+    // Events & Mail
+    const eventsSeen = [];
+    const evEl = getDirectChild(playerEl, 'eventsSeen');
+    if (evEl) {
+      for (let i = 0; i < evEl.children.length; i++) {
+        const v = evEl.children[i].textContent.trim();
+        if (v) eventsSeen.push(v);
+      }
+    }
+    const mailReceived = [];
+    const mlEl = getDirectChild(playerEl, 'mailReceived');
+    if (mlEl) {
+      for (let i = 0; i < mlEl.children.length; i++) {
+        const v = mlEl.children[i].textContent.trim();
+        if (v) mailReceived.push(v);
+      }
+    }
+
+    state.progress = {
+      bundles,
+      ccNode,
+      jojaFlags,
+      cooking,
+      crafting,
+      shippedCount,
+      fishCount,
+      museumCount,
+      monsters,
+      quests,
+      specialOrders,
+      eventsSeen,
+      mailReceived,
+      mailAdded: [],
+      mailRemoved: [],
+      touched: false,
+    };
+  }
+
+  function syncProgressToXml(doc) {
+    const pr = state.progress;
+    if (!pr || !pr.touched) return;
+    const root = doc.documentElement;
+    const playerEl = getDirectChild(root, 'player');
+
+    // Bundles
+    const roomDone = {};
+    for (const b of pr.bundles) {
+      if (b.arrNode) {
+        while (b.arrNode.firstChild) b.arrNode.removeChild(b.arrNode.firstChild);
+        for (const val of b.bools) {
+          const bel = doc.createElement('boolean');
+          bel.textContent = val ? 'true' : 'false';
+          b.arrNode.appendChild(bel);
+        }
+      }
+      const done = b.bools.filter(Boolean).length >= b.required;
+      if (roomDone[b.room] === undefined) roomDone[b.room] = true;
+      if (!done) roomDone[b.room] = false;
+    }
+    if (pr.ccNode) {
+      const acEl = getDirectChild(pr.ccNode, 'areasComplete');
+      const roomOrder = ['Pantry', 'Crafts Room', 'Fish Tank', 'Boiler Room', 'Vault', 'Bulletin Board'];
+      if (acEl) {
+        for (let i = 0; i < Math.min(roomOrder.length, acEl.children.length); i++) {
+          if (roomDone[roomOrder[i]] === true) acEl.children[i].textContent = 'true';
+        }
+      }
+    }
+
+    // Mail flags (merge sicuro con Wallet / Serra già sincronizzati su playerEl!)
+    if (playerEl) {
+      let mlEl = getDirectChild(playerEl, 'mailReceived');
+      if (!mlEl) { mlEl = doc.createElement('mailReceived'); playerEl.appendChild(mlEl); }
+      const mailSet = new Set();
+      for (let i = 0; i < mlEl.children.length; i++) {
+        const txt = mlEl.children[i].textContent.trim();
+        if (txt) mailSet.add(txt);
+      }
+      for (const m of (pr.mailAdded || [])) mailSet.add(m);
+      for (const m of (pr.mailRemoved || [])) mailSet.delete(m);
+      for (const jf of JOJA_FLAGS) {
+        if (pr.jojaFlags[jf.key]) mailSet.add(jf.key);
+        else mailSet.delete(jf.key);
+      }
+      for (const [room, done] of Object.entries(roomDone)) {
+        if (done && CC_ROOM_MAIL[room]) mailSet.add(CC_ROOM_MAIL[room]);
+      }
+      const mainRooms = ['Pantry', 'Crafts Room', 'Fish Tank', 'Boiler Room', 'Bulletin Board', 'Vault'];
+      if (mainRooms.every(r => roomDone[r] === true)) mailSet.add('ccIsComplete');
+      pr.mailReceived = Array.from(mailSet);
+      pr.mailAdded = [];
+      pr.mailRemoved = [];
+
+      while (mlEl.firstChild) mlEl.removeChild(mlEl.firstChild);
+      for (const m of pr.mailReceived) {
+        const sEl = doc.createElement('string');
+        sEl.textContent = m;
+        mlEl.appendChild(sEl);
+      }
+
+      // EventsSeen
+      let evEl = getDirectChild(playerEl, 'eventsSeen');
+      if (!evEl) { evEl = doc.createElement('eventsSeen'); playerEl.appendChild(evEl); }
+      while (evEl.firstChild) evEl.removeChild(evEl.firstChild);
+      for (const ev of pr.eventsSeen) {
+        const iEl = doc.createElement('int');
+        iEl.textContent = ev;
+        evEl.appendChild(iEl);
+      }
+
+      // Cooking & Crafting
+      const writeRecipeDict = (tag, list) => {
+        let el = getDirectChild(playerEl, tag);
+        if (!el) { el = doc.createElement(tag); playerEl.appendChild(el); }
+        while (el.firstChild) el.removeChild(el.firstChild);
+        for (const r of list) {
+          const it = doc.createElement('item');
+          const k = doc.createElement('key'); setOrCreateChildText(doc, k, 'string', r.name);
+          const v = doc.createElement('value'); setOrCreateChildText(doc, v, 'int', String(r.count));
+          it.appendChild(k); it.appendChild(v);
+          el.appendChild(it);
+        }
+      };
+      writeRecipeDict('cookingRecipes', pr.cooking);
+      writeRecipeDict('craftingRecipes', pr.crafting);
+
+      // Monsters killed
+      let statsEl = getDirectChild(playerEl, 'stats');
+      if (!statsEl) { statsEl = doc.createElement('stats'); playerEl.appendChild(statsEl); }
+      let mkEl = getDirectChild(statsEl, 'specificMonstersKilled');
+      if (!mkEl) { mkEl = doc.createElement('specificMonstersKilled'); statsEl.appendChild(mkEl); }
+      while (mkEl.firstChild) mkEl.removeChild(mkEl.firstChild);
+      for (const [mName, mVal] of pr.monsters.entries()) {
+        const it = doc.createElement('item');
+        const k = doc.createElement('key'); setOrCreateChildText(doc, k, 'string', mName);
+        const v = doc.createElement('value'); setOrCreateChildText(doc, v, 'int', String(mVal));
+        it.appendChild(k); it.appendChild(v);
+        mkEl.appendChild(it);
+      }
+
+      // Quests
+      for (const q of pr.quests) {
+        if (!q.node) continue;
+        if (q.removed && q.node.parentNode) {
+          q.node.parentNode.removeChild(q.node);
+        } else if (q.completed) {
+          setOrCreateChildText(doc, q.node, 'completed', 'true');
+        }
+      }
+      // Special Orders
+      for (const so of pr.specialOrders) {
+        for (const o of so.objs) {
+          if (o.node) setOrCreateChildText(doc, o.node, 'currentCount', String(o.cur));
+        }
+      }
+    }
+    pr.touched = false;
+  }
+
+  // ---- UI CONTROLLERS: WORLD LIFE MODAL ----
+  let activeLifeTab = 'villagers';
+  function switchLifeTab(tab) {
+    activeLifeTab = tab;
+    document.querySelectorAll('[data-life-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lifeTab === tab ? 'true' : 'false'));
+    $('lifeTabVillagers').classList.toggle('hidden', tab !== 'villagers');
+    $('lifeTabAnimals').classList.toggle('hidden', tab !== 'animals');
+    $('lifeTabPets').classList.toggle('hidden', tab !== 'pets');
+    $('lifeTabBuildings').classList.toggle('hidden', tab !== 'buildings');
+  }
+
+  function renderWorldLifeModal() {
+    const wl = state.worldLife;
+    if (!wl) return;
+    $('worldLifeBadge').textContent = `${wl.villagers.length} ab. · ${wl.animals.length} anim. · ${wl.buildings.length} ed.`;
+
+    // Villagers
+    const vq = ($('lifeVillagerSearch').value || '').trim().toLowerCase();
+    const vList = $('lifeVillagersList');
+    vList.innerHTML = '';
+    const filtV = wl.villagers.filter(v => !vq || v.name.toLowerCase().includes(vq));
+    if (!filtV.length) {
+      vList.innerHTML = '<div class="muted" style="padding:10px">Nessun abitante trovato.</div>';
+    } else {
+      for (const v of filtV) {
+        const hearts = Math.floor(v.points / 250);
+        const row = document.createElement('div');
+        row.className = 'life-row' + (hearts >= 10 ? ' is-done' : '');
+        row.innerHTML = `
+          <div style="min-width:120px">
+            <div style="font-weight:700; font-size:15px">${v.name} <span class="mono" style="color:#c83e3b">♥ ${hearts}</span></div>
+            <div class="muted" style="font-size:12px">${v.points} pt · regali sett: ${v.giftsWeek}/2</div>
+          </div>
+          <div class="row-wrap" style="gap:6px; align-items:center">
+            <input type="range" min="0" max="14" value="${Math.min(14, hearts)}" style="width:110px" />
+            <select style="width:auto; padding:3px 6px; font-size:13px">
+              <option value="Friendly">Amico</option>
+              <option value="Dating">Fidanzato</option>
+              <option value="Engaged">Promesso</option>
+              <option value="Married">Sposato</option>
+              <option value="Divorced">Divorziato</option>
+            </select>
+          </div>
+        `;
+        const rng = row.querySelector('input[type="range"]');
+        const sel = row.querySelector('select');
+        sel.value = ['Friendly','Dating','Engaged','Married','Divorced'].includes(v.status) ? v.status : 'Friendly';
+        rng.addEventListener('input', () => {
+          v.points = (parseInt(rng.value, 10) || 0) * 250;
+          wl.touched = true;
+          renderWorldLifeModal();
+        });
+        sel.addEventListener('change', () => {
+          v.status = sel.value;
+          wl.touched = true;
+        });
+        vList.appendChild(row);
+      }
+    }
+
+    // Animals
+    $('lifeAnimalsCount').textContent = `Animali della fattoria (${wl.animals.length})`;
+    const aList = $('lifeAnimalsList');
+    aList.innerHTML = '';
+    if (!wl.animals.length) {
+      aList.innerHTML = '<div class="muted" style="padding:10px">Nessun animale in stalla o pollaio.</div>';
+    } else {
+      for (const a of wl.animals) {
+        const hearts = Math.floor(a.friendship / 200);
+        const row = document.createElement('div');
+        row.className = 'life-row' + (hearts >= 5 ? ' is-done' : '');
+        row.innerHTML = `
+          <div style="min-width:140px">
+            <div style="font-weight:700; font-size:15px">${a.name} <span class="muted" style="font-size:13px">(${a.type})</span></div>
+            <div class="muted" style="font-size:12px">${a.building} · ♥ ${hearts}/5 · Fel: ${a.happiness}/255</div>
+          </div>
+          <div class="row-wrap" style="gap:6px; align-items:center">
+            <label style="font-size:13px">♥ <input type="range" min="0" max="5" value="${hearts}" style="width:75px" /></label>
+            <label style="font-size:13px"><input type="checkbox" ${a.wasPet ? 'checked' : ''} /> Coccolato</label>
+            <label style="font-size:13px"><input type="checkbox" ${a.cracker ? 'checked' : ''} /> Cracker 2×</label>
+          </div>
+        `;
+        const rng = row.querySelector('input[type="range"]');
+        const cbs = row.querySelectorAll('input[type="checkbox"]');
+        rng.addEventListener('input', () => { a.friendship = (parseInt(rng.value, 10) || 0) * 200; a.happiness = 255; wl.touched = true; renderWorldLifeModal(); });
+        cbs[0].addEventListener('change', () => { a.wasPet = cbs[0].checked; wl.touched = true; });
+        cbs[1].addEventListener('change', () => { a.cracker = cbs[1].checked; wl.touched = true; });
+        aList.appendChild(row);
+      }
+    }
+
+    // Pets
+    const pList = $('lifePetsList');
+    pList.innerHTML = '';
+    if (!wl.pets.length) {
+      pList.innerHTML = '<div class="muted" style="padding:10px">Nessun animale domestico trovato.</div>';
+    } else {
+      for (const p of wl.pets) {
+        const row = document.createElement('div');
+        row.className = 'life-row';
+        row.innerHTML = `
+          <div class="row-wrap" style="gap:6px; align-items:center">
+            <input type="text" value="${p.name}" style="width:120px" />
+            <select style="width:auto; padding:3px 6px">
+              <option value="Dog">Cane</option>
+              <option value="Cat">Gatto</option>
+              <option value="Turtle">Tartaruga (1.6)</option>
+            </select>
+            <label style="font-size:13px">Razza: <input type="number" min="0" max="5" value="${p.breed}" style="width:52px" /></label>
+          </div>
+          <div class="row-wrap" style="gap:6px; align-items:center">
+            <span class="mono" style="color:#c83e3b">♥ ${Math.floor(p.friendship / 200)}/5</span>
+            <input type="range" min="0" max="1000" step="100" value="${p.friendship}" style="width:100px" />
+          </div>
+        `;
+        const nameInp = row.querySelector('input[type="text"]');
+        const typeSel = row.querySelector('select');
+        const breedInp = row.querySelector('input[type="number"]');
+        const rng = row.querySelector('input[type="range"]');
+        typeSel.value = ['Dog','Cat','Turtle'].includes(p.petType) ? p.petType : 'Dog';
+        nameInp.addEventListener('change', () => { p.name = nameInp.value.trim() || 'Pet'; wl.touched = true; });
+        typeSel.addEventListener('change', () => { p.petType = typeSel.value; wl.touched = true; });
+        breedInp.addEventListener('change', () => { p.breed = String(Math.max(0, Math.min(5, parseInt(breedInp.value, 10) || 0))); wl.touched = true; });
+        rng.addEventListener('input', () => { p.friendship = parseInt(rng.value, 10) || 0; wl.touched = true; renderWorldLifeModal(); });
+        pList.appendChild(row);
+      }
+    }
+
+    // Buildings
+    $('lifeHouseUpgradeSelect').value = String(wl.houseUpgradeLevel);
+    $('lifeRepairGreenhouseBtn').textContent = wl.greenhouseRepaired ? '✓ Serra già riparata' : '🌿 Ripara Serra';
+    $('lifeRepairGreenhouseBtn').disabled = !!wl.greenhouseRepaired;
+    const bList = $('lifeBuildingsList');
+    bList.innerHTML = '';
+    if (!wl.buildings.length) {
+      bList.innerHTML = '<div class="muted" style="padding:10px">Nessun edificio nella Fattoria.</div>';
+    } else {
+      for (const b of wl.buildings) {
+        const row = document.createElement('div');
+        row.className = 'life-row';
+        const prev = makeBuildingPreviewHTML({ buildingType: b.buildingType, label: b.label, upgradeLevel: wl.houseUpgradeLevel, repaired: wl.greenhouseRepaired }, 32);
+        const underBuild = b.daysConst > 0 || b.daysUpg > 0;
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px; min-width:140px">
+            ${prev}
+            <div>
+              <div style="font-weight:700; font-size:15px">${b.label}${underBuild ? ` <span class="pill-badge" style="color:var(--study-accent)">In costruzione (${Math.max(b.daysConst, b.daysUpg)}g)</span>` : ''}</div>
+              <div class="muted mono" style="font-size:12px">${b.w}×${b.h} · (${b.tileX}, ${b.tileY})</div>
+            </div>
+          </div>
+          <div class="row-wrap" style="gap:5px; align-items:center">
+            <label style="font-size:13px">X: <input type="number" value="${b.tileX}" style="width:54px" /></label>
+            <label style="font-size:13px">Y: <input type="number" value="${b.tileY}" style="width:54px" /></label>
+          </div>
+        `;
+        const inps = row.querySelectorAll('input[type="number"]');
+        inps[0].addEventListener('change', () => { b.tileX = parseInt(inps[0].value, 10) || 0; wl.touched = true; });
+        inps[1].addEventListener('change', () => { b.tileY = parseInt(inps[1].value, 10) || 0; wl.touched = true; });
+        bList.appendChild(row);
+      }
+    }
+  }
+
+  function openWorldLifeModal(initialTab = 'villagers') {
+    if (!state.worldLife) buildDemoWorldLifeAndProgress();
+    switchLifeTab(initialTab);
+    renderWorldLifeModal();
+    $('worldLifeModal').classList.remove('hidden');
+  }
+
+  // ---- UI CONTROLLERS: PROGRESS MODAL ----
+  let activeProgTab = 'community';
+  function switchProgTab(tab) {
+    activeProgTab = tab;
+    document.querySelectorAll('[data-prog-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.progTab === tab ? 'true' : 'false'));
+    $('progTabCommunity').classList.toggle('hidden', tab !== 'community');
+    $('progTabRecipes').classList.toggle('hidden', tab !== 'recipes');
+    $('progTabPerfection').classList.toggle('hidden', tab !== 'perfection');
+    $('progTabQuests').classList.toggle('hidden', tab !== 'quests');
+  }
+
+  function computePerfectionSummary() {
+    const pr = state.progress || {};
+    const ch = state.character || {};
+    const wl = state.worldLife || {};
+    const cooked = (pr.cooking || []).filter(r => r.count > 0).length;
+    const crafted = (pr.crafting || []).filter(r => r.count > 0).length;
+    const skillSum = (ch.skills || [0,0,0,0,0]).reduce((a, b) => a + b, 0);
+    const maxFriends = (wl.villagers || []).filter(v => v.points >= 2000).length;
+    const totalFriends = Math.max(1, (wl.villagers || []).length);
+    const obeliskTypes = new Set(['Earth Obelisk', 'Water Obelisk', 'Desert Obelisk', 'Island Obelisk']);
+    const obelisks = new Set((wl.buildings || []).filter(b => obeliskTypes.has(b.buildingType)).map(b => b.buildingType)).size;
+    const hasClock = (wl.buildings || []).some(b => b.buildingType === 'Gold Clock');
+    let monstersDone = 0;
+    for (const g of MONSTER_GOALS_16) {
+      const tot = g.keys.reduce((s, k) => s + (pr.monsters ? (pr.monsters.get(k) || 0) : 0), 0);
+      if (tot >= g.goal) monstersDone++;
+    }
+    const items = [
+      { label: 'Spedizioni', cur: Math.min(145, pr.shippedCount || 0), max: 145, w: 15 },
+      { label: 'Obelischi', cur: obelisks, max: 4, w: 4 },
+      { label: "Orologio d'oro", cur: hasClock ? 1 : 0, max: 1, w: 10 },
+      { label: 'Gilda Mostri', cur: monstersDone, max: MONSTER_GOALS_16.length, w: 10 },
+      { label: 'Amicizie max', cur: maxFriends, max: totalFriends, w: 11 },
+      { label: 'Livelli Abilità', cur: skillSum, max: 50, w: 5 },
+      { label: 'Stellefrutti (Energia)', cur: Math.min(7, Math.max(0, Math.floor(((ch.maxStamina || 270) - 270) / 34))), max: 7, w: 10 },
+      { label: 'Ricette Cucina', cur: cooked, max: OFFICIAL_COOKING_RECIPES_16.length, w: 10 },
+      { label: 'Schemi Crafting', cur: crafted, max: OFFICIAL_CRAFTING_RECIPES_16.length, w: 10 },
+      { label: 'Pesci pescati', cur: Math.min(72, pr.fishCount || 0), max: 72, w: 10 },
+      { label: 'Noci dorate', cur: Math.min(130, ch.goldenWalnuts || 0), max: 130, w: 5 },
+    ];
+    let pct = 0;
+    for (const it of items) pct += (it.max > 0 ? Math.min(1, it.cur / it.max) : 0) * it.w;
+    return { pct: Math.round(pct), items, museumCount: pr.museumCount || 0 };
+  }
+
+  function renderProgressModal() {
+    const pr = state.progress;
+    if (!pr) return;
+    const perf = computePerfectionSummary();
+    $('progressPerfBadge').textContent = `Perfezione ~${perf.pct}%`;
+    $('progPerfDetail').textContent = `~${perf.pct}% · Museo: ${perf.museumCount} oggetti`;
+
+    // Community Center & Joja
+    const jojaBox = $('progJojaBox');
+    jojaBox.innerHTML = '';
+    for (const jf of JOJA_FLAGS) {
+      const on = !!pr.jojaFlags[jf.key];
+      const lbl = document.createElement('label');
+      lbl.className = 'char-wallet-card' + (on ? ' is-on' : '');
+      lbl.innerHTML = `<input type="checkbox" ${on ? 'checked' : ''} /><span style="font-weight:700; font-size:14px">${jf.label}</span>`;
+      lbl.querySelector('input').addEventListener('change', e => { pr.jojaFlags[jf.key] = e.target.checked; pr.touched = true; renderProgressModal(); });
+      jojaBox.appendChild(lbl);
+    }
+
+    const bList = $('progBundlesList');
+    bList.innerHTML = '';
+    if (!pr.bundles.length) {
+      bList.innerHTML = '<div class="muted" style="padding:10px">Nessun pacchetto Centro Civico trovato (carica un salvataggio reale).</div>';
+    } else {
+      const byRoom = new Map();
+      for (const b of pr.bundles) {
+        if (!byRoom.has(b.room)) byRoom.set(b.room, []);
+        byRoom.get(b.room).push(b);
+      }
+      for (const [room, list] of byRoom.entries()) {
+        const box = document.createElement('div');
+        box.className = 'bundle-room-box';
+        const doneCount = list.filter(b => b.bools.filter(Boolean).length >= b.required).length;
+        box.innerHTML = `<div class="row-between"><strong>${CC_ROOM_LABELS[room] || room}</strong><span class="pill-badge mono">${doneCount}/${list.length}</span></div>`;
+        for (const b of list) {
+          const filled = b.bools.filter(Boolean).length;
+          const isDone = filled >= b.required;
+          const row = document.createElement('div');
+          row.className = 'life-row' + (isDone ? ' is-done' : '');
+          row.innerHTML = `
+            <div>
+              <div style="font-weight:700; font-size:14px">${b.name}</div>
+              <div class="muted mono" style="font-size:12px">${filled} / ${b.required} slot completati</div>
+            </div>
+            <button type="button" class="btn ${isDone ? '' : 'btn-constructive'}" style="padding:3px 9px; min-height:28px; font-size:13px">${isDone ? '↺ Reset' : '✓ Completa'}</button>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            b.bools = b.bools.map(() => !isDone);
+            pr.touched = true;
+            renderProgressModal();
+          });
+          box.appendChild(row);
+        }
+        bList.appendChild(box);
+      }
+    }
+
+    // Recipes
+    const rq = ($('progRecipeSearch').value || '').trim().toLowerCase();
+    const rList = $('progRecipesList');
+    rList.innerHTML = '';
+    const allRecs = [
+      ...pr.cooking.map(r => ({ kind: 'Cucina', icon: '🍳', ref: r })),
+      ...pr.crafting.map(r => ({ kind: 'Craft', icon: '🔨', ref: r })),
+    ].filter(x => !rq || x.ref.name.toLowerCase().includes(rq) || x.kind.toLowerCase().includes(rq));
+    for (const item of allRecs.slice(0, 120)) {
+      const row = document.createElement('div');
+      row.className = 'life-row' + (item.ref.count > 0 ? ' is-done' : '');
+      row.innerHTML = `
+        <div><strong>${item.icon} ${item.ref.name}</strong> <span class="muted" style="font-size:12px">(${item.kind})</span></div>
+        <div class="row-wrap" style="gap:5px; align-items:center">
+          <span class="muted" style="font-size:13px">Volte:</span>
+          <input type="number" min="0" max="9999" value="${item.ref.count}" style="width:70px" />
+        </div>
+      `;
+      const inp = row.querySelector('input');
+      inp.addEventListener('change', () => {
+        item.ref.count = Math.max(0, parseInt(inp.value, 10) || 0);
+        pr.touched = true;
+        renderProgressModal();
+      });
+      rList.appendChild(row);
+    }
+    if (allRecs.length > 120) {
+      const more = document.createElement('div');
+      more.className = 'muted';
+      more.style.padding = '6px';
+      more.textContent = `Mostrate 120 di ${allRecs.length} ricette — usa la ricerca sopra per filtrare.`;
+      rList.appendChild(more);
+    }
+
+    // Perfection Grid & Monsters
+    const pGrid = $('progPerfGrid');
+    pGrid.innerHTML = '';
+    for (const it of perf.items) {
+      const ratio = it.max > 0 ? Math.min(100, Math.round((it.cur / it.max) * 100)) : 0;
+      const card = document.createElement('div');
+      card.className = 'perf-card';
+      card.innerHTML = `
+        <div class="row-between"><strong style="font-size:14px">${it.label}</strong><span class="mono" style="font-size:13px">${it.cur}/${it.max}</span></div>
+        <div class="perf-bar"><span style="width:${ratio}%"></span></div>
+      `;
+      pGrid.appendChild(card);
+    }
+    const mBox = $('progMonstersList');
+    mBox.innerHTML = '';
+    for (const g of MONSTER_GOALS_16) {
+      const tot = g.keys.reduce((s, k) => s + (pr.monsters.get(k) || 0), 0);
+      const card = document.createElement('div');
+      card.className = 'char-card';
+      card.innerHTML = `
+        <label>${g.label} (${tot}/${g.goal})</label>
+        <div class="row-between" style="gap:5px">
+          <span class="pill-badge mono">${tot >= g.goal ? '✓ Fatto' : `${tot}/${g.goal}`}</span>
+          <button type="button" class="btn" style="padding:2px 7px; min-height:26px; font-size:12px">Imposta ${g.goal}</button>
+        </div>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        pr.monsters.set(g.keys[0], Math.max(g.goal, pr.monsters.get(g.keys[0]) || 0));
+        pr.touched = true;
+        renderProgressModal();
+      });
+      mBox.appendChild(card);
+    }
+
+    // Quests, Orders, Events & Mail
+    const qList = $('progQuestsList');
+    qList.innerHTML = '';
+    const activeQ = pr.quests.filter(q => !q.removed);
+    if (!activeQ.length) {
+      qList.innerHTML = '<div class="muted" style="font-size:14px">Nessuna missione attiva nel diario.</div>';
+    } else {
+      for (const q of activeQ) {
+        const row = document.createElement('div');
+        row.className = 'life-row' + (q.completed ? ' is-done' : '');
+        row.innerHTML = `
+          <div style="flex:1; min-width:160px">
+            <div style="font-weight:700; font-size:14px">${q.title}</div>
+            <div class="muted" style="font-size:12px">${q.obj || ''}</div>
+          </div>
+          <div class="row-wrap" style="gap:5px">
+            <button type="button" class="btn btn-constructive" style="padding:2px 8px; min-height:28px; font-size:13px">${q.completed ? '✓ Pronta' : '✓ Completa'}</button>
+            <button type="button" class="btn btn-danger" style="padding:2px 8px; min-height:28px; font-size:13px">✕</button>
+          </div>
+        `;
+        const btns = row.querySelectorAll('button');
+        btns[0].addEventListener('click', () => { q.completed = true; pr.touched = true; renderProgressModal(); });
+        btns[1].addEventListener('click', () => { q.removed = true; pr.touched = true; renderProgressModal(); });
+        qList.appendChild(row);
+      }
+    }
+
+    const oList = $('progOrdersList');
+    oList.innerHTML = '';
+    if (!pr.specialOrders.length) {
+      oList.innerHTML = '<div class="muted" style="font-size:14px">Nessun Ordine Speciale o Sfida di Mr. Qi attiva.</div>';
+    } else {
+      for (const so of pr.specialOrders) {
+        const progStr = so.objs.map(o => `${o.cur}/${o.max}`).join(' · ');
+        const allDone = so.objs.length > 0 && so.objs.every(o => o.cur >= o.max);
+        const row = document.createElement('div');
+        row.className = 'life-row' + (allDone ? ' is-done' : '');
+        row.innerHTML = `
+          <div><strong>${so.key}</strong> <span class="muted mono" style="font-size:13px">(${progStr})</span></div>
+          <button type="button" class="btn btn-constructive" style="padding:2px 9px; min-height:28px; font-size:13px">⚡ Completa obiettivi</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          so.objs.forEach(o => { o.cur = o.max; });
+          pr.touched = true;
+          renderProgressModal();
+        });
+        oList.appendChild(row);
+      }
+    }
+
+    $('progEventsCount').textContent = `${pr.eventsSeen.length} eventi · ${pr.mailReceived.length} lettere`;
+    const ef = ($('progEventFilterInput').value || '').trim().toLowerCase();
+    const eList = $('progEventsList');
+    eList.innerHTML = '';
+    const mergedFlags = [
+      ...pr.eventsSeen.map(v => ({ kind: 'event', val: v })),
+      ...pr.mailReceived.map(v => ({ kind: 'mail', val: v })),
+    ].filter(x => !ef || x.val.toLowerCase().includes(ef));
+    for (const item of mergedFlags.slice(0, 80)) {
+      const row = document.createElement('div');
+      row.className = 'life-row';
+      row.style.padding = '5px 8px';
+      row.innerHTML = `
+        <span class="mono" style="font-size:13px">${item.kind === 'event' ? '🎬' : '✉️'} ${item.val}</span>
+        <button type="button" class="btn btn-danger" style="padding:1px 7px; min-height:24px; font-size:12px">Rimuovi</button>
+      `;
+      row.querySelector('button').addEventListener('click', () => {
+        if (item.kind === 'event') pr.eventsSeen = pr.eventsSeen.filter(x => x !== item.val);
+        else {
+          pr.mailReceived = pr.mailReceived.filter(x => x !== item.val);
+          if (!pr.mailRemoved) pr.mailRemoved = [];
+          pr.mailRemoved.push(item.val);
+        }
+        pr.touched = true;
+        renderProgressModal();
+      });
+      eList.appendChild(row);
+    }
+  }
+
+  function openProgressModal(initialTab = 'community') {
+    if (!state.progress) buildDemoWorldLifeAndProgress();
+    switchProgTab(initialTab);
+    renderProgressModal();
+    $('progressModal').classList.remove('hidden');
+  }
+
+  function renderExportReviewSummary() {
+    const box = $('exportReviewBox');
+    const ul = $('exportReviewList');
+    if (!box || !ul) return;
+    const lines = [];
+    if (state.touchedLocations && state.touchedLocations.size) {
+      lines.push(`🌱 Mappa/Piantagioni modificate in: ${Array.from(state.touchedLocations).map(k => LOCATION_LABELS[k] || k).join(', ')}`);
+    }
+    const movedChests = (state.chests || []).filter(c => c.posTouched || c.isNew).length;
+    const editedChests = (state.chests || []).filter(c => c.touched).length;
+    if (movedChests) lines.push(`📦 Casse create/spostate sulla mappa: ${movedChests}`);
+    if (editedChests) lines.push(`📦 Casse con oggetti riorganizzati: ${editedChests}`);
+    if (state.backpack && state.backpack.touched) lines.push('🎒 Zaino del giocatore modificato');
+    if (state.world && state.world.touched) lines.push(`☀️ Giorno/Ora/Meteo/Fortuna aggiornati (${SEASON_LABELS[state.saveInfo.season] || state.saveInfo.season} ${state.saveInfo.day}, Anno ${state.saveInfo.year})`);
+    if (state.character && state.character.touched) lines.push(`👤 Contadino aggiornato (${state.character.money.toLocaleString('it-IT')}g · Abilità/Maestria/Portafoglio/Aspetto/Equip.)`);
+    if (state.worldLife && state.worldLife.touched) lines.push('❤️ Relazioni abitanti / Animali / Pet / Edifici aggiornati');
+    if (state.progress && state.progress.touched) lines.push('🏛️ Centro Civico / Joja / Ricette / Mostri / Missioni / Eventi aggiornati');
+    if (!lines.length && state.dirtyCount > 0) lines.push(`✏️ ${state.dirtyCount} modifiche applicate`);
+    ul.innerHTML = lines.map(l => `<li>${l}</li>`).join('');
+    box.classList.toggle('hidden', !lines.length);
+  }
+
+  // Event listeners Fase 2, 3, 4
+  $('worldLifeBtn').addEventListener('click', () => openWorldLifeModal('villagers'));
+  $('worldLifeCloseTop').addEventListener('click', () => { $('worldLifeModal').classList.add('hidden'); setMobileNavActive('map'); });
+  $('worldLifeCancelBtn').addEventListener('click', () => { $('worldLifeModal').classList.add('hidden'); setMobileNavActive('map'); });
+  $('worldLifeModal').addEventListener('click', e => { if (e.target === $('worldLifeModal')) { $('worldLifeModal').classList.add('hidden'); setMobileNavActive('map'); } });
+  document.querySelectorAll('[data-life-tab]').forEach(b => b.addEventListener('click', () => switchLifeTab(b.dataset.lifeTab)));
+  $('lifeVillagerSearch').addEventListener('input', renderWorldLifeModal);
+  $('lifeMaxHeartsBtn').addEventListener('click', () => {
+    if (!state.worldLife) return;
+    state.worldLife.villagers.forEach(v => { if (v.points < 2500) v.points = 2500; });
+    state.worldLife.touched = true;
+    renderWorldLifeModal();
+  });
+  $('lifeResetGiftsBtn').addEventListener('click', () => {
+    if (!state.worldLife) return;
+    state.worldLife.villagers.forEach(v => { v.giftsWeek = 0; v.giftsToday = 0; v.talked = false; });
+    state.worldLife.touched = true;
+    renderWorldLifeModal();
+    showBanner('Regali giornalieri e settimanali azzerati per tutti gli abitanti!', 'success');
+  });
+  $('lifeMaxAnimalsBtn').addEventListener('click', () => {
+    if (!state.worldLife) return;
+    state.worldLife.animals.forEach(a => { a.friendship = 1000; a.happiness = 255; a.wasPet = true; });
+    state.worldLife.touched = true;
+    renderWorldLifeModal();
+  });
+  $('lifeCrackerAllBtn').addEventListener('click', () => {
+    if (!state.worldLife) return;
+    state.worldLife.animals.forEach(a => { a.cracker = true; });
+    state.worldLife.touched = true;
+    renderWorldLifeModal();
+  });
+  $('lifeMaxPetsBtn').addEventListener('click', () => {
+    if (!state.worldLife) return;
+    state.worldLife.pets.forEach(p => { p.friendship = 1000; });
+    state.worldLife.fillBowls = true;
+    state.worldLife.touched = true;
+    renderWorldLifeModal();
+    showBanner('Amicizia Pet al massimo e ciotole riempite!', 'success');
+  });
+  $('lifeFinishBuildBtn').addEventListener('click', () => {
+    if (!state.worldLife) return;
+    state.worldLife.buildings.forEach(b => { b.daysConst = 0; b.daysUpg = 0; });
+    state.worldLife.touched = true;
+    renderWorldLifeModal();
+    showBanner('Tutte le costruzioni e gli upgrade edifici completati a 0 giorni!', 'success');
+  });
+  $('lifeRepairGreenhouseBtn').addEventListener('click', () => {
+    if (!state.worldLife) return;
+    state.worldLife.greenhouseRepaired = true;
+    state.worldLife.touched = true;
+    renderWorldLifeModal();
+  });
+  $('lifeHouseUpgradeSelect').addEventListener('change', e => {
+    if (!state.worldLife) return;
+    state.worldLife.houseUpgradeLevel = parseInt(e.target.value, 10) || 0;
+    state.saveInfo.houseUpgradeLevel = state.worldLife.houseUpgradeLevel;
+    state.worldLife.touched = true;
+  });
+  $('worldLifeApplyBtn').addEventListener('click', () => {
+    if (state.worldLife) {
+      state.worldLife.touched = true;
+      // Aggiorna posizioni edifici visuali sulla mappa Farm
+      const farm = state.locations.get('Farm');
+      if (farm && farm.buildings) {
+        state.worldLife.buildings.forEach((b, idx) => {
+          if (farm.buildings[idx]) {
+            farm.buildings[idx].x = b.tileX;
+            farm.buildings[idx].y = b.tileY;
+            if (farm.buildings[idx].buildingType === 'Greenhouse' && state.worldLife.greenhouseRepaired) farm.buildings[idx].repaired = true;
+            if (farm.buildings[idx].buildingType === 'Farmhouse') farm.buildings[idx].upgradeLevel = state.worldLife.houseUpgradeLevel;
+          }
+        });
+      }
+      state.dirtyCount += 1;
+      updateStats();
+      draw();
+    }
+    $('worldLifeModal').classList.add('hidden');
+    setMobileNavActive('map');
+    showBanner('Modifiche a Abitanti, Animali, Pet & Edifici applicate! Ricorda di salvare.', 'success');
+  });
+
+  $('progressBtn').addEventListener('click', () => openProgressModal('community'));
+  $('progressModalCloseTop').addEventListener('click', () => { $('progressModal').classList.add('hidden'); setMobileNavActive('map'); });
+  $('progressCancelBtn').addEventListener('click', () => { $('progressModal').classList.add('hidden'); setMobileNavActive('map'); });
+  $('progressModal').addEventListener('click', e => { if (e.target === $('progressModal')) { $('progressModal').classList.add('hidden'); setMobileNavActive('map'); } });
+  document.querySelectorAll('[data-prog-tab]').forEach(b => b.addEventListener('click', () => switchProgTab(b.dataset.progTab)));
+  $('progCompleteAllCcBtn').addEventListener('click', () => {
+    if (!state.progress) return;
+    state.progress.bundles.forEach(b => { b.bools = b.bools.map(() => true); });
+    state.progress.touched = true;
+    renderProgressModal();
+    showBanner('Tutti i pacchetti del Centro Civico segnati come completati!', 'success');
+  });
+  $('progUnlockTheaterBtn').addEventListener('click', () => {
+    if (!state.progress) return;
+    state.progress.jojaFlags.ccMovieTheater = true;
+    state.progress.touched = true;
+    renderProgressModal();
+  });
+  $('progRecipeSearch').addEventListener('input', renderProgressModal);
+  $('progMarkCookedBtn').addEventListener('click', () => {
+    if (!state.progress) return;
+    state.progress.cooking.forEach(r => { if (r.count < 1) r.count = 1; });
+    state.progress.touched = true;
+    renderProgressModal();
+  });
+  $('progMarkCraftedBtn').addEventListener('click', () => {
+    if (!state.progress) return;
+    state.progress.crafting.forEach(r => { if (r.count < 1) r.count = 1; });
+    state.progress.touched = true;
+    renderProgressModal();
+  });
+  $('progAddAllCookingBtn').addEventListener('click', () => {
+    if (!state.progress) return;
+    const have = new Set(state.progress.cooking.map(r => r.name));
+    for (const k of OFFICIAL_COOKING_RECIPES_16) if (!have.has(k)) state.progress.cooking.push({ name: k, count: 0 });
+    state.progress.touched = true;
+    renderProgressModal();
+    showBanner('Tutte le 81 ricette di Cucina 1.6 sbloccate!', 'success');
+  });
+  $('progAddAllCraftingBtn').addEventListener('click', () => {
+    if (!state.progress) return;
+    const have = new Set(state.progress.crafting.map(r => r.name));
+    for (const k of OFFICIAL_CRAFTING_RECIPES_16) if (!have.has(k)) state.progress.crafting.push({ name: k, count: 0 });
+    state.progress.touched = true;
+    renderProgressModal();
+    showBanner('Tutti i 150 schemi di Crafting 1.6 sbloccati!', 'success');
+  });
+  $('progCompleteMonstersBtn').addEventListener('click', () => {
+    if (!state.progress) return;
+    for (const g of MONSTER_GOALS_16) {
+      const cur = g.keys.reduce((s, k) => s + (state.progress.monsters.get(k) || 0), 0);
+      if (cur < g.goal) state.progress.monsters.set(g.keys[0], (state.progress.monsters.get(g.keys[0]) || 0) + (g.goal - cur));
+    }
+    state.progress.touched = true;
+    renderProgressModal();
+    showBanner('Tutti gli obiettivi della Gilda degli Avventurieri completati!', 'success');
+  });
+  $('progAddEventBtn').addEventListener('click', () => {
+    const v = ($('progAddEventInput').value || '').trim();
+    if (!v || !state.progress) return;
+    if (!state.progress.eventsSeen.includes(v)) state.progress.eventsSeen.push(v);
+    state.progress.touched = true;
+    $('progAddEventInput').value = '';
+    renderProgressModal();
+  });
+  $('progAddMailBtn').addEventListener('click', () => {
+    const v = ($('progAddMailInput').value || '').trim();
+    if (!v || !state.progress) return;
+    if (!state.progress.mailReceived.includes(v)) state.progress.mailReceived.push(v);
+    if (!state.progress.mailAdded) state.progress.mailAdded = [];
+    state.progress.mailAdded.push(v);
+    state.progress.touched = true;
+    $('progAddMailInput').value = '';
+    renderProgressModal();
+  });
+  $('progEventFilterInput').addEventListener('input', renderProgressModal);
+  $('progressApplyBtn').addEventListener('click', () => {
+    if (state.progress) {
+      state.progress.touched = true;
+      state.dirtyCount += 1;
+      updateStats();
+    }
+    $('progressModal').classList.add('hidden');
+    setMobileNavActive('map');
+    showBanner('Progressi, Centro Civico, Ricette & Missioni applicati! Ricorda di salvare.', 'success');
+  });
 
   /* =========================================================
      MOBILE / APK TOUCH-FIRST UI CONTROLLER
@@ -11555,6 +13198,14 @@
     $('mmCharacterBtn').addEventListener('click', () => {
       $('mobileMoreModal').classList.add('hidden');
       openCharacterModal('profile');
+    });
+    $('mmWorldLifeBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      openWorldLifeModal('villagers');
+    });
+    $('mmProgressBtn').addEventListener('click', () => {
+      $('mobileMoreModal').classList.add('hidden');
+      openProgressModal('community');
     });
     $('mmMapCleanBtn').addEventListener('click', () => {
       $('mobileMoreModal').classList.add('hidden');
