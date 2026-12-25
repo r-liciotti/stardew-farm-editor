@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.5.1)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v2.6.0)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1796,7 +1796,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1 id="brandTitle">Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.5.1</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v2.6.0</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -2278,7 +2278,7 @@
 
     <div class="row-between muted" style="font-size:14px; padding-top:4px">
       <span>Stardew Farm Editor</span>
-      <span class="mono">v2.5.1</span>
+      <span class="mono">v2.6.0</span>
     </div>
   </div>
 </div>
@@ -2445,6 +2445,7 @@
         <span class="section-title">Aggiungi nello zaino</span>
         <div class="bp-tabs" role="tablist" aria-label="Categorie catalogo">
           <button type="button" class="bp-tab" data-bp-cat="tools" aria-pressed="true">Strumenti</button>
+          <button type="button" class="bp-tab" data-bp-cat="chests" aria-pressed="false">Casse</button>
           <button type="button" class="bp-tab" data-bp-cat="resources" aria-pressed="false">Risorse</button>
           <button type="button" class="bp-tab" data-bp-cat="farm" aria-pressed="false">Fattoria</button>
           <button type="button" class="bp-tab" data-bp-cat="seeds" aria-pressed="false">Semi</button>
@@ -2507,7 +2508,18 @@
         <h3 id="chestModalTitle">Organizza Casse &amp; Sposta Oggetti</h3>
         <span id="chestModalBadge" class="pill-badge mono">0 casse</span>
       </div>
-      <button id="chestModalCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+      <div class="row-wrap" style="gap:6px">
+        <button id="chestNewOnMapToggleBtn" type="button" class="btn btn-primary" style="padding:3px 10px; min-height:32px" title="Posiziona una nuova cassa direttamente sulla mappa">➕ Nuova cassa</button>
+        <button id="chestModalCloseTop" type="button" class="btn" style="padding:2px 9px; min-height:30px">✕</button>
+      </div>
+    </div>
+
+    <div id="chestNewPickerBar" class="hidden note-box stack" style="gap:8px; padding:10px 12px">
+      <div class="row-between" style="gap:6px">
+        <strong style="font-size:15px">Scegli quale cassa posizionare sulla mappa:</strong>
+        <button id="chestNewPickerCloseBtn" type="button" class="btn" style="padding:2px 8px; min-height:26px; font-size:13px">Chiudi</button>
+      </div>
+      <div id="chestNewPickerBtns" class="row-wrap" style="gap:6px"></div>
     </div>
 
     <div id="chestEmptyState" class="hidden note-box" style="text-align:center; padding:18px">
@@ -2780,7 +2792,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v2.5.1';
+  const APP_VERSION = 'v2.6.0';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -4270,6 +4282,10 @@
         applyChestPosition(op.chestId, op.beforeX, op.beforeY, false);
         continue;
       }
+      if (op.kind === 'addChest') {
+        removeAddedChestFromMap(op.chestId);
+        continue;
+      }
       state.touchedLocations.add(op.loc);
       const loc = state.locations.get(op.loc);
       if (loc) applyOpImmediate(loc, op.x, op.y, op.before);
@@ -4289,6 +4305,10 @@
     for (const op of batch) {
       if (op.kind === 'moveChest') {
         applyChestPosition(op.chestId, op.afterX, op.afterY, false);
+        continue;
+      }
+      if (op.kind === 'addChest') {
+        restoreAddedChestOnMap(op.chest);
         continue;
       }
       state.touchedLocations.add(op.loc);
@@ -4858,10 +4878,38 @@
       }
     }
 
-    // 8. Anteprima Spostamento Cassa / Area / Hover
+    // 8. Anteprima Spostamento / Nuova Cassa / Area / Hover
     const activeMoveChestId = (state.movingChest && state.movingChest.chestId)
       || (state.pointer.down && state.pointer.mode === 'dragChest' ? state.pointer.dragChestId : null);
-    if (activeMoveChestId && state.hoverTile) {
+    if (state.placingNewChest && state.hoverTile) {
+      const pnc = state.placingNewChest;
+      const hx = state.hoverTile.x;
+      const hy = state.hoverTile.y;
+      if (hx >= 0 && hy >= 0 && hx < loc.width && hy < loc.height) {
+        const check = canPlaceChestAt(loc, hx, hy, null);
+        const px = ox + hx * ts;
+        const py = oy + hy * ts;
+        ctx.fillStyle = check.ok ? 'rgba(34, 197, 94, 0.28)' : 'rgba(220, 38, 38, 0.34)';
+        ctx.strokeStyle = check.ok ? '#16a34a' : '#dc2626';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(px, py, ts, ts);
+        ctx.strokeRect(px + 1, py + 1, ts - 2, ts - 2);
+        ctx.save();
+        ctx.globalAlpha = 0.78;
+        drawObjectSprite({ kind: 'chest', label: pnc.label, spriteSheet: 'craftables', spriteIndex: pnc.spriteIndex }, px, py, ts);
+        ctx.restore();
+        if (!check.ok) {
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(px + 5, py + 5);
+          ctx.lineTo(px + ts - 5, py + ts - 5);
+          ctx.moveTo(px + ts - 5, py + 5);
+          ctx.lineTo(px + 5, py + ts - 5);
+          ctx.stroke();
+        }
+      }
+    } else if (activeMoveChestId && state.hoverTile) {
       const mc = state.chestMap.get(activeMoveChestId);
       const hx = state.hoverTile.x;
       const hy = state.hoverTile.y;
@@ -4924,6 +4972,16 @@
     const loc = currentLoc();
     const activeMoveChestId = (state.movingChest && state.movingChest.chestId)
       || (state.pointer.down && state.pointer.mode === 'dragChest' ? state.pointer.dragChestId : null);
+    if (state.placingNewChest) {
+      const pnc = state.placingNewChest;
+      if (tile && tile.x >= 0 && tile.y >= 0 && tile.x < loc.width && tile.y < loc.height) {
+        const check = canPlaceChestAt(loc, tile.x, tile.y, null);
+        pill.textContent = check.ok
+          ? `(${tile.x}, ${tile.y}) · Casella libera! Tocca per posizionare ${pnc.label}`
+          : `(${tile.x}, ${tile.y}) · Bloccata: ${check.reason}`;
+        return;
+      }
+    }
     if (activeMoveChestId) {
       const mc = state.chestMap.get(activeMoveChestId);
       if (mc && tile && tile.x >= 0 && tile.y >= 0 && tile.x < loc.width && tile.y < loc.height) {
@@ -5027,7 +5085,7 @@
       return;
     }
 
-    const tile = (state.tool === 'inspect' && !state.movingChest) ? resolveInspectTile(sx, sy) : screenToTile(sx, sy);
+    const tile = (state.tool === 'inspect' && !state.movingChest && !state.placingNewChest) ? resolveInspectTile(sx, sy) : screenToTile(sx, sy);
     const isPan = e.button === 1 || e.button === 2 || state.tool === 'pan';
 
     state.pointer.down = true;
@@ -5041,6 +5099,15 @@
 
     if (isPan) {
       state.pointer.mode = 'pan';
+      return;
+    }
+    if (state.placingNewChest) {
+      const loc = currentLoc();
+      const placed = placeNewChestOnMap(loc, tile.x, tile.y, state.placingNewChest);
+      if (placed) cancelMoveChestMode(false);
+      state.pointer.down = false;
+      state.pointer.mode = null;
+      draw();
       return;
     }
     if (state.movingChest) {
@@ -6035,10 +6102,10 @@
   // Keyboard shortcuts
   window.addEventListener('keydown', e => {
     if (e.target && ['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
-    if (e.key === 'Escape' && state.movingChest) {
+    if (e.key === 'Escape' && (state.movingChest || state.placingNewChest)) {
       e.preventDefault();
       cancelMoveChestMode();
-      showBanner('Spostamento cassa annullato.', 'info');
+      showBanner('Operazione cassa annullata.', 'info');
       return;
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
@@ -6289,6 +6356,16 @@
   const QUALITY_LABELS = { 0: 'Normale', 1: 'Argento', 2: 'Oro', 4: 'Iridio' };
 
   const STATIC_OBJECT_CATALOG = [
+    // CASSE & CONTENITORI (tab Casse + Tutti)
+    { cat: 'chests', itemId: '130',           label: 'Cassa (36 slot)',                  xmlName: 'Chest',             category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 130 },
+    { cat: 'chests', itemId: 'BigChest',      label: 'Cassa grande (1.6 · 70 slot)',     xmlName: 'Big Chest',         category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 304 },
+    { cat: 'chests', itemId: '232',           label: 'Cassa di pietra (36 slot)',        xmlName: 'Stone Chest',       category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 232 },
+    { cat: 'chests', itemId: 'BigStoneChest', label: 'Cassa grande di pietra (70 slot)', xmlName: 'Big Stone Chest',   category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 328 },
+    { cat: 'chests', itemId: '256',           label: 'Cassa Junimo',                     xmlName: 'Junimo Chest',      category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 256 },
+    { cat: 'chests', itemId: '216',           label: 'Mini-frigorifero',                 xmlName: 'Mini-Fridge',       category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 216 },
+    { cat: 'chests', itemId: '248',           label: 'Mini-cassa spedizioni',            xmlName: 'Mini-Shipping Bin', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 248 },
+    { cat: 'chests', itemId: '208',           label: 'Banco da lavoro',                  xmlName: 'Workbench',         category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 208 },
+
     // RISORSE & LINGOTTI
     { cat: 'resources', itemId: '388', label: 'Legno', xmlName: 'Wood', category: -16, type: 'Basic', price: 2, spriteSheet: 'objects', spriteIndex: 388 },
     { cat: 'resources', itemId: '709', label: 'Legno duro', xmlName: 'Hardwood', category: -16, type: 'Basic', price: 15, spriteSheet: 'objects', spriteIndex: 709 },
@@ -6353,6 +6430,17 @@
     { cat: 'farm', itemId: '231', label: 'Pannello solare', xmlName: 'Solar Panel', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 231 },
     { cat: 'farm', itemId: 'Dehydrator', label: 'Essiccatore (1.6)', xmlName: 'Dehydrator', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 286, icon: '🍄' },
     { cat: 'farm', itemId: 'FishSmoker', label: 'Affumicatoio pesci (1.6)', xmlName: 'Fish Smoker', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 296, icon: '🐟' },
+    { cat: 'farm', itemId: '165', label: 'Auto-raccoglitore', xmlName: 'Auto-Grabber', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 165 },
+    { cat: 'farm', itemId: '272', label: 'Auto-carezzatore', xmlName: 'Auto-Petter', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 272 },
+    { cat: 'farm', itemId: '114', label: 'Fornace a carbone', xmlName: 'Charcoal Kiln', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 114 },
+    { cat: 'farm', itemId: '20',  label: 'Macchina riciclo', xmlName: 'Recycling Machine', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 20 },
+    { cat: 'farm', itemId: '238', label: 'Mini-obelisco', xmlName: 'Mini-Obelisk', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 238 },
+    { cat: 'farm', itemId: 'MushroomLog', label: 'Tronco di funghi (1.6)', xmlName: 'Mushroom Log', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 283 },
+    { cat: 'farm', itemId: 'BaitMaker', label: 'Fabbrica esche (1.6)', xmlName: 'Bait Maker', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 285 },
+    { cat: 'farm', itemId: 'DeluxeWormBin', label: 'Cestino vermi deluxe (1.6)', xmlName: 'Deluxe Worm Bin', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 298 },
+    { cat: 'farm', itemId: 'Anvil', label: 'Incudine (1.6)', xmlName: 'Anvil', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 293 },
+    { cat: 'farm', itemId: 'MiniForge', label: 'Mini-forgia (1.6)', xmlName: 'Mini-Forge', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 294 },
+    { cat: 'farm', itemId: 'TextSign', label: 'Cartello testo (1.6)', xmlName: 'Text Sign', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 281 },
     { cat: 'farm', itemId: '71',  label: 'Scala (Staircase)', xmlName: 'Staircase', category: -9, type: 'Crafting', price: 0, bigCraftable: true, spriteSheet: 'craftables', spriteIndex: 71 },
 
     // FERTILIZZANTI (in tab Semi)
@@ -7989,9 +8077,154 @@
     }
   }
 
+  function createNewChestXmlEntry(doc, chest) {
+    const itemEl = doc.createElement('item');
+    const keyEl = doc.createElement('key');
+    const vecEl = doc.createElement('Vector2');
+    const kx = doc.createElement('X'); kx.textContent = String(chest.x);
+    const ky = doc.createElement('Y'); ky.textContent = String(chest.y);
+    vecEl.appendChild(kx);
+    vecEl.appendChild(ky);
+    keyEl.appendChild(vecEl);
+
+    const valEl = doc.createElement('value');
+    const objEl = doc.createElement('Object');
+    objEl.setAttributeNS(XSI_NS, 'xsi:type', 'Chest');
+
+    const spriteIdx = chest.spriteIndex ?? (chest.isBig ? (chest.isStone ? 328 : 304) : (chest.isStone ? 232 : 130));
+    const itemId = chest.xmlItemId || (chest.isBig ? (chest.isStone ? 'BigStoneChest' : 'BigChest') : (chest.isStone ? '232' : '130'));
+    const xmlName = chest.xmlName || (chest.isBig ? (chest.isStone ? 'Big Stone Chest' : 'Big Chest') : (chest.isStone ? 'Stone Chest' : 'Chest'));
+
+    setOrCreateChildText(doc, objEl, 'isLostItem', 'false');
+    setOrCreateChildText(doc, objEl, 'category', '-9');
+    setOrCreateChildText(doc, objEl, 'hasBeenInInventory', 'false');
+    setOrCreateChildText(doc, objEl, 'name', xmlName);
+    setOrCreateChildText(doc, objEl, 'parentSheetIndex', String(spriteIdx));
+    setOrCreateChildText(doc, objEl, 'itemId', itemId);
+    setOrCreateChildText(doc, objEl, 'specialItem', 'false');
+    setOrCreateChildText(doc, objEl, 'isRecipe', 'false');
+    setOrCreateChildText(doc, objEl, 'quality', '0');
+    setOrCreateChildText(doc, objEl, 'stack', '1');
+    setOrCreateChildText(doc, objEl, 'SpecialVariable', '0');
+
+    const tileLoc = doc.createElement('tileLocation');
+    setOrCreateChildText(doc, tileLoc, 'X', String(chest.x));
+    setOrCreateChildText(doc, tileLoc, 'Y', String(chest.y));
+    objEl.appendChild(tileLoc);
+
+    setOrCreateChildText(doc, objEl, 'owner', '0');
+    setOrCreateChildText(doc, objEl, 'type', 'Crafting');
+    setOrCreateChildText(doc, objEl, 'canBeSetDown', 'true');
+    setOrCreateChildText(doc, objEl, 'canBeGrabbed', 'true');
+    setOrCreateChildText(doc, objEl, 'isSpawnedObject', 'false');
+    setOrCreateChildText(doc, objEl, 'questItem', 'false');
+    setOrCreateChildText(doc, objEl, 'isOn', 'true');
+    setOrCreateChildText(doc, objEl, 'fragility', '0');
+    setOrCreateChildText(doc, objEl, 'price', '0');
+    setOrCreateChildText(doc, objEl, 'edibility', '-300');
+    setOrCreateChildText(doc, objEl, 'bigCraftable', 'true');
+    setOrCreateChildText(doc, objEl, 'setOutdoors', 'true');
+    setOrCreateChildText(doc, objEl, 'setIndoors', 'true');
+    setOrCreateChildText(doc, objEl, 'readyForHarvest', 'false');
+    setOrCreateChildText(doc, objEl, 'showNextIndex', 'false');
+    setOrCreateChildText(doc, objEl, 'flipped', 'false');
+    setOrCreateChildText(doc, objEl, 'isLamp', 'false');
+    setOrCreateChildText(doc, objEl, 'minutesUntilReady', '0');
+
+    const px = chest.x * 64;
+    const py = chest.y * 64;
+    const bb = doc.createElement('boundingBox');
+    setOrCreateChildText(doc, bb, 'X', String(px));
+    setOrCreateChildText(doc, bb, 'Y', String(py));
+    setOrCreateChildText(doc, bb, 'Width', '64');
+    setOrCreateChildText(doc, bb, 'Height', '64');
+    const bbLoc = doc.createElement('Location');
+    setOrCreateChildText(doc, bbLoc, 'X', String(px));
+    setOrCreateChildText(doc, bbLoc, 'Y', String(py));
+    bb.appendChild(bbLoc);
+    const bbSize = doc.createElement('Size');
+    setOrCreateChildText(doc, bbSize, 'X', '64');
+    setOrCreateChildText(doc, bbSize, 'Y', '64');
+    bb.appendChild(bbSize);
+    objEl.appendChild(bb);
+
+    const sc = doc.createElement('scale');
+    setOrCreateChildText(doc, sc, 'X', '0');
+    setOrCreateChildText(doc, sc, 'Y', '0');
+    objEl.appendChild(sc);
+
+    setOrCreateChildText(doc, objEl, 'uses', '0');
+    setOrCreateChildText(doc, objEl, 'destroyOvernight', 'false');
+    setOrCreateChildText(doc, objEl, 'currentLidFrame', String(spriteIdx + 1));
+    const lfc = doc.createElement('lidFrameCount');
+    setOrCreateChildText(doc, lfc, 'int', '5');
+    objEl.appendChild(lfc);
+    setOrCreateChildText(doc, objEl, 'frameCounter', '-1');
+    objEl.appendChild(doc.createElement('items'));
+    const swi = doc.createElement('separateWalletItems');
+    swi.appendChild(doc.createElement('SerializableDictionaryOfInt64Inventory'));
+    objEl.appendChild(swi);
+
+    const tint = doc.createElement('tint');
+    setOrCreateChildText(doc, tint, 'B', '255');
+    setOrCreateChildText(doc, tint, 'G', '255');
+    setOrCreateChildText(doc, tint, 'R', '255');
+    setOrCreateChildText(doc, tint, 'A', '255');
+    setOrCreateChildText(doc, tint, 'PackedValue', '4294967295');
+    objEl.appendChild(tint);
+
+    const pcc = doc.createElement('playerChoiceColor');
+    setOrCreateChildText(doc, pcc, 'B', '0');
+    setOrCreateChildText(doc, pcc, 'G', '0');
+    setOrCreateChildText(doc, pcc, 'R', '0');
+    setOrCreateChildText(doc, pcc, 'A', '255');
+    setOrCreateChildText(doc, pcc, 'PackedValue', '4278190080');
+    objEl.appendChild(pcc);
+
+    setOrCreateChildText(doc, objEl, 'playerChest', 'true');
+    setOrCreateChildText(doc, objEl, 'fridge', 'false');
+    setOrCreateChildText(doc, objEl, 'giftbox', 'false');
+    setOrCreateChildText(doc, objEl, 'giftboxIndex', '0');
+    const gbs = doc.createElement('giftboxIsStarterGift');
+    setOrCreateChildText(doc, gbs, 'boolean', 'false');
+    objEl.appendChild(gbs);
+    setOrCreateChildText(doc, objEl, 'spriteIndexOverride', '-1');
+    setOrCreateChildText(doc, objEl, 'dropContents', 'false');
+    setOrCreateChildText(doc, objEl, 'synchronized', 'false');
+    setOrCreateChildText(doc, objEl, 'specialChestType', chest.isBig ? 'BigChest' : 'None');
+    const gid = doc.createElement('globalInventoryId');
+    const gidStr = doc.createElement('string');
+    gidStr.setAttributeNS(XSI_NS, 'xsi:nil', 'true');
+    gid.appendChild(gidStr);
+    objEl.appendChild(gid);
+
+    valEl.appendChild(objEl);
+    itemEl.appendChild(keyEl);
+    itemEl.appendChild(valEl);
+    return { itemEl, objEl, vecEl };
+  }
+
   function syncChestsToXml(doc) {
     if (!state.chests || !state.chests.length) return;
     for (const chest of state.chests) {
+      if (chest.isNew && !chest.node) {
+        const loc = state.locations.get(chest.locName);
+        if (loc && loc.node) {
+          let objectsEl = getDirectChild(loc.node, 'objects');
+          if (!objectsEl) {
+            objectsEl = doc.createElement('objects');
+            loc.node.appendChild(objectsEl);
+          }
+          const created = createNewChestXmlEntry(doc, chest);
+          objectsEl.appendChild(created.itemEl);
+          chest.itemNode = created.itemEl;
+          chest.node = created.objEl;
+          chest.keyVecNode = created.vecEl;
+          chest.isNew = false;
+          chest.posTouched = false;
+        }
+      }
+
       if (chest.posTouched && !chest.isFridge && chest.node && chest.keyVecNode) {
         setOrCreateChildText(doc, chest.keyVecNode, 'X', String(chest.x));
         setOrCreateChildText(doc, chest.keyVecNode, 'Y', String(chest.y));
@@ -8002,6 +8235,18 @@
         }
         setOrCreateChildText(doc, tileLoc, 'X', String(chest.x));
         setOrCreateChildText(doc, tileLoc, 'Y', String(chest.y));
+        const bb = getDirectChild(chest.node, 'boundingBox');
+        if (bb) {
+          const px = String(chest.x * 64);
+          const py = String(chest.y * 64);
+          setOrCreateChildText(doc, bb, 'X', px);
+          setOrCreateChildText(doc, bb, 'Y', py);
+          const bbLoc = getDirectChild(bb, 'Location');
+          if (bbLoc) {
+            setOrCreateChildText(doc, bbLoc, 'X', px);
+            setOrCreateChildText(doc, bbLoc, 'Y', py);
+          }
+        }
         chest.posTouched = false;
       }
 
@@ -8641,8 +8886,151 @@
     showBanner(`Modalità sposta cassa: clicca una casella libera per spostare "${chest.label}" (Esc o clic sulla cassa stessa per annullare).`, 'info');
   }
 
+  const NEW_CHEST_PRESETS = [
+    { key: 'chest',          label: 'Cassa (36 slot)',         xmlName: 'Chest',           itemId: '130',           spriteIndex: 130, capacity: 36, isBig: false, isStone: false },
+    { key: 'big_chest',      label: 'Cassa grande (70 slot)',  xmlName: 'Big Chest',       itemId: 'BigChest',      spriteIndex: 304, capacity: 70, isBig: true,  isStone: false },
+    { key: 'stone_chest',    label: 'Cassa pietra (36 slot)',  xmlName: 'Stone Chest',     itemId: '232',           spriteIndex: 232, capacity: 36, isBig: false, isStone: true },
+    { key: 'big_stone_chest',label: 'Cassa g. pietra (70)',    xmlName: 'Big Stone Chest', itemId: 'BigStoneChest', spriteIndex: 328, capacity: 70, isBig: true,  isStone: true },
+  ];
+
+  function startPlaceNewChestMode(preset) {
+    if (!preset) return;
+    const loc = currentLoc();
+    if (!loc) return;
+    $('chestNewPickerBar').classList.add('hidden');
+    $('chestModal').classList.add('hidden');
+    closeMobileSheets();
+    state.movingChest = null;
+    state.placingNewChest = { ...preset };
+    canvas.style.cursor = 'crosshair';
+    const mBar = $('mobileMoveChestBar');
+    if (mBar) {
+      $('mobileMoveChestText').textContent = `➕ Tocca una casella libera per posizionare "${preset.label}"`;
+      mBar.classList.remove('hidden');
+    }
+    draw();
+    showBanner(`Tocca una casella libera sulla mappa per posizionare una nuova "${preset.label}" (Esc per annullare).`, 'info');
+  }
+
+  function placeNewChestOnMap(loc, x, y, preset) {
+    if (!loc || !preset) return false;
+    const check = canPlaceChestAt(loc, x, y, null);
+    if (!check.ok) {
+      showBanner(`Impossibile posizionare "${preset.label}" lì: ${check.reason}.`, 'error');
+      return false;
+    }
+    const maxNum = state.chests.reduce((m, c) => Math.max(m, c.num || 0), 0);
+    const chestId = `${loc.name}:${x},${y}:new_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const chest = {
+      id: chestId,
+      num: maxNum + 1,
+      locName: loc.name,
+      locLabel: LOCATION_LABELS[loc.name] || loc.name,
+      x,
+      y,
+      label: preset.isBig ? (preset.isStone ? 'Cassa grande di pietra' : 'Cassa grande') : (preset.isStone ? 'Cassa di pietra' : 'Cassa'),
+      xmlName: preset.xmlName,
+      xmlItemId: preset.itemId,
+      spriteIndex: preset.spriteIndex,
+      capacity: preset.capacity,
+      slots: new Array(preset.capacity).fill(null),
+      colorCss: '',
+      isBig: !!preset.isBig,
+      isStone: !!preset.isStone,
+      isFridge: false,
+      isJunimo: false,
+      readOnly: false,
+      readOnlyReason: '',
+      node: null,
+      keyVecNode: null,
+      itemNode: null,
+      isNew: true,
+      posTouched: false,
+      touched: true,
+    };
+
+    const destKey = makeTileKey(x, y);
+    const destObs = loc.obstaclesMap.get(destKey);
+    const chestObs = {
+      kind: 'chest',
+      label: chest.label,
+      spriteSheet: 'craftables',
+      spriteIndex: preset.spriteIndex,
+      chestId: chest.id,
+    };
+    if (destObs && destObs.kind === 'floor') chestObs.underFloor = destObs;
+    loc.obstaclesMap.set(destKey, chestObs);
+
+    state.chests.push(chest);
+    state.chestMap.set(chest.id, chest);
+    state.chestUI.primaryChestId = chest.id;
+    state.selectedTile = { x, y };
+
+    state.undoStack.push([{ kind: 'addChest', chestId: chest.id, chest }]);
+    if (state.undoStack.length > 100) state.undoStack.shift();
+    state.redoStack = [];
+    state.dirtyCount += 1;
+    updateUndoRedo();
+    updateStats();
+    renderChestsBadge();
+    renderInspector();
+    draw();
+    showBanner(`Nuova #${chest.num} ${chest.label} (${chest.capacity} slot) posizionata in (${x}, ${y})! Toccala per aprirla o riempirla con "Cosa vuoi mettere qui?".`, 'success');
+    return true;
+  }
+
+  function removeAddedChestFromMap(chestId) {
+    const chest = state.chestMap.get(chestId);
+    if (!chest) return;
+    const loc = state.locations.get(chest.locName);
+    if (loc) {
+      const key = makeTileKey(chest.x, chest.y);
+      const obs = loc.obstaclesMap.get(key);
+      if (obs && obs.chestId === chestId) {
+        if (obs.underFloor) loc.obstaclesMap.set(key, obs.underFloor);
+        else loc.obstaclesMap.delete(key);
+      }
+    }
+    if (chest.itemNode && chest.itemNode.parentNode) {
+      chest.itemNode.parentNode.removeChild(chest.itemNode);
+      chest.itemNode = null;
+      chest.node = null;
+      chest.keyVecNode = null;
+      chest.isNew = true;
+    }
+    state.chestMap.delete(chestId);
+    state.chests = state.chests.filter(c => c.id !== chestId);
+    if (state.chestUI.primaryChestId === chestId) {
+      state.chestUI.primaryChestId = state.chests.length ? state.chests[0].id : null;
+    }
+    renderChestsBadge();
+  }
+
+  function restoreAddedChestOnMap(chest) {
+    if (!chest || state.chestMap.has(chest.id)) return;
+    const loc = state.locations.get(chest.locName);
+    if (loc) {
+      const key = makeTileKey(chest.x, chest.y);
+      const destObs = loc.obstaclesMap.get(key);
+      const chestObs = {
+        kind: 'chest',
+        label: chest.label,
+        spriteSheet: 'craftables',
+        spriteIndex: chest.spriteIndex ?? (chest.isBig ? (chest.isStone ? 328 : 304) : (chest.isStone ? 232 : 130)),
+        chestId: chest.id,
+      };
+      if (destObs && destObs.kind === 'floor') chestObs.underFloor = destObs;
+      loc.obstaclesMap.set(key, chestObs);
+    }
+    chest.isNew = !chest.node;
+    state.chests.push(chest);
+    state.chestMap.set(chest.id, chest);
+    renderChestsBadge();
+  }
+
   function cancelMoveChestMode(redraw = true) {
     state.movingChest = null;
+    state.placingNewChest = null;
     canvas.style.cursor = '';
     const mBar = $('mobileMoveChestBar');
     if (mBar) mBar.classList.add('hidden');
@@ -9316,6 +9704,30 @@
   $('chestSecondarySortBtn').addEventListener('click', () => sortAndStackContainer(state.chestUI.secondaryTarget));
   $('chestDepositMatchingBtn').addEventListener('click', () => depositMatchingInto(state.chestUI.secondaryTarget, state.chestUI.primaryChestId));
   $('chestMoveOnMapBtn').addEventListener('click', () => startMoveChestMode(state.chestUI.primaryChestId));
+  $('chestNewOnMapToggleBtn').addEventListener('click', () => {
+    const bar = $('chestNewPickerBar');
+    const btns = $('chestNewPickerBtns');
+    if (bar.classList.contains('hidden')) {
+      btns.innerHTML = '';
+      for (const preset of NEW_CHEST_PRESETS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn';
+        b.style.display = 'inline-flex';
+        b.style.alignItems = 'center';
+        b.style.gap = '6px';
+        b.innerHTML = `${makeSheetSpriteHTML('craftables', preset.spriteIndex, 18)}<span>${preset.label}</span>`;
+        b.addEventListener('click', () => startPlaceNewChestMode(preset));
+        btns.appendChild(b);
+      }
+      bar.classList.remove('hidden');
+    } else {
+      bar.classList.add('hidden');
+    }
+  });
+  $('chestNewPickerCloseBtn').addEventListener('click', () => {
+    $('chestNewPickerBar').classList.add('hidden');
+  });
   $('chestLocateOnMapBtn').addEventListener('click', () => locateChestOnMap(state.chestUI.primaryChestId));
   $('chestUndoMoveBtn').addEventListener('click', undoLastInvAction);
   $('chestTapMoveBtn').addEventListener('click', () => {
@@ -9661,7 +10073,7 @@
       closeMobileSheets();
       return true;
     }
-    if (state.movingChest) {
+    if (state.movingChest || state.placingNewChest) {
       cancelMoveChestMode();
       return true;
     }
