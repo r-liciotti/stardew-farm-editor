@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v3.0.0)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v3.0.1)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1455,6 +1455,44 @@
     .perf-bar { height: 8px; border-radius: 2px; background: var(--study-paper-inset); overflow: hidden; border: 1px solid var(--study-rule); }
     .perf-bar > span { display: block; height: 100%; background: var(--study-good); }
     .review-list { margin: 4px 0 0; padding-left: 18px; font-size: 14px; max-height: 150px; overflow-y: auto; }
+    .quality-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .quality-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 9px;
+      min-height: 32px;
+      border: 2px solid var(--study-rule);
+      border-radius: 3px;
+      background: var(--study-paper-light);
+      color: var(--study-ink);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quality-pill[aria-pressed="true"] {
+      box-shadow: inset 0 0 0 1px currentColor;
+    }
+    .quality-pill.q-0[aria-pressed="true"] { background: #e8d8b7; border-color: #6b4e2e; }
+    .quality-pill.q-1 { color: #475569; }
+    .quality-pill.q-1[aria-pressed="true"] { background: #e2e8f0; border-color: #64748b; color: #1e293b; }
+    .quality-pill.q-2 { color: #a16207; }
+    .quality-pill.q-2[aria-pressed="true"] { background: #fef08a; border-color: #ca8a04; color: #713f12; }
+    .quality-pill.q-4 { color: #7e22ce; }
+    .quality-pill.q-4[aria-pressed="true"] { background: #f3e8ff; border-color: #9333ea; color: #581c87; }
+    [data-theme="dark"] .quality-pill.q-0[aria-pressed="true"] { background: #4b3a28; color: #f6e7c8; }
+    [data-theme="dark"] .quality-pill.q-1 { color: #cbd5e1; }
+    [data-theme="dark"] .quality-pill.q-1[aria-pressed="true"] { background: #334155; color: #f8fafc; }
+    [data-theme="dark"] .quality-pill.q-2 { color: #fde047; }
+    [data-theme="dark"] .quality-pill.q-2[aria-pressed="true"] { background: #523b10; color: #fef08a; }
+    [data-theme="dark"] .quality-pill.q-4 { color: #d8b4fe; }
+    [data-theme="dark"] .quality-pill.q-4[aria-pressed="true"] { background: #3b1758; color: #f3e8ff; }
     .android-manual-pair {
       display: flex;
       flex-wrap: wrap;
@@ -1774,7 +1812,7 @@
       #appVersionBadge { display: none; }
 
       /* Nascondi pulsanti desktop ridondanti: ora stanno nella bottom bar & menu */
-      #androidSavesBtn, #loadBtn, #linkFileBtn, #backpackBtn, #chestsBtn, #worldBtn, #demoBtn, #themeToggleBtn {
+      #androidSavesBtn, #loadBtn, #linkFileBtn, #backpackBtn, #chestsBtn, #characterBtn, #worldLifeBtn, #progressBtn, #worldBtn, #demoBtn, #themeToggleBtn {
         display: none !important;
       }
       .header-actions {
@@ -1911,6 +1949,24 @@
       .android-save-card { padding: 10px; }
       .android-save-card .btn { min-height: 40px; }
       .btn { min-height: 38px; }
+      /* Tab barre a scorrimento orizzontale pulito su schermo stretto */
+      .bp-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 5px;
+        padding-bottom: 2px;
+        max-width: 100%;
+      }
+      .bp-tabs::-webkit-scrollbar { display: none; }
+      .bp-tab { white-space: nowrap; flex-shrink: 0; padding: 6px 10px; min-height: 36px; }
+      .char-grid, .char-wallet-grid, .char-equip-grid { grid-template-columns: 1fr; }
+      .char-prof-grid, .perf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .life-list { max-height: 52dvh; }
+      .quality-pill { min-height: 36px; padding: 5px 10px; font-size: 13px; }
+      .bp-selected-bar, .chest-action-bar { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
@@ -1926,7 +1982,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1 id="brandTitle">Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v3.0.0</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v3.0.1</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -2446,7 +2502,7 @@
 
     <div class="row-between muted" style="font-size:14px; padding-top:4px">
       <span>Stardew Farm Editor</span>
-      <span class="mono">v3.0.0</span>
+      <span class="mono">v3.0.1</span>
     </div>
   </div>
 </div>
@@ -2635,19 +2691,24 @@
           <button type="button" class="bp-tier-pill" data-bp-tier="4" aria-pressed="true"><span class="bp-tier-dot tier-4" style="position:static"></span>Iridio</button>
         </div>
 
-        <div id="bpAddQtyControl" class="bp-qty-inline hidden">
-          <span class="muted" style="font-size:15px">Qtà:</span>
-          <input id="bpAddQtyInput" type="number" min="1" max="9999" value="1" />
-          <button type="button" class="btn" data-bp-add-qty="1" style="padding:2px 6px; min-height:28px">1</button>
-          <button type="button" class="btn" data-bp-add-qty="50" style="padding:2px 6px; min-height:28px">50</button>
-          <button type="button" class="btn" data-bp-add-qty="99" style="padding:2px 6px; min-height:28px">99</button>
-          <button type="button" class="btn" data-bp-add-qty="999" style="padding:2px 6px; min-height:28px">999</button>
-          <select id="bpAddQualitySelect" style="width:auto; padding:3px 6px" title="Qualità oggetto">
-            <option value="0">Normale</option>
-            <option value="1">★ Argento</option>
-            <option value="2">★ Oro</option>
-            <option value="4">★ Iridio</option>
-          </select>
+        <div id="bpAddQtyControl" class="stack hidden" style="gap:6px; width:100%">
+          <div class="bp-qty-inline" style="flex-wrap:wrap">
+            <span class="muted" style="font-size:15px">Qtà:</span>
+            <input id="bpAddQtyInput" type="number" min="1" max="9999" value="1" />
+            <button type="button" class="btn" data-bp-add-qty="1" style="padding:2px 6px; min-height:28px">1</button>
+            <button type="button" class="btn" data-bp-add-qty="50" style="padding:2px 6px; min-height:28px">50</button>
+            <button type="button" class="btn" data-bp-add-qty="99" style="padding:2px 6px; min-height:28px">99</button>
+            <button type="button" class="btn" data-bp-add-qty="999" style="padding:2px 6px; min-height:28px">999</button>
+          </div>
+          <div id="bpAddQualityRow" class="row-wrap" style="gap:6px; align-items:center">
+            <span class="muted" style="font-size:14px; font-weight:700">Qualità:</span>
+            <div id="bpAddQualityPills" class="quality-pills" role="group" aria-label="Qualità oggetto da aggiungere">
+              <button type="button" class="quality-pill q-0" data-bp-add-qual="0" aria-pressed="true">Normale</button>
+              <button type="button" class="quality-pill q-1" data-bp-add-qual="1" aria-pressed="false">★ Argento</button>
+              <button type="button" class="quality-pill q-2" data-bp-add-qual="2" aria-pressed="false">★ Oro</button>
+              <button type="button" class="quality-pill q-4" data-bp-add-qual="4" aria-pressed="false">★ Iridio</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -3392,7 +3453,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.0.0';
+  const APP_VERSION = 'v3.0.1';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -7005,8 +7066,34 @@
 
   const toolCatalogByKey = new Map(TOOL_CATALOG.map(t => [t.key, t]));
 
-  const QUALITY_CATEGORIES = new Set([-4, -5, -6, -7, -17, -18, -26, -27, -75, -79, -80, -81]);
+  const QUALITY_CATEGORIES = new Set([-4, -5, -6, -7, -17, -18, -23, -25, -26, -27, -75, -79, -80, -81]);
+  const QUALITY_EXTRA_IDS = new Set(['417', 'SmokedFish', 'DriedFruit', 'DriedMushrooms', 'Raisins', 'Carrot', 'SummerSquash', 'Broccoli', 'Powdermelon', 'Goby']);
   const QUALITY_LABELS = { 0: 'Normale', 1: 'Argento', 2: 'Oro', 4: 'Iridio' };
+
+  function buildQualityPills(currentQuality, onPick) {
+    const cur = [0, 1, 2, 4].includes(Number(currentQuality)) ? Number(currentQuality) : 0;
+    const wrap = document.createElement('div');
+    wrap.className = 'quality-pills';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Scegli qualità');
+    [
+      { v: 0, lbl: 'Normale' },
+      { v: 1, lbl: '★ Argento' },
+      { v: 2, lbl: '★ Oro' },
+      { v: 4, lbl: '★ Iridio' },
+    ].forEach(opt => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `quality-pill q-${opt.v}`;
+      b.setAttribute('aria-pressed', cur === opt.v ? 'true' : 'false');
+      b.textContent = opt.lbl;
+      b.addEventListener('click', () => {
+        if (cur !== opt.v) onPick(opt.v);
+      });
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
 
   const STATIC_OBJECT_CATALOG = [
     // CASSE & CONTENITORI (tab Casse + Tutti)
@@ -7505,10 +7592,14 @@
     const isObjectType = xsiType === 'Object' || xsiType === 'ColoredObject';
     const isRing = xsiType === 'Ring' || xsiType === 'CombinedRing' || typeField === 'Ring';
     const canStack = isObjectType && !isRing && !isRecipe && stackableFlag !== 'false';
-    const canQuality = canStack && !bigCraftable && (QUALITY_CATEGORIES.has(category) || quality > 0);
-
     const cleanLookupId = (rawItemId || psiRaw).replace(/^\([A-Za-z]+\)/, '');
     const catMatch = objectCatalogByKey.get(`${bigCraftable ? 'BC:' : 'O:'}${cleanLookupId}`);
+    const canQuality = canStack && !bigCraftable && (
+      QUALITY_CATEGORIES.has(category)
+      || QUALITY_EXTRA_IDS.has(cleanLookupId)
+      || (catMatch && catMatch.canQuality)
+      || quality > 0
+    );
     let spriteSheet = catMatch ? catMatch.spriteSheet : null;
     let spriteIndex = catMatch ? catMatch.spriteIndex : null;
 
@@ -7872,7 +7963,11 @@
     $('bpTierControl').classList.toggle('hidden', !showTier);
     $('bpAddQtyControl').classList.toggle('hidden', !showQty);
     $('bpAddQtyInput').value = String(bp.addQty);
-    $('bpAddQualitySelect').value = String(bp.addQuality);
+    const showQualRow = bp.category === 'crops' || bp.category === 'resources' || bp.category === 'all';
+    $('bpAddQualityRow').classList.toggle('hidden', !showQualRow);
+    document.querySelectorAll('[data-bp-add-qual]').forEach(btn => {
+      btn.setAttribute('aria-pressed', Number(btn.dataset.bpAddQual) === bp.addQuality ? 'true' : 'false');
+    });
 
     // Sync tier pills
     document.querySelectorAll('[data-bp-tier]').forEach(btn => {
@@ -8003,27 +8098,15 @@
           actionsEl.appendChild(qtyWrap);
         }
 
-        // Qualità per oggetti che supportano qualità (raccolti, pesci, prodotti artigianali...)
+        // Qualità per oggetti che supportano qualità (frutta, raccolti, pesci, prodotti artigianali...)
         if (slot.canQuality) {
-          const qSel = document.createElement('select');
-          qSel.style.width = 'auto';
-          qSel.style.padding = '3px 7px';
-          qSel.title = 'Qualità';
-          [0, 1, 2, 4].forEach(qv => {
-            const opt = document.createElement('option');
-            opt.value = String(qv);
-            opt.textContent = qv === 0 ? 'Normale' : `★ ${QUALITY_LABELS[qv]}`;
-            if (qv === (slot.quality || 0)) opt.selected = true;
-            qSel.appendChild(opt);
-          });
-          qSel.addEventListener('change', () => {
-            slot.quality = parseInt(qSel.value, 10) || 0;
+          actionsEl.appendChild(buildQualityPills(slot.quality || 0, newQ => {
+            slot.quality = newQ;
             slot.modified = true;
             if (slot.existingNode) slot.patchOnly = true;
             markBackpackDirty();
             renderBackpackModal();
-          });
-          actionsEl.appendChild(qSel);
+          }));
         }
 
         // Materiale per strumenti potenziabili
@@ -8113,11 +8196,12 @@
           const obj = entry.def;
           const visual = renderItemSpriteOrIcon(obj, 22);
           const typeLbl = obj.bigCraftable ? 'Macchinario' : `ID ${obj.itemId}`;
+          const qualTag = (obj.canQuality && bp.addQuality > 0) ? ` · ★ ${QUALITY_LABELS[bp.addQuality]}` : '';
           card.innerHTML = `
             ${visual}
             <span class="bp-tool-card-info">
               <span class="bp-tool-card-title">${obj.label}</span>
-              <span class="bp-tool-card-sub">${typeLbl} · x${bp.addQty}</span>
+              <span class="bp-tool-card-sub">${typeLbl} · x${bp.addQty}${qualTag}</span>
             </span>
           `;
           card.addEventListener('click', () => insertIntoBackpack(makeObjectSlotData(obj, bp.addQty, bp.addQuality)));
@@ -8215,8 +8299,11 @@
       renderBackpackModal();
     });
   });
-  $('bpAddQualitySelect').addEventListener('change', e => {
-    state.backpack.addQuality = parseInt(e.target.value, 10) || 0;
+  document.querySelectorAll('[data-bp-add-qual]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.backpack.addQuality = parseInt(btn.dataset.bpAddQual, 10) || 0;
+      renderBackpackModal();
+    });
   });
   $('bpCustomAddBtn').addEventListener('click', () => {
     const raw = ($('bpCustomIdInput').value || '').trim().replace(/^\([A-Za-z]+\)/, '');
@@ -10023,25 +10110,14 @@
       }
 
       if (selItem.canQuality && !selCont.readOnly) {
-        const qSel = document.createElement('select');
-        qSel.style.width = 'auto';
-        qSel.style.padding = '3px 6px';
-        [0, 1, 2, 4].forEach(qv => {
-          const opt = document.createElement('option');
-          opt.value = String(qv);
-          opt.textContent = qv === 0 ? 'Normale' : `★ ${QUALITY_LABELS[qv]}`;
-          if (qv === (selItem.quality || 0)) opt.selected = true;
-          qSel.appendChild(opt);
-        });
-        qSel.addEventListener('change', () => {
+        actEl.appendChild(buildQualityPills(selItem.quality || 0, newQ => {
           saveInvSnapshot(`qualità di "${selItem.label}"`);
-          selItem.quality = parseInt(qSel.value, 10) || 0;
+          selItem.quality = newQ;
           selItem.modified = true;
           if (selItem.existingNode) selItem.patchOnly = true;
           markContainerDirty(selCont);
           renderChestModal();
-        });
-        actEl.appendChild(qSel);
+        }));
       }
 
       if (!selCont.readOnly) {
