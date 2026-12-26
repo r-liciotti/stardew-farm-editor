@@ -46,6 +46,7 @@ class MainActivity : AppCompatActivity() {
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingPairingAfterNotifPermission = false
+    private var pendingInstallApkPath: String? = null
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -61,6 +62,29 @@ class MainActivity : AppCompatActivity() {
         if (pendingPairingAfterNotifPermission) {
             pendingPairingAfterNotifPermission = false
             launchPairingFlow(granted)
+        }
+    }
+
+    private val installPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val pendingPath = pendingInstallApkPath
+        if (pendingPath != null) {
+            pendingInstallApkPath = null
+            if (AppUpdater.canRequestPackageInstalls(this)) {
+                val apkFile = File(pendingPath)
+                val res = AppUpdater.launchApkInstaller(this, apkFile)
+                emitToWeb("updateInstallResult", res)
+            } else {
+                emitToWeb(
+                    "updateInstallResult",
+                    JSONObject().apply {
+                        put("ok", false)
+                        put("needsPermission", true)
+                        put("error", "Permesso 'Consenti da questa origine' non attivato. Attivalo per installare l'aggiornamento.")
+                    }
+                )
+            }
         }
     }
 
@@ -228,6 +252,37 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
         }
         openDeveloperOptions()
+    }
+
+    private fun startApkInstallFlow(apkFile: File) {
+        runOnUiThread {
+            if (!AppUpdater.canRequestPackageInstalls(this)) {
+                pendingInstallApkPath = apkFile.absolutePath
+                emitToWeb(
+                    "updateInstallResult",
+                    JSONObject().apply {
+                        put("ok", false)
+                        put("needsPermission", true)
+                        put("message", "Attiva «Consenti da questa origine» nella schermata Android, poi torna indietro: l'installazione partirà subito!")
+                    }
+                )
+                try {
+                    installPermissionLauncher.launch(AppUpdater.createUnknownSourcesIntent(this))
+                } catch (t: Throwable) {
+                    AppLogger.logError("UPDATER", "Impossibile aprire impostazioni origini sconosciute", t)
+                    emitToWeb(
+                        "updateInstallResult",
+                        JSONObject().apply {
+                            put("ok", false)
+                            put("error", "Apri Impostazioni → App → Stardew Farm Editor → Installa app sconosciute e attivalo.")
+                        }
+                    )
+                }
+                return@runOnUiThread
+            }
+            val res = AppUpdater.launchApkInstaller(this, apkFile)
+            emitToWeb("updateInstallResult", res)
+        }
     }
 
     private fun openDeveloperOptions() {
@@ -399,6 +454,73 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun openWirelessSettings() {
             runOnUiThread { openDeveloperOptions() }
+        }
+
+        @JavascriptInterface
+        @JvmOverloads
+        fun checkForUpdateAsync(silent: Boolean = false) {
+            ioScope.launch {
+                val res = AppUpdater.checkLatestRelease(applicationContext, silent)
+                emitToWeb("updateCheckResult", res)
+            }
+        }
+
+        @JavascriptInterface
+        fun downloadAndInstallUpdateAsync(apkUrl: String, apkName: String, expectedSize: Long) {
+            ioScope.launch {
+                val res = AppUpdater.downloadApk(
+                    applicationContext,
+                    apkUrl,
+                    apkName,
+                    expectedSize
+                ) { downloaded, total, percent ->
+                    emitToWeb(
+                        "updateDownloadProgress",
+                        JSONObject().apply {
+                            put("downloaded", downloaded)
+                            put("total", total)
+                            put("percent", percent)
+                        }
+                    )
+                }
+                emitToWeb("updateDownloadResult", res)
+                if (res.optBoolean("ok", false)) {
+                    val apkPath = res.optString("apkPath", "")
+                    if (apkPath.isNotBlank()) {
+                        startApkInstallFlow(File(apkPath))
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun installDownloadedUpdate() {
+            val file = AppUpdater.getLastDownloadedApk()
+            if (file != null) {
+                startApkInstallFlow(file)
+            } else {
+                emitToWeb(
+                    "updateInstallResult",
+                    JSONObject().apply {
+                        put("ok", false)
+                        put("error", "Nessun APK pronto in cache. Tocca di nuovo Scarica e installa.")
+                    }
+                )
+            }
+        }
+
+        @JavascriptInterface
+        fun openExternalUrl(url: String) {
+            if (!url.startsWith("https://")) return
+            runOnUiThread {
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(intent)
+                } catch (_: Exception) {
+                }
+            }
         }
     }
 }
