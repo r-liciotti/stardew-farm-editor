@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Stardew Valley — Editor Fattoria e Piantagioni (v3.1.0)</title>
+  <title>Stardew Valley — Editor Fattoria e Piantagioni (v3.2.0)</title>
   <link rel="icon" type="image/png" href="assets/ui/app-mark.png" />
   <style>
     /* =========================================================
@@ -1001,6 +1001,32 @@
       width: 24px;
       height: 24px;
       overflow: hidden;
+    }
+    .bp-card-ico-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .bp-card-ico-wrap .bp-quality-star {
+      left: -1px;
+      bottom: -2px;
+      font-size: 13px;
+    }
+    .bp-add-controls-box {
+      padding: 8px 10px;
+      border: 2px solid var(--study-rule);
+      border-radius: 3px;
+      background: var(--study-paper-inset);
+    }
+    .quality-row-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .bp-custom-row {
       display: flex;
@@ -2026,7 +2052,7 @@
         <div style="min-width:0">
           <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap">
             <h1 id="brandTitle">Editor Fattoria — Stardew Valley 1.6</h1>
-            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v3.1.0</span>
+            <span id="appVersionBadge" class="pill-badge mono" title="Versione dell'editor">v3.2.0</span>
           </div>
           <p id="saveMeta">Fattoria Demo · Primavera, Giorno 12 · Anno 1</p>
         </div>
@@ -2547,13 +2573,13 @@
       <button id="mmAppUpdateBtn" type="button" class="mobile-menu-card hidden">
         <span class="mm-ico">🔄</span>
         <span class="mm-title">Aggiornamenti app</span>
-        <span id="mmAppUpdateSub" class="mm-sub">v3.1.0 · Controlla GitHub</span>
+        <span id="mmAppUpdateSub" class="mm-sub">v3.2.0 · Controlla GitHub</span>
       </button>
     </div>
 
     <div class="row-between muted" style="font-size:14px; padding-top:4px">
       <span>Stardew Farm Editor</span>
-      <span class="mono">v3.1.0</span>
+      <span class="mono">v3.2.0</span>
     </div>
   </div>
 </div>
@@ -2698,7 +2724,15 @@
       </div>
     </div>
 
-    <div class="stack" style="gap:6px">
+    <div id="bpTargetChestBanner" class="hidden update-inline-banner" style="border-color:var(--study-accent); background:rgba(198,136,53,0.16)">
+      <div style="min-width:0">
+        <div id="bpTargetChestTitle" style="font-weight:700; font-size:15px">📦 Inserimento diretto nella cassa</div>
+        <div id="bpTargetChestSub" class="muted" style="font-size:13px">Scegli quantità e qualità, poi tocca un frutto o prodotto per metterlo subito nella cassa.</div>
+      </div>
+      <button id="bpBackToChestBtn" type="button" class="btn btn-primary" style="white-space:nowrap">← Torna alla cassa</button>
+    </div>
+
+    <div id="bpSlotsSection" class="stack" style="gap:6px">
       <div class="row-between" style="flex-wrap:wrap; gap:6px">
         <span class="section-title">Slot dello zaino</span>
         <div class="row-wrap" style="gap:5px">
@@ -2719,20 +2753,22 @@
 
     <div class="divider stack" style="gap:8px">
       <div class="row-between" style="flex-wrap:wrap; gap:6px">
-        <span class="section-title">Aggiungi nello zaino</span>
+        <span id="bpCatalogHeading" class="section-title">Aggiungi nello zaino</span>
         <div class="bp-tabs" role="tablist" aria-label="Categorie catalogo">
           <button type="button" class="bp-tab" data-bp-cat="tools" aria-pressed="true">Strumenti</button>
+          <button type="button" class="bp-tab" data-bp-cat="crops" aria-pressed="false">🍎 Frutta &amp; Raccolti</button>
+          <button type="button" class="bp-tab" data-bp-cat="products" aria-pressed="false">🧀 Prodotti &amp; Pesci</button>
           <button type="button" class="bp-tab" data-bp-cat="chests" aria-pressed="false">Casse</button>
           <button type="button" class="bp-tab" data-bp-cat="resources" aria-pressed="false">Risorse</button>
           <button type="button" class="bp-tab" data-bp-cat="farm" aria-pressed="false">Fattoria</button>
           <button type="button" class="bp-tab" data-bp-cat="seeds" aria-pressed="false">Semi</button>
-          <button type="button" class="bp-tab" data-bp-cat="crops" aria-pressed="false">Raccolti &amp; Utility</button>
+          <button type="button" class="bp-tab" data-bp-cat="utility" aria-pressed="false">Utility</button>
           <button type="button" class="bp-tab" data-bp-cat="all" aria-pressed="false">Tutti</button>
         </div>
       </div>
 
       <div class="row-between" style="flex-wrap:wrap; gap:8px">
-        <input id="bpSearchInput" type="search" placeholder="Cerca nome o ID (es. Legno, 388, Iridio, Fragola)..." style="flex:1; min-width:180px" />
+        <input id="bpSearchInput" type="search" placeholder="Cerca frutto, prodotto o ID (es. Mela, Vino, Fragola, Formaggio)..." style="flex:1; min-width:180px" />
 
         <div id="bpTierControl" class="bp-tier-pills" role="group" aria-label="Materiale strumenti">
           <button type="button" class="bp-tier-pill" data-bp-tier="0" aria-pressed="false"><span class="bp-tier-dot tier-0" style="position:static"></span>Base</button>
@@ -2742,11 +2778,12 @@
           <button type="button" class="bp-tier-pill" data-bp-tier="4" aria-pressed="true"><span class="bp-tier-dot tier-4" style="position:static"></span>Iridio</button>
         </div>
 
-        <div id="bpAddQtyControl" class="stack hidden" style="gap:6px; width:100%">
+        <div id="bpAddQtyControl" class="stack hidden bp-add-controls-box" style="gap:7px; width:100%">
           <div class="bp-qty-inline" style="flex-wrap:wrap">
-            <span class="muted" style="font-size:15px">Qtà:</span>
+            <span class="muted" style="font-size:15px; font-weight:700">Qtà:</span>
             <input id="bpAddQtyInput" type="number" min="1" max="9999" value="1" />
             <button type="button" class="btn" data-bp-add-qty="1" style="padding:2px 6px; min-height:28px">1</button>
+            <button type="button" class="btn" data-bp-add-qty="10" style="padding:2px 6px; min-height:28px">10</button>
             <button type="button" class="btn" data-bp-add-qty="50" style="padding:2px 6px; min-height:28px">50</button>
             <button type="button" class="btn" data-bp-add-qty="99" style="padding:2px 6px; min-height:28px">99</button>
             <button type="button" class="btn" data-bp-add-qty="999" style="padding:2px 6px; min-height:28px">999</button>
@@ -2811,8 +2848,14 @@
     <div id="chestWorkspace" class="stack" style="gap:10px">
       <div class="chest-toolbar">
         <div class="row-wrap" style="gap:6px">
+          <button id="chestAddProductBtn" type="button" class="btn btn-constructive" title="Inserisci un nuovo frutto o prodotto (con qualità scelta) direttamente in questa cassa">
+            ➕ Inserisci prodotto
+          </button>
           <button id="chestWhatHereBtn" type="button" class="btn btn-primary" title="Scegli una o più categorie e sposta qui tutto da tutte le casse e dallo zaino">
             ✨ Cosa vuoi mettere qui?
+          </button>
+          <button id="chestBulkQualityToggleBtn" type="button" class="btn" title="Imposta la qualità (Normale / Argento / Oro / Iridio) su tutti i prodotti di questa cassa">
+            ★ Qualità cassa
           </button>
           <button id="chestSortBtn" type="button" class="btn" title="Impila oggetti uguali (max 999) e ordina questa cassa per categoria">
             Impila &amp; Ordina
@@ -2830,11 +2873,24 @@
         <div class="row-wrap" style="gap:6px">
           <div class="chest-tapmode-bar" role="group" aria-label="Modalità tocco">
             <button id="chestTapMoveBtn" type="button" class="chest-tapmode-btn" aria-pressed="false" title="Tocca qualsiasi oggetto per spostarlo subito dall'altro lato">⚡ 1 tocco sposta</button>
-            <button id="chestTapEditBtn" type="button" class="chest-tapmode-btn" aria-pressed="true" title="Tocca un oggetto per modificarne quantità, qualità o eliminarlo">✏️ Modifica</button>
+            <button id="chestTapEditBtn" type="button" class="chest-tapmode-btn" aria-pressed="true" title="Tocca un oggetto per modificarne qualità, quantità o eliminarlo">✏️ Qualità &amp; Qtà</button>
           </div>
           <button id="chestUndoMoveBtn" type="button" class="btn" disabled title="Annulla l'ultimo spostamento o riorganizzazione">
             ↩ Annulla
           </button>
+        </div>
+      </div>
+
+      <div id="chestBulkQualityBar" class="hidden note-box row-between" style="flex-wrap:wrap; gap:8px; padding:8px 10px">
+        <span style="font-size:14px; font-weight:700">Imposta qualità su tutti i frutti/prodotti in questa cassa:</span>
+        <div class="row-wrap" style="gap:6px; align-items:center">
+          <div class="quality-pills" role="group" aria-label="Qualità massiva cassa">
+            <button type="button" class="quality-pill q-0" data-chest-bulk-qual="0" aria-pressed="false">Normale</button>
+            <button type="button" class="quality-pill q-1" data-chest-bulk-qual="1" aria-pressed="false">★ Argento</button>
+            <button type="button" class="quality-pill q-2" data-chest-bulk-qual="2" aria-pressed="false">★ Oro</button>
+            <button type="button" class="quality-pill q-4" data-chest-bulk-qual="4" aria-pressed="false">★ Iridio</button>
+          </div>
+          <button id="chestBulkQualityCloseBtn" type="button" class="btn" style="padding:2px 8px; min-height:28px; font-size:13px">✕</button>
         </div>
       </div>
 
@@ -3061,7 +3117,7 @@
     <div class="row-between" style="flex-wrap:wrap; gap:8px; padding:8px 10px; background:var(--study-paper-inset); border:2px solid var(--study-rule); border-radius:3px">
       <div>
         <div class="muted" style="font-size:13px">Versione installata</div>
-        <div id="appUpdateCurrentVer" class="mono" style="font-weight:700; font-size:16px">v3.1.0</div>
+        <div id="appUpdateCurrentVer" class="mono" style="font-weight:700; font-size:16px">v3.2.0</div>
       </div>
       <div style="text-align:right">
         <div class="muted" style="font-size:13px">Ultima su GitHub</div>
@@ -3569,7 +3625,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.1.0';
+  const APP_VERSION = 'v3.2.0';
 
   /* =========================================================
      ASSET REALI STARDEW VALLEY 1.6 (SPRITE SHEETS + EDIFICI)
@@ -4090,6 +4146,7 @@
       search: '',
       addQty: 1,
       addQuality: 0,
+      insertChestId: null,
       touched: false,
     },
     chests: [],
@@ -7193,11 +7250,35 @@
   const toolCatalogByKey = new Map(TOOL_CATALOG.map(t => [t.key, t]));
 
   const QUALITY_CATEGORIES = new Set([-4, -5, -6, -7, -17, -18, -23, -25, -26, -27, -75, -79, -80, -81]);
-  const QUALITY_EXTRA_IDS = new Set(['417', 'SmokedFish', 'DriedFruit', 'DriedMushrooms', 'Raisins', 'Carrot', 'SummerSquash', 'Broccoli', 'Powdermelon', 'Goby']);
+  const QUALITY_EXTRA_IDS = new Set([
+    '417', '454', '889', 'SmokedFish', 'DriedFruit', 'DriedMushrooms', 'Raisins',
+    'MysticSyrup', 'Carrot', 'SummerSquash', 'Broccoli', 'Powdermelon', 'Goby',
+    'CaveCarrot', 'SpringOnion', 'Ginger', 'TaroRoot', 'TeaLeaves', 'UnmilledRice',
+    'Hops', 'Wheat', 'CoffeeBean', 'Roe', 'AgedRoe', 'Caviar'
+  ]);
   const QUALITY_LABELS = { 0: 'Normale', 1: 'Argento', 2: 'Oro', 4: 'Iridio' };
 
-  function buildQualityPills(currentQuality, onPick) {
+  function supportsQuality(item) {
+    if (!item || item.bigCraftable || item.isRecipe) return false;
+    if (item.canQuality === true) return true;
+    if (item.canQuality === false) return false;
+    const cat = Number(item.category);
+    const id = String(item.itemId || '').replace(/^\([A-Za-z]+\)/, '');
+    return QUALITY_CATEGORIES.has(cat) || QUALITY_EXTRA_IDS.has(id) || Number(item.quality) > 0;
+  }
+
+  function buildQualityPills(currentQuality, onPick, withLabel = true) {
     const cur = [0, 1, 2, 4].includes(Number(currentQuality)) ? Number(currentQuality) : 0;
+    const outer = document.createElement('div');
+    outer.className = 'quality-row-wrap';
+    if (withLabel) {
+      const lbl = document.createElement('span');
+      lbl.className = 'muted';
+      lbl.style.fontSize = '14px';
+      lbl.style.fontWeight = '700';
+      lbl.textContent = 'Qualità:';
+      outer.appendChild(lbl);
+    }
     const wrap = document.createElement('div');
     wrap.className = 'quality-pills';
     wrap.setAttribute('role', 'group');
@@ -7218,7 +7299,8 @@
       });
       wrap.appendChild(b);
     });
-    return wrap;
+    outer.appendChild(wrap);
+    return outer;
   }
 
   const STATIC_OBJECT_CATALOG = [
@@ -7322,7 +7404,7 @@
     { cat: 'seeds', itemId: '770', label: 'Semi misti', xmlName: 'Mixed Seeds', category: -74, type: 'Seeds', price: 0, spriteSheet: 'objects', spriteIndex: 770 },
     { cat: 'seeds', itemId: 'MixedFlowerSeeds', label: 'Semi di fiori misti (1.6)', xmlName: 'Mixed Flower Seeds', category: -74, type: 'Seeds', price: 0, spriteSheet: 'objects2', spriteIndex: 8, icon: '🌸' },
 
-    // FRUTTI DA ALBERO, RACCOLTA & PRODOTTI FATTORIA (in tab Raccolti & Utility)
+    // FRUTTI DA ALBERO, RACCOLTA & FUNGHI (in tab 🍎 Frutta & Raccolti)
     { cat: 'crops', itemId: '613', label: 'Mela', xmlName: 'Apple', category: -79, type: 'Basic', price: 100, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 613 },
     { cat: 'crops', itemId: '634', label: 'Albicocca', xmlName: 'Apricot', category: -79, type: 'Basic', price: 50, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 634 },
     { cat: 'crops', itemId: '635', label: 'Arancia', xmlName: 'Orange', category: -79, type: 'Basic', price: 100, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 635 },
@@ -7341,45 +7423,92 @@
     { cat: 'crops', itemId: '404', label: 'Fungo comune', xmlName: 'Common Mushroom', category: -81, type: 'Basic', price: 40, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 404 },
     { cat: 'crops', itemId: '420', label: 'Fungo rosso', xmlName: 'Red Mushroom', category: -81, type: 'Basic', price: 75, edibility: -20, canQuality: true, spriteSheet: 'objects', spriteIndex: 420 },
     { cat: 'crops', itemId: '422', label: 'Fungo viola', xmlName: 'Purple Mushroom', category: -81, type: 'Basic', price: 250, edibility: 50, canQuality: true, spriteSheet: 'objects', spriteIndex: 422 },
+    { cat: 'crops', itemId: '851', label: 'Fungo magma', xmlName: 'Magma Cap', category: -81, type: 'Basic', price: 400, edibility: 70, canQuality: true, spriteSheet: 'objects', spriteIndex: 851 },
     { cat: 'crops', itemId: '281', label: 'Finferlo', xmlName: 'Chanterelle', category: -81, type: 'Basic', price: 160, edibility: 30, canQuality: true, spriteSheet: 'objects', spriteIndex: 281 },
     { cat: 'crops', itemId: '257', label: 'Spugnola', xmlName: 'Morel', category: -81, type: 'Basic', price: 150, edibility: 8, canQuality: true, spriteSheet: 'objects', spriteIndex: 257 },
     { cat: 'crops', itemId: '430', label: 'Tartufo', xmlName: 'Truffle', category: -17, type: 'Basic', price: 625, edibility: 5, canQuality: true, spriteSheet: 'objects', spriteIndex: 430 },
-    { cat: 'crops', itemId: '432', label: 'Olio di tartufo', xmlName: 'Truffle Oil', category: -26, type: 'Basic', price: 1065, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 432 },
-    { cat: 'crops', itemId: '178', label: 'Fieno', xmlName: 'Hay', category: 0, type: 'Basic', price: 0, edibility: -300, spriteSheet: 'objects', spriteIndex: 178 },
-    { cat: 'crops', itemId: '176', label: 'Uovo', xmlName: 'Egg', category: -5, type: 'Basic', price: 50, edibility: 10, canQuality: true, spriteSheet: 'objects', spriteIndex: 176 },
-    { cat: 'crops', itemId: '174', label: 'Uovo grande', xmlName: 'Large Egg', category: -5, type: 'Basic', price: 95, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 174 },
-    { cat: 'crops', itemId: '184', label: 'Latte', xmlName: 'Milk', category: -6, type: 'Basic', price: 125, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 184 },
-    { cat: 'crops', itemId: '186', label: 'Latte grande', xmlName: 'Large Milk', category: -6, type: 'Basic', price: 190, edibility: 20, canQuality: true, spriteSheet: 'objects', spriteIndex: 186 },
-    { cat: 'crops', itemId: '436', label: 'Latte di capra', xmlName: 'Goat Milk', category: -6, type: 'Basic', price: 225, edibility: 25, canQuality: true, spriteSheet: 'objects', spriteIndex: 436 },
-    { cat: 'crops', itemId: '438', label: 'Latte di capra grande', xmlName: 'L. Goat Milk', category: -6, type: 'Basic', price: 345, edibility: 35, canQuality: true, spriteSheet: 'objects', spriteIndex: 438 },
-    { cat: 'crops', itemId: '440', label: 'Lana', xmlName: 'Wool', category: -18, type: 'Basic', price: 340, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 440 },
-    { cat: 'crops', itemId: '442', label: "Uovo d'anatra", xmlName: 'Duck Egg', category: -5, type: 'Basic', price: 95, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 442 },
-    { cat: 'crops', itemId: '444', label: "Piuma d'anatra", xmlName: 'Duck Feather', category: -18, type: 'Basic', price: 250, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 444 },
-    { cat: 'crops', itemId: '446', label: 'Zampa di coniglio', xmlName: "Rabbit's Foot", category: -18, type: 'Basic', price: 565, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 446 },
-    { cat: 'crops', itemId: '424', label: 'Formaggio', xmlName: 'Cheese', category: -26, type: 'Basic', price: 230, edibility: 50, canQuality: true, spriteSheet: 'objects', spriteIndex: 424 },
-    { cat: 'crops', itemId: '426', label: 'Formaggio di capra', xmlName: 'Goat Cheese', category: -26, type: 'Basic', price: 400, edibility: 50, canQuality: true, spriteSheet: 'objects', spriteIndex: 426 },
-    { cat: 'crops', itemId: '306', label: 'Maionese', xmlName: 'Mayonnaise', category: -26, type: 'Basic', price: 190, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 306 },
-    { cat: 'crops', itemId: '428', label: 'Stoffa', xmlName: 'Cloth', category: -26, type: 'Basic', price: 470, edibility: -300, canQuality: false, spriteSheet: 'objects', spriteIndex: 428 },
-    { cat: 'crops', itemId: '340', label: 'Miele', xmlName: 'Honey', category: -26, type: 'Basic', price: 100, edibility: -300, canQuality: false, spriteSheet: 'objects', spriteIndex: 340 },
-    { cat: 'crops', itemId: '348', label: 'Vino', xmlName: 'Wine', category: -26, type: 'Basic', price: 400, edibility: 20, canQuality: true, spriteSheet: 'objects', spriteIndex: 348 },
+    { cat: 'crops', itemId: '408', label: 'Nocciola', xmlName: 'Hazelnut', category: -81, type: 'Basic', price: 90, edibility: 12, canQuality: true, spriteSheet: 'objects', spriteIndex: 408 },
+    { cat: 'crops', itemId: '18',  label: 'Narciso', xmlName: 'Daffodil', category: -81, type: 'Basic', price: 30, edibility: 0, canQuality: true, spriteSheet: 'objects', spriteIndex: 18 },
+    { cat: 'crops', itemId: '20',  label: 'Porro', xmlName: 'Leek', category: -81, type: 'Basic', price: 60, edibility: 16, canQuality: true, spriteSheet: 'objects', spriteIndex: 20 },
+    { cat: 'crops', itemId: '22',  label: 'Dente di leone', xmlName: 'Dandelion', category: -81, type: 'Basic', price: 40, edibility: 10, canQuality: true, spriteSheet: 'objects', spriteIndex: 22 },
+    { cat: 'crops', itemId: '418', label: 'Croco', xmlName: 'Crocus', category: -81, type: 'Basic', price: 60, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 418 },
+    { cat: 'crops', itemId: '397', label: 'Riccio di mare', xmlName: 'Sea Urchin', category: -23, type: 'Basic', price: 160, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 397 },
+    { cat: 'crops', itemId: '392', label: 'Conchiglia di Nautilus', xmlName: 'Nautilus Shell', category: -23, type: 'Basic', price: 120, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 392 },
 
-    // CIBO, BOMBE & UTILITY (in tab Raccolti & Utility)
-    { cat: 'crops', itemId: '395', label: 'Caffè', xmlName: 'Coffee', category: -7, type: 'Cooking', price: 150, edibility: 1, spriteSheet: 'objects', spriteIndex: 395 },
-    { cat: 'crops', itemId: '253', label: 'Espresso triplo', xmlName: 'Triple Shot Espresso', category: -7, type: 'Cooking', price: 450, edibility: 3, spriteSheet: 'objects', spriteIndex: 253 },
-    { cat: 'crops', itemId: '204', label: 'Pranzo fortunato', xmlName: 'Lucky Lunch', category: -7, type: 'Cooking', price: 250, edibility: 40, spriteSheet: 'objects', spriteIndex: 204 },
-    { cat: 'crops', itemId: '265', label: 'Budino schiuma di mare', xmlName: 'Seafoam Pudding', category: -7, type: 'Cooking', price: 300, edibility: 70, spriteSheet: 'objects', spriteIndex: 265 },
-    { cat: 'crops', itemId: '196', label: 'Insalata', xmlName: 'Salad', category: -7, type: 'Cooking', price: 110, edibility: 45, spriteSheet: 'objects', spriteIndex: 196 },
-    { cat: 'crops', itemId: '286', label: 'Bomba ciliegia', xmlName: 'Cherry Bomb', category: -8, type: 'Crafting', price: 50, spriteSheet: 'objects', spriteIndex: 286 },
-    { cat: 'crops', itemId: '287', label: 'Bomba', xmlName: 'Bomb', category: -8, type: 'Crafting', price: 50, spriteSheet: 'objects', spriteIndex: 287 },
-    { cat: 'crops', itemId: '288', label: 'Megabomba', xmlName: 'Mega Bomb', category: -8, type: 'Crafting', price: 50, spriteSheet: 'objects', spriteIndex: 288 },
-    { cat: 'crops', itemId: '688', label: 'Totem: Fattoria', xmlName: 'Warp Totem: Farm', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 688 },
-    { cat: 'crops', itemId: '689', label: 'Totem: Montagne', xmlName: 'Warp Totem: Mountains', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 689 },
-    { cat: 'crops', itemId: '690', label: 'Totem: Spiaggia', xmlName: 'Warp Totem: Beach', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 690 },
-    { cat: 'crops', itemId: '261', label: 'Totem: Deserto', xmlName: 'Warp Totem: Desert', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 261 },
-    { cat: 'crops', itemId: '886', label: 'Totem: Isola', xmlName: 'Warp Totem: Island', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 886 },
-    { cat: 'crops', itemId: '681', label: 'Totem della pioggia', xmlName: 'Rain Totem', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 681 },
-    { cat: 'crops', itemId: '685', label: 'Esca', xmlName: 'Bait', category: -21, type: 'Basic', price: 1, spriteSheet: 'objects', spriteIndex: 685 },
-    { cat: 'crops', itemId: '908', label: 'Esca magica', xmlName: 'Magic Bait', category: -21, type: 'Basic', price: 5, spriteSheet: 'objects', spriteIndex: 908 },
+    // PRODOTTI ANIMALI, ARTIGIANALI, PIATTI & PESCI (in tab 🧀 Prodotti & Pesci)
+    { cat: 'products', itemId: '176', label: 'Uovo', xmlName: 'Egg', category: -5, type: 'Basic', price: 50, edibility: 10, canQuality: true, spriteSheet: 'objects', spriteIndex: 176 },
+    { cat: 'products', itemId: '174', label: 'Uovo grande', xmlName: 'Large Egg', category: -5, type: 'Basic', price: 95, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 174 },
+    { cat: 'products', itemId: '442', label: "Uovo d'anatra", xmlName: 'Duck Egg', category: -5, type: 'Basic', price: 95, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 442 },
+    { cat: 'products', itemId: '305', label: 'Uovo del vuoto', xmlName: 'Void Egg', category: -5, type: 'Basic', price: 65, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 305 },
+    { cat: 'products', itemId: '928', label: 'Uovo dorato', xmlName: 'Golden Egg', category: -5, type: 'Basic', price: 500, edibility: 10, canQuality: true, spriteSheet: 'objects', spriteIndex: 928 },
+    { cat: 'products', itemId: '289', label: 'Uovo di struzzo', xmlName: 'Ostrich Egg', category: -5, type: 'Basic', price: 600, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 289 },
+    { cat: 'products', itemId: '184', label: 'Latte', xmlName: 'Milk', category: -6, type: 'Basic', price: 125, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 184 },
+    { cat: 'products', itemId: '186', label: 'Latte grande', xmlName: 'Large Milk', category: -6, type: 'Basic', price: 190, edibility: 20, canQuality: true, spriteSheet: 'objects', spriteIndex: 186 },
+    { cat: 'products', itemId: '436', label: 'Latte di capra', xmlName: 'Goat Milk', category: -6, type: 'Basic', price: 225, edibility: 25, canQuality: true, spriteSheet: 'objects', spriteIndex: 436 },
+    { cat: 'products', itemId: '438', label: 'Latte di capra grande', xmlName: 'L. Goat Milk', category: -6, type: 'Basic', price: 345, edibility: 35, canQuality: true, spriteSheet: 'objects', spriteIndex: 438 },
+    { cat: 'products', itemId: '440', label: 'Lana', xmlName: 'Wool', category: -18, type: 'Basic', price: 340, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 440 },
+    { cat: 'products', itemId: '444', label: "Piuma d'anatra", xmlName: 'Duck Feather', category: -18, type: 'Basic', price: 250, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 444 },
+    { cat: 'products', itemId: '446', label: 'Zampa di coniglio', xmlName: "Rabbit's Foot", category: -18, type: 'Basic', price: 565, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 446 },
+    { cat: 'products', itemId: '424', label: 'Formaggio', xmlName: 'Cheese', category: -26, type: 'Basic', price: 230, edibility: 50, canQuality: true, spriteSheet: 'objects', spriteIndex: 424 },
+    { cat: 'products', itemId: '426', label: 'Formaggio di capra', xmlName: 'Goat Cheese', category: -26, type: 'Basic', price: 400, edibility: 50, canQuality: true, spriteSheet: 'objects', spriteIndex: 426 },
+    { cat: 'products', itemId: '306', label: 'Maionese', xmlName: 'Mayonnaise', category: -26, type: 'Basic', price: 190, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 306 },
+    { cat: 'products', itemId: '307', label: "Maionese d'anatra", xmlName: 'Duck Mayonnaise', category: -26, type: 'Basic', price: 375, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 307 },
+    { cat: 'products', itemId: '308', label: 'Maionese del vuoto', xmlName: 'Void Mayonnaise', category: -26, type: 'Basic', price: 275, edibility: -30, canQuality: true, spriteSheet: 'objects', spriteIndex: 308 },
+    { cat: 'products', itemId: '807', label: 'Maionese di dinosauro', xmlName: 'Dinosaur Mayonnaise', category: -26, type: 'Basic', price: 800, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 807 },
+    { cat: 'products', itemId: '348', label: 'Vino', xmlName: 'Wine', category: -26, type: 'Basic', price: 400, edibility: 20, canQuality: true, spriteSheet: 'objects', spriteIndex: 348 },
+    { cat: 'products', itemId: '350', label: 'Succo', xmlName: 'Juice', category: -26, type: 'Basic', price: 150, edibility: 30, canQuality: true, spriteSheet: 'objects', spriteIndex: 350 },
+    { cat: 'products', itemId: '344', label: 'Marmellata', xmlName: 'Jelly', category: -26, type: 'Basic', price: 160, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 344 },
+    { cat: 'products', itemId: '342', label: 'Sottaceti', xmlName: 'Pickles', category: -26, type: 'Basic', price: 100, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 342 },
+    { cat: 'products', itemId: '346', label: 'Birra', xmlName: 'Beer', category: -26, type: 'Basic', price: 200, edibility: 20, canQuality: true, spriteSheet: 'objects', spriteIndex: 346 },
+    { cat: 'products', itemId: '303', label: 'Pale Ale', xmlName: 'Pale Ale', category: -26, type: 'Basic', price: 300, edibility: 20, canQuality: true, spriteSheet: 'objects', spriteIndex: 303 },
+    { cat: 'products', itemId: '459', label: 'Idromele', xmlName: 'Mead', category: -26, type: 'Basic', price: 300, edibility: 30, canQuality: true, spriteSheet: 'objects', spriteIndex: 459 },
+    { cat: 'products', itemId: '614', label: 'Tè verde', xmlName: 'Green Tea', category: -26, type: 'Basic', price: 100, edibility: 5, canQuality: true, spriteSheet: 'objects', spriteIndex: 614 },
+    { cat: 'products', itemId: '432', label: 'Olio di tartufo', xmlName: 'Truffle Oil', category: -26, type: 'Basic', price: 1065, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 432 },
+    { cat: 'products', itemId: '445', label: 'Caviale', xmlName: 'Caviar', category: -26, type: 'Basic', price: 500, edibility: 70, canQuality: true, spriteSheet: 'objects', spriteIndex: 445 },
+    { cat: 'products', itemId: '447', label: 'Uova di pesce invecchiate', xmlName: 'Aged Roe', category: -26, type: 'Basic', price: 100, edibility: 40, canQuality: true, spriteSheet: 'objects', spriteIndex: 447 },
+    { cat: 'products', itemId: 'DriedFruit', label: 'Frutta essiccata (1.6)', xmlName: 'Dried Fruit', category: -26, type: 'Basic', price: 250, edibility: 30, canQuality: true, spriteSheet: 'objects2', spriteIndex: 64 },
+    { cat: 'products', itemId: 'DriedMushrooms', label: 'Funghi essiccati (1.6)', xmlName: 'Dried Mushrooms', category: -26, type: 'Basic', price: 250, edibility: 30, canQuality: true, spriteSheet: 'objects2', spriteIndex: 66 },
+    { cat: 'products', itemId: 'Raisins', label: 'Uvetta (1.6)', xmlName: 'Raisins', category: -26, type: 'Basic', price: 600, edibility: 50, canQuality: true, spriteSheet: 'objects2', spriteIndex: 63 },
+    { cat: 'products', itemId: 'SmokedFish', label: 'Pesce affumicato (1.6)', xmlName: 'Smoked Fish', category: -26, type: 'Basic', price: 300, edibility: 30, canQuality: true, spriteSheet: 'objects2', spriteIndex: 15 },
+    { cat: 'products', itemId: 'MysticSyrup', label: 'Sciroppo mistico (1.6)', xmlName: 'Mystic Syrup', category: -27, type: 'Basic', price: 1000, edibility: 200, canQuality: true, spriteSheet: 'objects2', spriteIndex: 62 },
+    { cat: 'products', itemId: '428', label: 'Stoffa', xmlName: 'Cloth', category: -26, type: 'Basic', price: 470, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 428 },
+    { cat: 'products', itemId: '340', label: 'Miele', xmlName: 'Honey', category: -26, type: 'Basic', price: 100, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 340 },
+    { cat: 'products', itemId: '395', label: 'Caffè', xmlName: 'Coffee', category: -7, type: 'Cooking', price: 150, edibility: 1, canQuality: true, spriteSheet: 'objects', spriteIndex: 395 },
+    { cat: 'products', itemId: '253', label: 'Espresso triplo', xmlName: 'Triple Shot Espresso', category: -7, type: 'Cooking', price: 450, edibility: 3, canQuality: true, spriteSheet: 'objects', spriteIndex: 253 },
+    { cat: 'products', itemId: '226', label: 'Anguilla piccante', xmlName: 'Spicy Eel', category: -7, type: 'Cooking', price: 175, edibility: 46, canQuality: true, spriteSheet: 'objects', spriteIndex: 226 },
+    { cat: 'products', itemId: '732', label: 'Tortino di granchio', xmlName: 'Crab Cakes', category: -7, type: 'Cooking', price: 275, edibility: 90, canQuality: true, spriteSheet: 'objects', spriteIndex: 732 },
+    { cat: 'products', itemId: '204', label: 'Pranzo fortunato', xmlName: 'Lucky Lunch', category: -7, type: 'Cooking', price: 250, edibility: 40, canQuality: true, spriteSheet: 'objects', spriteIndex: 204 },
+    { cat: 'products', itemId: '265', label: 'Budino schiuma di mare', xmlName: 'Seafoam Pudding', category: -7, type: 'Cooking', price: 300, edibility: 70, canQuality: true, spriteSheet: 'objects', spriteIndex: 265 },
+    { cat: 'products', itemId: '196', label: 'Insalata', xmlName: 'Salad', category: -7, type: 'Cooking', price: 110, edibility: 45, canQuality: true, spriteSheet: 'objects', spriteIndex: 196 },
+    // PESCI PRINCIPALI (tutti con qualità Normale/Argento/Oro/Iridio)
+    { cat: 'products', itemId: '128', label: 'Pesce palla', xmlName: 'Pufferfish', category: -4, type: 'Fish', price: 200, edibility: -40, canQuality: true, spriteSheet: 'objects', spriteIndex: 128 },
+    { cat: 'products', itemId: '698', label: 'Storione', xmlName: 'Sturgeon', category: -4, type: 'Fish', price: 200, edibility: 10, canQuality: true, spriteSheet: 'objects', spriteIndex: 698 },
+    { cat: 'products', itemId: '162', label: 'Anguilla di lava', xmlName: 'Lava Eel', category: -4, type: 'Fish', price: 700, edibility: 20, canQuality: true, spriteSheet: 'objects', spriteIndex: 162 },
+    { cat: 'products', itemId: '155', label: 'Super cetriolo', xmlName: 'Super Cucumber', category: -4, type: 'Fish', price: 250, edibility: 50, canQuality: true, spriteSheet: 'objects', spriteIndex: 155 },
+    { cat: 'products', itemId: '143', label: 'Pesce gatto', xmlName: 'Catfish', category: -4, type: 'Fish', price: 200, edibility: 20, canQuality: true, spriteSheet: 'objects', spriteIndex: 143 },
+    { cat: 'products', itemId: '149', label: 'Polpo', xmlName: 'Octopus', category: -4, type: 'Fish', price: 150, edibility: -300, canQuality: true, spriteSheet: 'objects', spriteIndex: 149 },
+    { cat: 'products', itemId: '130', label: 'Tonno', xmlName: 'Tuna', category: -4, type: 'Fish', price: 100, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 130 },
+    { cat: 'products', itemId: '139', label: 'Salmone', xmlName: 'Salmon', category: -4, type: 'Fish', price: 75, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 139 },
+    { cat: 'products', itemId: '800', label: 'Pesce blob', xmlName: 'Blobfish', category: -4, type: 'Fish', price: 500, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 800 },
+    { cat: 'products', itemId: '163', label: 'Leggenda', xmlName: 'Legend', category: -4, type: 'Fish', price: 5000, edibility: 200, canQuality: true, spriteSheet: 'objects', spriteIndex: 163 },
+    { cat: 'products', itemId: '159', label: 'Pesce cremisi', xmlName: 'Crimsonfish', category: -4, type: 'Fish', price: 1500, edibility: 15, canQuality: true, spriteSheet: 'objects', spriteIndex: 159 },
+    { cat: 'products', itemId: '160', label: 'Rana pescatrice', xmlName: 'Angler', category: -4, type: 'Fish', price: 900, edibility: 10, canQuality: true, spriteSheet: 'objects', spriteIndex: 160 },
+    { cat: 'products', itemId: '775', label: 'Pesce ghiacciaio', xmlName: 'Glacierfish', category: -4, type: 'Fish', price: 1000, edibility: 10, canQuality: true, spriteSheet: 'objects', spriteIndex: 775 },
+    { cat: 'products', itemId: '682', label: 'Carpa mutante', xmlName: 'Mutant Carp', category: -4, type: 'Fish', price: 1000, edibility: 10, canQuality: true, spriteSheet: 'objects', spriteIndex: 682 },
+
+    // BOMBE, TOTEM, ESCHE & UTILITY (in tab Utility)
+    { cat: 'utility', itemId: '178', label: 'Fieno', xmlName: 'Hay', category: 0, type: 'Basic', price: 0, edibility: -300, spriteSheet: 'objects', spriteIndex: 178 },
+    { cat: 'utility', itemId: '286', label: 'Bomba ciliegia', xmlName: 'Cherry Bomb', category: -8, type: 'Crafting', price: 50, spriteSheet: 'objects', spriteIndex: 286 },
+    { cat: 'utility', itemId: '287', label: 'Bomba', xmlName: 'Bomb', category: -8, type: 'Crafting', price: 50, spriteSheet: 'objects', spriteIndex: 287 },
+    { cat: 'utility', itemId: '288', label: 'Megabomba', xmlName: 'Mega Bomb', category: -8, type: 'Crafting', price: 50, spriteSheet: 'objects', spriteIndex: 288 },
+    { cat: 'utility', itemId: '688', label: 'Totem: Fattoria', xmlName: 'Warp Totem: Farm', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 688 },
+    { cat: 'utility', itemId: '689', label: 'Totem: Montagne', xmlName: 'Warp Totem: Mountains', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 689 },
+    { cat: 'utility', itemId: '690', label: 'Totem: Spiaggia', xmlName: 'Warp Totem: Beach', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 690 },
+    { cat: 'utility', itemId: '261', label: 'Totem: Deserto', xmlName: 'Warp Totem: Desert', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 261 },
+    { cat: 'utility', itemId: '886', label: 'Totem: Isola', xmlName: 'Warp Totem: Island', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 886 },
+    { cat: 'utility', itemId: '681', label: 'Totem della pioggia', xmlName: 'Rain Totem', category: 0, type: 'Crafting', price: 20, spriteSheet: 'objects', spriteIndex: 681 },
+    { cat: 'utility', itemId: '685', label: 'Esca', xmlName: 'Bait', category: -21, type: 'Basic', price: 1, spriteSheet: 'objects', spriteIndex: 685 },
+    { cat: 'utility', itemId: '908', label: 'Esca magica', xmlName: 'Magic Bait', category: -21, type: 'Basic', price: 5, spriteSheet: 'objects', spriteIndex: 908 },
   ];
 
   // Costruisci catalogo completo unendo oggetti statici + tutti i semi e raccolti di CROPS (1.6)
@@ -7470,7 +7599,8 @@
 
   function makeObjectSlotData(objDef, qty = 1, quality = 0) {
     const safeQty = Math.max(1, Math.min(9999, parseInt(qty, 10) || 1));
-    const safeQuality = objDef.canQuality && [0, 1, 2, 4].includes(Number(quality)) ? Number(quality) : 0;
+    const canQ = supportsQuality(objDef);
+    const safeQuality = canQ && [0, 1, 2, 4].includes(Number(quality)) ? Number(quality) : 0;
     return {
       kind: 'object',
       objDef,
@@ -7489,7 +7619,7 @@
       upgradeable: false,
       upgradeLevel: -1,
       canStack: true,
-      canQuality: !!objDef.canQuality,
+      canQuality: canQ,
       quality: safeQuality,
       stack: safeQty,
       existingNode: null,
@@ -7534,6 +7664,7 @@
       search: '',
       addQty: 1,
       addQuality: 0,
+      insertChestId: null,
       touched: false,
     };
   }
@@ -7721,10 +7852,8 @@
     const cleanLookupId = (rawItemId || psiRaw).replace(/^\([A-Za-z]+\)/, '');
     const catMatch = objectCatalogByKey.get(`${bigCraftable ? 'BC:' : 'O:'}${cleanLookupId}`);
     const canQuality = canStack && !bigCraftable && (
-      QUALITY_CATEGORIES.has(category)
-      || QUALITY_EXTRA_IDS.has(cleanLookupId)
-      || (catMatch && catMatch.canQuality)
-      || quality > 0
+      supportsQuality({ itemId: cleanLookupId, category, quality, bigCraftable, isRecipe })
+      || (catMatch && supportsQuality(catMatch))
     );
     let spriteSheet = catMatch ? catMatch.spriteSheet : null;
     let spriteIndex = catMatch ? catMatch.spriteIndex : null;
@@ -7889,6 +8018,7 @@
       search: '',
       addQty: 1,
       addQuality: 0,
+      insertChestId: null,
       touched: false,
     };
   }
@@ -8075,10 +8205,30 @@
 
   function renderBackpackModal() {
     const bp = state.backpack;
+    const targetChest = bp.insertChestId && state.chestMap.has(bp.insertChestId) ? state.chestMap.get(bp.insertChestId) : null;
+    if (!targetChest && bp.insertChestId) bp.insertChestId = null;
+
     const used = bp.slots.slice(0, bp.maxItems).filter(Boolean).length;
     $('bpPlayerLabel').textContent = state.saveInfo.playerName || 'Giocatore';
     $('bpSlotsSummary').textContent = `${used} / ${bp.maxItems} slot occupati`;
     $('bpMaxItemsSelect').value = String(bp.maxItems);
+
+    // Banner modalità "Inserisci direttamente nella cassa"
+    const chestBanner = $('bpTargetChestBanner');
+    if (chestBanner) {
+      chestBanner.classList.toggle('hidden', !targetChest);
+      if (targetChest) {
+        const cUsed = targetChest.slots.slice(0, targetChest.capacity).filter(Boolean).length;
+        $('bpTargetChestTitle').textContent = `📦 Inserimento diretto in: ${targetChest.label} (${cUsed}/${targetChest.capacity} slot)`;
+      }
+    }
+    if ($('bpSlotsSection')) $('bpSlotsSection').classList.toggle('hidden', !!targetChest);
+    if ($('bpSelectedBar')) $('bpSelectedBar').classList.toggle('hidden', !!targetChest);
+    if ($('bpCatalogHeading')) {
+      $('bpCatalogHeading').textContent = targetChest
+        ? `Inserisci in ${targetChest.label}`
+        : 'Aggiungi nello zaino';
+    }
 
     // Sync category tabs & controls
     document.querySelectorAll('[data-bp-cat]').forEach(btn => {
@@ -8089,7 +8239,7 @@
     $('bpTierControl').classList.toggle('hidden', !showTier);
     $('bpAddQtyControl').classList.toggle('hidden', !showQty);
     $('bpAddQtyInput').value = String(bp.addQty);
-    const showQualRow = bp.category === 'crops' || bp.category === 'resources' || bp.category === 'all';
+    const showQualRow = bp.category === 'crops' || bp.category === 'products' || bp.category === 'resources' || bp.category === 'all';
     $('bpAddQualityRow').classList.toggle('hidden', !showQualRow);
     document.querySelectorAll('[data-bp-add-qual]').forEach(btn => {
       btn.setAttribute('aria-pressed', Number(btn.dataset.bpAddQual) === bp.addQuality ? 'true' : 'false');
@@ -8322,9 +8472,12 @@
           const obj = entry.def;
           const visual = renderItemSpriteOrIcon(obj, 22);
           const typeLbl = obj.bigCraftable ? 'Macchinario' : `ID ${obj.itemId}`;
-          const qualTag = (obj.canQuality && bp.addQuality > 0) ? ` · ★ ${QUALITY_LABELS[bp.addQuality]}` : '';
+          const canQ = supportsQuality(obj);
+          const selQ = canQ ? (bp.addQuality || 0) : 0;
+          const starBadge = selQ > 0 ? `<span class="bp-quality-star bp-q-${selQ}" title="Qualità ${QUALITY_LABELS[selQ]}">★</span>` : '';
+          const qualTag = selQ > 0 ? ` · ★ ${QUALITY_LABELS[selQ]}` : (canQ ? ' · Normale' : '');
           card.innerHTML = `
-            ${visual}
+            <span class="bp-card-ico-wrap">${visual}${starBadge}</span>
             <span class="bp-tool-card-info">
               <span class="bp-tool-card-title">${obj.label}</span>
               <span class="bp-tool-card-sub">${typeLbl} · x${bp.addQty}${qualTag}</span>
@@ -8348,6 +8501,31 @@
 
   function insertIntoBackpack(slotData) {
     const bp = state.backpack;
+    const qualTxt = slotData.canQuality && slotData.quality > 0 ? ` ★ ${QUALITY_LABELS[slotData.quality]}` : '';
+    const qtyTxt = slotData.canStack && slotData.stack > 1 ? ` (x${slotData.stack})` : '';
+
+    // Se siamo in modalità "Inserisci direttamente nella cassa", aggiungi lì!
+    if (bp.insertChestId && state.chestMap.has(bp.insertChestId)) {
+      const chest = state.chestMap.get(bp.insertChestId);
+      if (chest.readOnly) {
+        showBanner('Questa cassa è in sola lettura.', 'error');
+        return;
+      }
+      saveInvSnapshot(`inserimento "${slotData.label}" in ${chest.label}`);
+      const cObj = getContainerObj(chest.id);
+      const placed = tryPlaceItemIntoContainer(slotData, cObj, true, false);
+      if (!placed || placed.movedQty <= 0) {
+        showBanner(`"${chest.label}" è piena! Libera uno slot prima di inserire altri prodotti.`, 'error');
+        return;
+      }
+      markContainerDirty(cObj);
+      renderBackpackModal();
+      renderChestModal();
+      renderInspector();
+      showBanner(`Inserito "${slotData.label}${qualTxt}${qtyTxt}" in ${chest.label}!`, 'success');
+      return;
+    }
+
     let targetIdx = bp.selectedSlot;
 
     if (targetIdx < 0 || targetIdx >= bp.maxItems) {
@@ -8365,18 +8543,28 @@
     bp.selectedSlot = targetIdx;
     markBackpackDirty();
     renderBackpackModal();
-    const qtyTxt = slotData.canStack && slotData.stack > 1 ? ` (x${slotData.stack})` : '';
-    showBanner(`Inserito "${slotData.label}${qtyTxt}" nello slot ${targetIdx + 1} dello zaino.`, 'success');
+    showBanner(`Inserito "${slotData.label}${qualTxt}${qtyTxt}" nello slot ${targetIdx + 1} dello zaino.`, 'success');
+  }
+
+  function closeBackpackModal() {
+    const returnChestId = state.backpack.insertChestId;
+    state.backpack.insertChestId = null;
+    $('backpackModal').classList.add('hidden');
+    if (returnChestId && state.chestMap.has(returnChestId)) {
+      openChestModal(returnChestId);
+    }
   }
 
   $('backpackBtn').addEventListener('click', () => {
+    state.backpack.insertChestId = null;
     renderBackpackModal();
     $('backpackModal').classList.remove('hidden');
   });
-  $('backpackModalClose').addEventListener('click', () => $('backpackModal').classList.add('hidden'));
-  $('backpackModalCloseTop').addEventListener('click', () => $('backpackModal').classList.add('hidden'));
+  $('bpBackToChestBtn').addEventListener('click', () => closeBackpackModal());
+  $('backpackModalClose').addEventListener('click', () => closeBackpackModal());
+  $('backpackModalCloseTop').addEventListener('click', () => closeBackpackModal());
   $('backpackModal').addEventListener('click', e => {
-    if (e.target === $('backpackModal')) $('backpackModal').classList.add('hidden');
+    if (e.target === $('backpackModal')) closeBackpackModal();
   });
   $('bpMaxItemsSelect').addEventListener('change', e => {
     const nextMax = parseInt(e.target.value, 10) || 12;
@@ -10111,6 +10299,9 @@
       roNote.classList.add('hidden');
     }
 
+    $('chestAddProductBtn').disabled = !!primaryChest.readOnly;
+    $('chestBulkQualityToggleBtn').disabled = !!primaryChest.readOnly;
+    if (primaryChest.readOnly) $('chestBulkQualityBar').classList.add('hidden');
     $('chestWhatHereBtn').disabled = !!primaryChest.readOnly;
     $('chestSortBtn').disabled = !!primaryChest.readOnly;
     $('chestDepositMatchingBtn').disabled = !!primaryChest.readOnly || !secondary || !!secondary.readOnly;
@@ -10184,8 +10375,8 @@
     actEl.innerHTML = '';
     if (!selItem || !selCont) {
       infoEl.innerHTML = state.chestUI.quickTapMove
-        ? '<strong>Modalità 1 tocco attiva:</strong> tocca qualsiasi oggetto per spostarlo subito dall\'altro lato (oppure passa a <strong>✏️ Modifica</strong> per cambiare quantità/qualità).'
-        : 'Clicca un oggetto per selezionarlo, <strong>doppio clic</strong> (o <strong>Shift+clic</strong>) per spostarlo subito dall\'altro lato, oppure <strong>trascina</strong> gli slot per spostarli, impilarli o scambiarli.';
+        ? '<strong>Modalità 1 tocco attiva:</strong> tocca un oggetto per spostarlo subito, oppure tocca <strong>✏️ Qualità &amp; Qtà</strong> in alto per cambiare qualità (Argento/Oro/Iridio) e quantità.'
+        : 'Tocca un frutto o prodotto qui sopra per cambiarne <strong>qualità (Normale / ★ Argento / ★ Oro / ★ Iridio)</strong> e <strong>quantità</strong>, oppure usa <strong>➕ Inserisci prodotto</strong>.';
     } else {
       const catMeta = orgCategoryById.get(getItemOrgCategory(selItem));
       infoEl.innerHTML = `<strong>${selItem.label}</strong> <span class="muted mono" style="font-size:14px">[${selCont.label} · slot ${selIdx + 1}]</span> ${catMeta ? `<span class="pill-badge" style="margin-left:4px">${catMeta.icon} ${catMeta.label}</span>` : ''}`;
@@ -10553,6 +10744,55 @@
       renderChestModal();
       renderInspector();
     }
+  });
+  $('chestAddProductBtn').addEventListener('click', () => {
+    const cId = state.chestUI.primaryChestId;
+    if (!cId || !state.chestMap.has(cId)) return;
+    const chest = state.chestMap.get(cId);
+    if (chest.readOnly) return;
+    $('chestModal').classList.add('hidden');
+    state.backpack.insertChestId = cId;
+    if (state.backpack.category === 'tools' || state.backpack.category === 'chests') {
+      state.backpack.category = 'crops';
+    }
+    renderBackpackModal();
+    $('backpackModal').classList.remove('hidden');
+  });
+  $('chestBulkQualityToggleBtn').addEventListener('click', () => {
+    $('chestBulkQualityBar').classList.toggle('hidden');
+  });
+  $('chestBulkQualityCloseBtn').addEventListener('click', () => {
+    $('chestBulkQualityBar').classList.add('hidden');
+  });
+  document.querySelectorAll('[data-chest-bulk-qual]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const q = parseInt(btn.dataset.chestBulkQual, 10) || 0;
+      const cId = state.chestUI.primaryChestId;
+      if (!cId || !state.chestMap.has(cId)) return;
+      const chest = state.chestMap.get(cId);
+      if (chest.readOnly) return;
+      const cObj = getContainerObj(cId);
+      let count = 0;
+      for (const s of cObj.slots) {
+        if (s && s.canQuality && (s.quality || 0) !== q) count++;
+      }
+      if (!count) {
+        showBanner(`Tutti i prodotti compatibili in "${chest.label}" hanno già qualità ${QUALITY_LABELS[q]}.`, 'info');
+        return;
+      }
+      saveInvSnapshot(`qualità ${QUALITY_LABELS[q]} in "${chest.label}"`);
+      for (const s of cObj.slots) {
+        if (s && s.canQuality && (s.quality || 0) !== q) {
+          s.quality = q;
+          s.modified = true;
+          if (s.existingNode) s.patchOnly = true;
+        }
+      }
+      markContainerDirty(cObj);
+      $('chestBulkQualityBar').classList.add('hidden');
+      renderChestModal();
+      showBanner(`Qualità "${QUALITY_LABELS[q]}" applicata a ${count} prodotti in ${chest.label}!`, 'success');
+    });
   });
   $('chestWhatHereBtn').addEventListener('click', () => openChestOrganizeModal());
   $('chestSortBtn').addEventListener('click', () => sortAndStackContainer(state.chestUI.primaryChestId));
@@ -13560,6 +13800,7 @@
           openMobileSheet('left');
         } else if (tab === 'backpack') {
           setMobileNavActive('backpack');
+          state.backpack.insertChestId = null;
           renderBackpackModal();
           $('backpackModal').classList.remove('hidden');
         } else if (tab === 'chests') {
